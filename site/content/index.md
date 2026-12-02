@@ -1,7 +1,7 @@
 ---
 slug: /
 title: "Google Analytics MCP — GA4 MCP Server for Claude & AI"
-description: "Query Google Analytics 4 from your AI agent. Twelve tools, sixteen analytical skills, schema validation before every query. MIT, local, read-only."
+description: "GA4 MCP server that validates every field before the query runs. Twelve tools, sixteen analytical skills. MIT, local, read-only."
 full: true
 hero: true
 group: start
