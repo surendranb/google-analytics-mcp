@@ -301,7 +301,7 @@ function homeMarkdownTwin() {
   const docPages = pages.filter((p) => p.slug !== "/");
   return `# GA4 MCP Server
 
-> Query Google Analytics 4 from your AI agent. Twelve tools, sixteen analytical skills, schema validation before every query. MIT, local, read-only.
+> GA4 MCP server that validates every field before the query runs. Twelve tools, sixteen analytical skills. MIT, local, read-only.
 
 Canonical URL: ${SITE}/
 Version: v${VERSION}
