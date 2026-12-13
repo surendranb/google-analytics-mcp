@@ -1,12 +1,12 @@
 ---
 name: ecommerce-analysis
-titleTag: "GA4 Ecommerce Analysis: Revenue, AOV & Drop-Offs"
-description: "Analyze GA4 ecommerce performance: purchase revenue, average order value, checkout funnel drop-off, and item revenue by acquisition channel."
+titleTag: "Audit GA4 Ecommerce & Drop-Offs with Claude & ChatGPT"
+description: "Analyze GA4 revenue, AOV, and checkout funnel drop-off using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server."
 ---
 
-# GA4 Ecommerce Analysis: Revenue, AOV & Funnel Drop-off
+# Audit GA4 Ecommerce & Funnel Drop-Offs with Claude & ChatGPT
 
-Analyze e-commerce performance in Google Analytics 4: calculate revenue trends, average order value (AOV), item-level performance, and multi-step checkout funnel drop-offs.
+Analyze e-commerce performance in Google Analytics 4 using Claude or ChatGPT: track revenue trends, average order value (AOV), item performance, and checkout funnel drop-offs with `google-analytics-mcp` or Google's official `analytics-mcp`.
 
 ## When to use
 - You track standard GA4 e-commerce events (`view_item`, `add_to_cart`, `begin_checkout`, `purchase`)
@@ -88,7 +88,7 @@ order_by: purchaseRevenue DESC
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Summarize our e-commerce performance for the past 30 days compared to the prior 30 days. Report purchaseRevenue, ecommercePurchases, and averagePurchaseRevenue."

@@ -1,12 +1,12 @@
-# GA4 Content Performance: Views & Engagement Rates
+# Audit GA4 Content Performance with Claude & ChatGPT
 
-> Evaluate landing pages and blog content in GA4: screenPageViews, average engagement time, bounce rates, and organic search conversions per URL.
+> Evaluate landing pages and blog posts in GA4 using Claude or ChatGPT. Find high-traffic pages with weak engagement and audit conversions with any GA4 MCP.
 
 Canonical URL: https://ga4mcp.com/skills/content-performance/
 
 
 
-Audit and evaluate landing pages, documentation, and blog content in Google Analytics 4: discover top-performing URLs, identify underperforming content with high bounce rates, and track conversion efficiency per landing page.
+Evaluate landing pages, documentation, and blog content in Google Analytics 4 using Claude or ChatGPT: spot top-performing URLs, flag high-traffic pages with weak engagement, and check key-event conversions. Works with `google-analytics-mcp` and Google's official `analytics-mcp`.
 
 ## When to use
 - You want to identify which URLs drive the highest traffic and user engagement
@@ -69,7 +69,7 @@ These pages represent prime opportunities for UX improvements, clearer copy, or 
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "List our top 20 landing pages by organic search traffic over the last 30 days. Report sessions, active users, engagement rate, and bounce rate."

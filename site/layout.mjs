@@ -116,6 +116,8 @@ ${body}
       <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
       <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
       <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
       <a href="/troubleshooting/">Troubleshooting</a>
       <a href="/llms.txt">llms.txt</a>
       <a href="/privacy/">Privacy</a>

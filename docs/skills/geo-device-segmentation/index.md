@@ -1,13 +1,12 @@
-# Geo and Device Segmentation
+# Analyze GA4 Countries & Devices with Claude or ChatGPT
 
-> Segment GA4 data by country, city, device category, and browser. Spot localization opportunities and mobile conversion drops with ready queries.
+> Segment GA4 traffic by country, city, device category, and OS using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server.
 
 Canonical URL: https://ga4mcp.com/skills/geo-device-segmentation/
 
 
 
-Break down user behaviour by country, city, device category, and OS
-to understand regional patterns and optimise for your key markets.
+Break down user behavior by country, city, device category, and OS using Claude, ChatGPT, or Cursor to catch mobile drops and spot top markets across any GA4 MCP server.
 
 ## Copy-paste prompts
 

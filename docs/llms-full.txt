@@ -1,5 +1,54 @@
 # GA4 MCP Server — full text
-Version 2.12.6, updated 2026-11-23. https://ga4mcp.com
+Version 2.12.6, updated 2026-12-13. https://ga4mcp.com
+
+
+
+# Audit Content Decay in GA4 & GSC Using Claude or ChatGPT
+URL: https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/
+
+
+# Audit Content Decay in GA4 & GSC Using Claude or ChatGPT
+
+Content decay is a gradual slide in search clicks and organic sessions on pages that used to perform—caused by newer competitors, outdated screenshots or API versions, or shifting SERP layouts. Short 7-day comparisons miss it because the drop happens slowly across months.
+
+Use Claude or ChatGPT connected to Search Console MCP and GA4 MCP to compare **trailing 90 days vs. prior 90 days** across every landing page.
+
+## Step 1 — Pull 90-day vs. prior-90-day Search Console deltas
+
+Ask your agent to compare two equal 90-day windows by `page` (ending on the latest settled GSC date):
+
+```text
+Current window:  last 90 settled days
+Prior window:    the 90 days immediately preceding it
+Dimensions:      ["page"]
+Metrics:         clicks, impressions, ctr, position
+```
+
+Filter to pages with at least `50` prior impressions and sort by **click loss** (`current_clicks - prior_clicks`) ascending.
+
+## Step 2 — Diagnose why each decaying page slipped
+
+For the top 10–15 decaying pages, pull **query × page** in Search Console to separate two different problems:
+
+| Symptom in GSC | Meaning | Action |
+|---|---|---|
+| Position stayed flat (e.g., #4 → #4), CTR fell | SERP competition, AI Overviews, or stale year/version in `<title>` | Refresh title/description, add current examples, and re-verify claims |
+| Position slipped (e.g., #4 → #11), impressions steady | Competitors published fresher or deeper guides | Expand with missing sub-questions, schema/tables, and internal links |
+| Impressions collapsed across all queries | Demand shifted or a newer page cannibalized it | Check [keyword cannibalization](/find-keyword-cannibalization-gsc-claude/) and seasonality |
+
+## Step 3 — Verify post-click quality in GA4
+
+Pull GA4 `engagementRate`, `userEngagementDuration`, and `keyEvents` by `landingPage` for Organic Search across the same two 90-day windows (see [content performance](/skills/content-performance/)). Prioritize refreshing pages that **still convert well per session** when visitors land.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Audit my site for content decay across Search Console and GA4 comparing the last 90 settled days to the prior 90 days:
+1. In Search Console, find all pages with at least 100 prior-period impressions where clicks dropped by 25% or more.
+2. For each decaying page, pull its top 5 queries in both periods to show whether rank fell or CTR fell at the same rank.
+3. In GA4, pull Organic Search sessions, engagementRate, and keyEvents for those exact landingPage paths in both windows.
+4. Rank the pages by expected recovery impact (prior conversions x click loss) and tell me the exact fix per page.
+```
 
 
 
@@ -33,6 +82,539 @@ The server itself is client-agnostic. It speaks MCP over stdio. The only thing t
 ## Next
 
 Whichever client you pick, the credentials and verification steps are the same. Read [install](/setup/) for those, then [permissions](/iam/) when the first query returns a 403.
+
+
+
+# Compare ChatGPT vs Google Search Traffic in GA4 with AI
+URL: https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/
+
+
+# Compare ChatGPT vs Google Search Traffic in GA4 with AI
+
+AI assistants now send measurable referral traffic—especially on documentation, developer tools, and live directories. The real question is not raw session count, but whether visitors arriving from **ChatGPT, Perplexity, and Claude** engage longer and trigger more `keyEvents` than visitors from **Google Organic**.
+
+## Step 1 — Pull AI sources vs. Google Organic side by side
+
+GA4 assigns some AI referrals to `AI Assistant`, while others land in `Referral` or `Organic Search`. Query `sessionSource` explicitly instead of relying only on `sessionDefaultChannelGroup`:
+
+```text
+dimensions: ["sessionSource", "sessionMedium"]
+metrics: ["sessions", "engagedSessions", "engagementRate", "userEngagementDuration", "keyEvents"]
+dimension_filter: {
+  "filter": {
+    "fieldName": "sessionSource",
+    "stringFilter": {
+      "matchType": "PARTIAL_REGEXP",
+      "value": "^google$|chatgpt\\.com|chat\\.openai\\.com|perplexity\\.ai|claude\\.ai|gemini\\.google\\.com|copilot\\.microsoft\\.com"
+    }
+  }
+}
+date_range: last 30–90 days
+```
+
+Calculate three comparison ratios from the totals block:
+- **Engaged share:** `engagedSessions / sessions`
+- **Engagement per session:** `userEngagementDuration / sessions` (seconds)
+- **Key-event conversion rate:** `keyEvents / sessions`
+
+## Step 2 — Compare which landing pages each channel enters
+
+Visitors from Google Search often enter deep how-to posts, while ChatGPT and Perplexity citations frequently land on pricing, comparisons, or structured product pages. Pull `sessionSource` × `landingPage` to see which URLs ChatGPT sends converting visitors to versus Google.
+
+## Step 3 — Check whether "Direct" is hiding untagged AI visits
+
+Some mobile apps and desktop AI clients strip the HTTP `Referer` header, placing AI-driven clicks into `(direct) / (none)`. If a specific deep URL suddenly spikes in Direct traffic with high engagement right after a model update, check your edge logs for `ChatGPT-User` or `Claude-User` fetches on that exact path.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Compare visitors arriving from AI assistants (chatgpt.com, chat.openai.com, perplexity.ai, claude.ai, gemini.google.com) against google / organic over the last 60 days:
+1. Show sessions, engagedSessions, engagementRate, average engagement seconds per session, and keyEvents per session for each source.
+2. List the top 10 landingPage paths for AI assistant traffic vs the top 10 for google / organic.
+3. Highlight which pages convert better from AI citations than from Google Search.
+```
+
+See also the [Track ChatGPT & Perplexity in GA4 skill](/skills/ai-referral-analysis/) for the full source regex table.
+
+
+
+# Find GSC Keyword Cannibalization with Claude & ChatGPT
+URL: https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/
+
+
+# Find GSC Keyword Cannibalization with Claude & ChatGPT
+
+Keyword cannibalization happens when two or more URLs on your domain compete for the same search query, splitting impressions and clicks so neither page breaks into the top three.
+
+You do not need a paid SEO crawler to find it. With [`google-search-console-mcp`](https://gsc.builditwithai.xyz) (or a Search Console CSV export) in Claude or ChatGPT, one two-dimension query surfaces every split keyword on your property.
+
+## Why single-dimension exports miss it
+
+Looking at **Queries** alone hides which URL ranked. Looking at **Pages** alone hides which keywords overlapped. You need the **query × page** matrix over at least 28–90 settled days.
+
+## Step 1 — Pull the query × page matrix
+
+Ask your agent to pull Search Analytics grouped by `["query", "page"]`:
+
+```text
+dimensions: ["query", "page"]
+date_range: last 28 to 90 settled days
+row_limit: 1000
+filter: impressions >= 20
+```
+
+Look for queries appearing on **2+ distinct URLs** where:
+- Both URLs hold impressions > 10% of the query's total
+- Positions bounce between two pages (e.g., `/setup/` at position 68 while `/` sits at position 11 for `"ga4 mcp"`)
+- A blog post outranks your intended product or landing page
+
+## Step 2 — Check whether the split actually hurts conversions in GA4
+
+Before merging or redirecting a competing URL, cross-check GA4 ([combined GA4 + GSC workflow](/ga4-and-search-console-with-claude/)):
+
+```text
+dimensions: ["landingPage"]
+metrics: ["sessions", "engagementRate", "keyEvents"]
+dimension_filter: Organic Search + landingPage IN [competing URLs]
+```
+
+Sometimes two URLs serve **genuinely different intents** (for example, a setup guide vs. a pricing/comparison page). Only consolidate when both pages answer the same question and neither holds top-3 rank.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Using Search Console data for the last 60 settled days:
+1. Pull query x page rows (minimum 15 impressions).
+2. Group by query and keep only queries appearing on 2 or more distinct URLs where the secondary URL takes at least 15% of impressions.
+3. Exclude trailing-slash or http/https duplicates (flag those separately as canonical hygiene).
+4. For each cannibalized query, show each URL's clicks, impressions, CTR, and average position, and recommend which URL should be the canonical target and what to merge or 301-redirect.
+```
+
+## Resolution rules
+
+1. **Same intent, thin sibling:** Merge the useful sections into the stronger URL and `301` redirect the weaker sibling.
+2. **Different intents colliding on one head term:** Sharpen `<title>`, `<h1>`, and internal anchor text on the secondary page so it targets its specific modifier (`"for Claude"`, `"403 error"`, `"filter JSON"`) instead of the bare head term.
+3. **Homepage vs. subpage collision:** Check internal links first—if your homepage repeats the subpage's exact phrase five times, Google often ranks the homepage instead.
+
+
+
+# Fix GA4 ADC Expired & invalid_grant Reauth Errors
+URL: https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/
+
+
+# Fix GA4 ADC Expired & `invalid_grant` Reauth Errors
+
+If your GA4 MCP server (or Python `google-analytics-data` client) suddenly stops working after a week or two with an expired-credential error, your **Application Default Credentials (ADC)** user OAuth session expired.
+
+## Exact error messages this covers
+
+```text
+google.auth.exceptions.RefreshError: Reauthentication is needed.
+Please run `gcloud auth application-default login` to reauthenticate.
+```
+
+```text
+('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant'})
+```
+
+```text
+ADCExpired: Local gcloud Application Default Credentials expired.
+```
+
+## Why this happens
+
+When you authenticate with `gcloud auth application-default login` instead of a service account JSON key, Google issues a user OAuth refresh token tied to your Google Workspace or personal session policy. Google Workspace admins frequently set reauthentication lifetimes of 24 hours to 14 days. Once that window ends, the token fails on boot or mid-session.
+
+## Fast Fix (Re-authenticate in 15 seconds)
+
+Run this in your terminal (with the Analytics Data API scope if your org restricts default scopes):
+
+```bash
+gcloud auth application-default login \
+  --scopes="https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform"
+```
+
+Then restart your MCP client (`Claude Desktop`, `Claude Code`, `Cursor`, or `Codex`)—or call `setup_ga4_access` mid-session if your client supports it.
+
+> **Important:** Make sure `GOOGLE_APPLICATION_CREDENTIALS` is **unset** when using `gcloud` ADC. If `GOOGLE_APPLICATION_CREDENTIALS` points to an old or missing file, the Google Auth library ignores your refreshed ADC token.
+
+## Permanent Fix (Stop Tokens From Expiring)
+
+If you run automated agents, headless shells, CI, or daily standups where interactive browser re-login breaks workflows, switch from user ADC to a **GCP Service Account JSON key**:
+
+1. Create a read-only service account (`ga4-mcp-reader`) and download its JSON key ([4-command gcloud setup](/skills/gcp-setup/)).
+2. Grant that service account email the **Viewer** role inside **Google Analytics → Admin → Property access management** ([9-step IAM guide](/iam/)).
+3. Point `GOOGLE_APPLICATION_CREDENTIALS` at the absolute path of that JSON key in your MCP client config. Service account keys do not hit weekly user-session expirations.
+
+
+
+# Combine GA4 & Search Console in Claude or ChatGPT
+URL: https://ga4mcp.com/ga4-and-search-console-with-claude/
+
+
+# Combine GA4 & Search Console in Claude or ChatGPT
+
+Google Analytics 4 tells you what visitors do after landing. Google Search Console tells you how often pages appeared in Google Search and which queries won clicks. Keeping them in separate tabs leaves half of every traffic diagnosis unverified.
+
+Connect both [`google-analytics-mcp`](https://ga4mcp.com/setup/) (or Google's official `analytics-mcp`) and [`google-search-console-mcp`](https://gsc.builditwithai.xyz) inside Claude, ChatGPT, or Cursor so the agent cross-checks both sources in one turn.
+
+## When to run the combined workflow
+
+- Organic traffic dropped in GA4 and you need to know whether the tag broke or Google rankings moved
+- Search Console impressions jumped while GA4 sessions stayed flat
+- You want to prioritize SEO fixes on pages that actually convert in GA4 (`keyEvents`) instead of chasing vanity clicks
+
+## Step 1 — Separate tracking breaks from ranking drops
+
+Run two parallel checks for the same 28-day window (ending `yesterday` in GA4 and the latest settled GSC date, typically 2–3 days back):
+
+```text
+1. Search Console: query `compare_performance` (or daily totals) for `clicks`, `impressions`, `ctr`, and `position` by `date` and `page`.
+2. GA4: query `get_ga4_data` with dimensions `["date", "landingPage"]` and metrics `["sessions", "engagedSessions", "keyEvents"]` filtered to `sessionDefaultChannelGroup == "Organic Search"`.
+```
+
+| What GSC shows | What GA4 Organic shows | Root cause |
+|---|---|---|
+| Clicks flat or rising | Sessions fell to ~0 overnight | Tracking snippet, GTM, or Consent Mode broke ([Traffic diagnosis](/skills/traffic-diagnosis/)) |
+| Clicks fell alongside rank | Sessions fell proportionally | Real Google ranking or SERP shift |
+| Impressions surged, CTR fell | Sessions flat | New deep URLs entered on pages 3–5, diluting averages |
+| Clicks steady | Engaged sessions & `keyEvents` fell | Landing-page UX regression or wrong intent traffic |
+
+## Step 2 — Find pages with high GSC clicks and weak GA4 conversion
+
+Join top landing URLs across both tools so you stop optimizing low-value posts:
+
+```text
+Prompt for Claude or ChatGPT:
+"Pull my top 25 pages by clicks from Search Console over the last 28 settled days, along with impressions, CTR, and position.
+Then pull GA4 sessions, engagementRate, and keyEvents by landingPage for Organic Search over the exact same dates.
+Join them by URL path and flag pages with strong search clicks but engagementRate below 40% or zero keyEvents."
+```
+
+## Step 3 — Find pages that convert in GA4 but sit on page 2 of Google
+
+Flip the direction: ask the agent to sort by GA4 `keyEvents` per organic session first, then pull Search Console positions `8–20` for those exact URLs. Moving a high-converting page from position 12 to position 4 produces immediate revenue or installs without publishing anything new.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Connect to my GA4 and Search Console MCP servers for the last 28 settled days vs the prior 28 days:
+1. In Search Console, list the top 15 pages by absolute click change and top 15 by impression change.
+2. In GA4, filter to Organic Search and pull sessions, engagedSessions, engagementRate, and keyEvents for those same landingPage paths.
+3. Classify every major mover as: (a) tracking gap, (b) ranking shift, (c) CTR/title problem, or (d) post-click engagement problem.
+```
+
+
+
+# GA4 bounceRate vs engagementRate in Data API
+URL: https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/
+
+
+# GA4 `bounceRate` vs `engagementRate`
+
+In Universal Analytics, bounce rate meant single-page sessions with zero interaction hits. In Google Analytics 4, `bounceRate` is simply the inverse of `engagementRate` (`bounceRate = 1 - engagementRate`).
+
+A GA4 session is counted as **engaged** when any one of three conditions is met:
+- The session lasted longer than 10 seconds (configurable up to 60 seconds in Admin).
+- A key event fired.
+- Two or more pageviews or screen views occurred.
+
+Because a user reading a long technical tutorial for two minutes counts as **engaged** even if they never click a second link, GA4 `bounceRate` is normally much lower than Universal Analytics bounce rate.
+
+## API Formatting Details That Trip Up AI Prompts
+
+1. **Decimal scale (`0` to `1`)**: The GA4 Data API returns `bounceRate` and `engagementRate` as decimals (`0.4215`, meaning `42.15%`), not `42.15`. Tell Claude or ChatGPT whether to format as percentages before summarizing.
+2. **`averageSessionDuration` is in seconds**: Wait times like `142.8` represent seconds (`2m 23s`), not milliseconds.
+3. **Never average percentages across rows**: A low-traffic landing page with 2 sessions and `100%` bounce rate should never be averaged equally with a 10,000-session page. Always query `sessions` alongside `bounceRate` so weighted totals match the GA4 UI.
+
+```json
+{
+  "metrics": ["sessions", "engagedSessions", "engagementRate", "bounceRate", "averageSessionDuration"],
+  "dimensions": ["landingPagePlusQueryString"],
+  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
+  "limit": 20
+}
+```
+
+## Working Claude & ChatGPT Prompt
+
+```text
+Pull sessions, engagedSessions, engagementRate, bounceRate, and averageSessionDuration
+for our top 20 landingPagePlusQueryString URLs over the last 30 days. Multiply rates
+by 100 for display, convert averageSessionDuration to minutes and seconds, and filter
+out landing pages with fewer than 50 sessions.
+```
+
+## Related Guides
+
+- Diagnosing sudden engagement changes? See [GA4 Traffic Diagnosis Playbook](/skills/traffic-diagnosis/).
+- Checking compatible session metrics? Read [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/).
+- Full list of safe API field names: [Common GA4 Metric Names](/skills/common-metric-names/).
+
+
+
+# Analyze Repeat Users & Retention in GA4 with Claude
+URL: https://ga4mcp.com/ga4-cohort-retention-with-claude/
+
+
+# Analyze Repeat Users & Retention in GA4 with Claude
+
+The Google Analytics 4 Data API (`v1beta`) does **not** expose an automated `runCohortReport` endpoint for classic weekly cohort grids (see [GA4 API Limits](/skills/ga4-limitations/)). Asking an AI agent for *"a weekly retention cohort table"* directly will either fail or force the model to fabricate retention math.
+
+Instead, ask Claude or ChatGPT to pull the exact **repeat-user and rolling active-user signals** the GA4 Data API *does* support accurately.
+
+## Three retention signals the GA4 API serves reliably
+
+### 1. Stickiness ratio (`DAU / MAU` and `WAU / MAU`)
+GA4 computes deduped rolling active user windows server-side:
+- `active1DayUsers` (DAU)
+- `active7DayUsers` (WAU)
+- `active28DayUsers` (MAU)
+
+```text
+dimensions: ["date"]
+metrics: ["active1DayUsers", "active7DayUsers", "active28DayUsers"]
+date_range: last 60 days
+```
+
+Compute `active1DayUsers / active28DayUsers` (daily stickiness) and `active7DayUsers / active28DayUsers` (weekly stickiness). Never sum daily `activeUsers` rows across days—summing double-counts returning visitors.
+
+### 2. New vs. Returning visitor quality
+Split acquisition from retention with `newVsReturning` (`new`, `returning`, `(not set)`):
+
+```text
+dimensions: ["newVsReturning"]
+metrics: ["activeUsers", "sessions", "engagedSessions", "engagementRate", "keyEvents"]
+date_range: last 30 days
+```
+
+Check what share of `keyEvents` and `sessions` come from `returning` users compared to `new` users, and inspect `newVsReturning` × `sessionDefaultChannelGroup` to see which channels bring back repeat visitors instead of one-and-done bounces.
+
+### 3. Sessions per active user by landing page or channel
+Over a single fixed 30-day window (with no `date` dimension), request `sessions`, `activeUsers`, and `engagedSessions` by `sessionDefaultChannelGroup` or `landingPage` and compute `sessions / activeUsers`. Values near `1.0` are one-off visits; values above `1.4` indicate repeat utility.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Analyze user retention and repeat usage in GA4 over the last 60 days (working within Data API limits—do not invent cohort tables):
+1. Pull daily active1DayUsers, active7DayUsers, and active28DayUsers and calculate weekly DAU/MAU and WAU/MAU stickiness trends.
+2. Break down the last 30 days by newVsReturning with activeUsers, sessions, engagementRate, and keyEvents.
+3. Cross-tab newVsReturning by sessionDefaultChannelGroup to show which acquisition channels produce returning visitors.
+If I need a true signup-date cohort matrix, remind me to open GA4 UI -> Explore -> Cohort exploration.
+```
+
+
+
+# GA4 conversions vs keyEvents in API & Claude
+URL: https://ga4mcp.com/ga4-conversions-vs-keyevents/
+
+
+# GA4 `conversions` vs `keyEvents` in Data API & AI Prompts
+
+Google Analytics 4 renamed **Conversions** to **Key Events**, and the GA4 Data API v1beta followed suit. If you ask Claude or ChatGPT to pull "conversions by channel" without guidance, the model often submits `conversions` or `sessionConversionRate` and hits a `400 Field is not a valid metric` error.
+
+| Old / Guessed Name | Valid GA4 Data API Metric | Scope / Notes |
+| --- | --- | --- |
+| `conversions` | `keyEvents` | Total key event count across all marked events |
+| `conversions:<event>` | `keyEvents:<event_name>` | Count for one specific key event (for example `keyEvents:sign_up`) |
+| `sessionConversionRate` | `sessionKeyEventRate` | Sessions with any key event divided by total sessions |
+| `userConversionRate` | `userKeyEventRate` | Active users who triggered any key event |
+| `goalCompletionsAll` | `keyEvents` | Universal Analytics equivalent |
+
+## Check Event-Specific Key Events Safely
+
+Event-scoped syntax requires an exact event name that is already marked as a key event in **Admin > Key events** for that property. Passing `keyEvents:purchase` on a property where `purchase` is not marked as a key event returns a 400 error.
+
+When building reports with Claude or ChatGPT via [google-analytics-mcp](/setup/) or Google's official `analytics-mcp`:
+
+1. Call `get_metadata` (or filter for `keyEvents` metrics) first to confirm which `keyEvents:<event_name>` metrics exist on the property.
+2. If you want to filter arbitrary events that are **not** marked as key events, query `eventCount` with a [`dimension_filter`](/ga4-dimension-filter-json-examples/) on `eventName` instead.
+
+```json
+{
+  "metrics": ["sessions", "keyEvents", "sessionKeyEventRate"],
+  "dimensions": ["sessionDefaultChannelGroup"],
+  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+}
+```
+
+## Working Claude & ChatGPT Prompt
+
+```text
+Inspect my GA4 property metadata first to list valid keyEvents metrics.
+Then pull sessions, keyEvents, and sessionKeyEventRate by sessionDefaultChannelGroup
+for the last 28 days compared to the prior 28 days. Also pull eventCount filtered
+to eventName == "sign_up" so we do not miss untracked funnel completions.
+```
+
+## Related Guides
+
+- Need session conversion rate by landing page? Filter `landingPagePlusQueryString` carefully and read [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/).
+- Pairing key events with Google Search Console clicks? Read [GA4 + Search Console Workflows](/ga4-and-search-console-with-claude/).
+- Auditing common metric aliases? Check [Common GA4 Metric Names](/skills/common-metric-names/).
+
+
+
+# GA4 dimension_filter JSON Examples for Claude
+URL: https://ga4mcp.com/ga4-dimension-filter-json-examples/
+
+
+# GA4 `dimension_filter` JSON Examples
+
+Writing `dimension_filter` JSON is the #1 source of schema validation errors when LLMs call GA4 MCP servers. Models frequently invent non-existent top-level keys like `and_filter`, `or_filter`, `operator: "EQUALS"`, or omit the nested `filter` wrapper.
+
+The GA4 Data API uses `FilterExpression` with exact camelCase keys:
+- Single condition: `{"filter": {"fieldName": "...", ...}}`
+- Combine ALL conditions: `{"andGroup": {"expressions": [...]}}`
+- Match ANY condition: `{"orGroup": {"expressions": [...]}}`
+- Negate a condition: `{"notExpression": {"filter": {...}}}`
+
+## 1. Exact Match (`EXACT`)
+
+```json
+{
+  "filter": {
+    "fieldName": "country",
+    "stringFilter": {
+      "matchType": "EXACT",
+      "value": "India",
+      "caseSensitive": false
+    }
+  }
+}
+```
+
+## 2. Prefix or Substring Match (`BEGINS_WITH` / `CONTAINS`)
+
+Valid `matchType` values: `EXACT`, `BEGINS_WITH`, `ENDS_WITH`, `CONTAINS`, `FULL_REGEXP`, `PARTIAL_REGEXP`.
+
+```json
+{
+  "filter": {
+    "fieldName": "pagePath",
+    "stringFilter": {
+      "matchType": "BEGINS_WITH",
+      "value": "/docs/",
+      "caseSensitive": false
+    }
+  }
+}
+```
+
+## 3. Exclude Internal Paths or `(not set)` (`notExpression`)
+
+```json
+{
+  "notExpression": {
+    "filter": {
+      "fieldName": "sessionDefaultChannelGroup",
+      "stringFilter": {
+        "matchType": "EXACT",
+        "value": "(not set)"
+      }
+    }
+  }
+}
+```
+
+## 4. Multiple Values (`inListFilter`)
+
+Cleanest way to filter multiple exact values without verbose `orGroup` boilerplate:
+
+```json
+{
+  "filter": {
+    "fieldName": "sessionSource",
+    "inListFilter": {
+      "values": ["chatgpt.com", "perplexity.ai", "claude.ai"],
+      "caseSensitive": false
+    }
+  }
+}
+```
+
+## 5. Combine `andGroup` + `notExpression` (Real-World Example)
+
+Filter to `/blog/` URLs in the United States, excluding `(not set)` titles:
+
+```json
+{
+  "andGroup": {
+    "expressions": [
+      {
+        "filter": {
+          "fieldName": "pagePath",
+          "stringFilter": {"matchType": "BEGINS_WITH", "value": "/blog/"}
+        }
+      },
+      {
+        "filter": {
+          "fieldName": "country",
+          "stringFilter": {"matchType": "EXACT", "value": "United States"}
+        }
+      },
+      {
+        "notExpression": {
+          "filter": {
+            "fieldName": "pageTitle",
+            "stringFilter": {"matchType": "EXACT", "value": "(not set)"}
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+## Related Guides
+
+- Filtering AI referral domains like ChatGPT and Perplexity? Read [Compare ChatGPT vs Google Search in GA4](/compare-chatgpt-vs-google-search-ga4/).
+- Need metric filters (`metric_filter`) as well? Check [GA4 Filter Structures Skill](/skills/filter-structures/).
+
+
+
+# Fix Incompatible Dimensions & Metrics in GA4
+URL: https://ga4mcp.com/ga4-incompatible-dimensions-metrics/
+
+
+# Fix Incompatible Dimensions & Metrics in GA4 Data API
+
+One of the most frequent errors in GA4 MCP logs is:
+`400 Please remove <field> to make the request compatible. The request's dimensions & metrics are incompatible.`
+
+GA4 stores data across distinct scopes — **User**, **Session**, **Event**, and **Ecommerce Item** — plus linked **Search Console** fields that obey strict pairing rules. Combining fields from incompatible scopes triggers a `400` response even when every individual field name is spelled right.
+
+## Common Incompatible Combinations (and Working Splits)
+
+| Broken Query Idea | Why It Fails | Working Two-Step Query |
+| --- | --- | --- |
+| `itemName` + `sessionDefaultChannelGroup` + `sessions` | Ecommerce item scope cannot mix with session metrics | Pull `itemName` + `itemsViewed`, `itemsPurchased`, `itemRevenue` separately; track `sessionDefaultChannelGroup` + `purchaseRevenue` in a second call |
+| `organicGoogleSearchClicks` + `pagePath` | `organicGoogleSearch*` metrics only pair with `landingPagePlusQueryString`, `country`, `deviceCategory`, and `date` | Query `landingPagePlusQueryString` + `organicGoogleSearchClicks` (when Search Console is linked to GA4) |
+| `firstUserSource` + `eventName` + `bounceRate` | Some session ratios fail with fine-grained item or certain custom user dimensions | Split user acquisition vs session behavior queries |
+| `landingPagePlusQueryString` + `itemName` | Session entry dimension cannot join item-level breakdown | Filter by `eventName == "purchase"` with `sessionDefaultChannelGroup` instead |
+
+## Verify Compatibility Before Running `get_ga4_data`
+
+Every modern GA4 MCP setup exposes a compatibility check endpoint backed by GA4's `checkCompatibility` API:
+
+- In `google-analytics-mcp`, call `check_compatibility` with your exact `dimensions` and `metrics` list before querying unfamiliar combinations.
+- In ChatGPT or Claude Desktop without tool access, use Google's GA4 Dimensions & Metrics Explorer rules: keep **Item** fields (`itemName`, `itemCategory`, `itemsAddedToCart`, `itemRevenue`) in dedicated ecommerce queries away from `sessions` and `bounceRate`.
+
+## Working Claude & ChatGPT Prompt
+
+```text
+Before calling get_ga4_data, run check_compatibility for dimensions
+["sessionDefaultChannelGroup", "landingPagePlusQueryString"] and metrics
+["sessions", "engagedSessions", "keyEvents", "totalRevenue"]. If any field is
+incompatible, split the request into separate session-scoped and ecommerce-scoped
+queries and summarize them together.
+```
+
+## Related Guides
+
+- See validated pairs in [Compatible Combinations Reference](/skills/compatible-combinations/).
+- Running into `organicGoogleSearch*` errors on unlinked properties? Read [Fix `organicGoogleSearch` 400 Errors](/ga4-search-console-fields-error/).
+- Full ecommerce setup: [Ecommerce Analysis Skill](/skills/ecommerce-analysis/).
 
 
 
@@ -1403,7 +1985,7 @@ The `${env:NAME}` form is specific to `.vscode/mcp.json`. The portable `.mcp.jso
 Those are extensions with their own MCP settings, not consumers of `.vscode/mcp.json`. The installer writes their entries separately, so the fastest path is:
 
 ```bash
-curl -fsSL "https://ga4.builditwithai.xyz/install" | bash
+curl -fsSL "https://ga4mcp.com/install" | bash
 ```
 
 ## Verify
@@ -1613,6 +2195,123 @@ Once connected, ask the assistant panel directly:
 
 
 
+# GA4 pageviews vs screenPageViews in Data API
+URL: https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/
+
+
+# GA4 `pageviews` vs `screenPageViews`
+
+In Universal Analytics, the metric was `ga:pageviews` and the dimension was `ga:pagePath`. In Google Analytics 4, both web pageviews and mobile screen views live inside one unified metric: `screenPageViews`. Querying `pageviews`, `pageViews`, or `uniquePageviews` against the GA4 Data API returns a 400 validation error.
+
+| Deprecated / Guessed Field | GA4 Data API Replacement | Notes |
+| --- | --- | --- |
+| `pageviews` / `pageViews` | `screenPageViews` | Total web pageviews and app screen views |
+| `uniquePageviews` | `sessions` or `activeUsers` per `pagePath` | No built-in `uniquePageviews` metric exists in GA4 |
+| `pageviewsPerSession` | `screenPageViewsPerSession` | Ratio of `screenPageViews` to `sessions` |
+| `pageUrl` | `pagePath` or `pagePathPlusQueryString` | Strip or keep UTM/query parameters deliberately |
+
+## Choosing Between `pagePath`, `pagePathPlusQueryString`, and `landingPage`
+
+Asking Claude or ChatGPT for "top pages" can produce misleading splits if you pick the wrong URL dimension:
+
+1. **`pagePath`**: strips `?query=params`, grouping clean canonical paths across `screenPageViews` and `activeUsers`. Best for content performance audits.
+2. **`pagePathPlusQueryString`**: preserves `?utm_source=...` or `?page=2`, useful for debugging search parameters or pagination, but fragments counts for the same article.
+3. **`landingPagePlusQueryString`**: session-scoped entry URL. Never mix `landingPagePlusQueryString` with event-only page metrics that conflict with session scope.
+
+```json
+{
+  "metrics": ["screenPageViews", "activeUsers", "engagementRate", "averageSessionDuration"],
+  "dimensions": ["pagePath", "pageTitle"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "pagePath",
+      "stringFilter": {"matchType": "BEGINS_WITH", "value": "/blog/"}
+    }
+  },
+  "order_bys": [{"metric": {"metricName": "screenPageViews"}, "desc": true}],
+  "limit": 25
+}
+```
+
+## Working Claude & ChatGPT Prompt
+
+```text
+Using screenPageViews, activeUsers, and engagementRate grouped by pagePath
+(excluding query parameters), list the top 25 URLs over the last 30 days
+compared to the previous 30 days. Highlight pages where screenPageViews
+dropped by more than 20%.
+```
+
+## Related Guides
+
+- Learn all valid path filters in [`dimension_filter` JSON Examples](/ga4-dimension-filter-json-examples/).
+- Pair pageviews with Search Console impressions: [Content Decay Audit](/audit-content-decay-ga4-gsc-ai/).
+- Full Universal Analytics mapping: [UA to GA4 Migration Guide](/skills/ua-to-ga4/).
+
+
+
+# Audit GA4 Paid Campaigns & UTM ROI with Claude or ChatGPT
+URL: https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/
+
+
+# Audit GA4 Paid Campaigns & UTM ROI with Claude or ChatGPT
+
+Paid campaign data in Google Analytics 4 breaks in two common ways: malformed `utm_medium` values dump paid clicks into `Unassigned`, and teams compare campaigns on clicks rather than `keyEvents` and `purchaseRevenue`.
+
+Use Claude or ChatGPT with `google-analytics-mcp` (or Google's official `analytics-mcp`) to audit every campaign, landing page, and broken UTM tag in minutes.
+
+## Step 1 — Score active paid campaigns by key events & revenue
+
+Query session-scoped campaign dimensions (`sessionCampaignName`, `sessionSource`, `sessionMedium`, `sessionManualAdContent`) with conversion metrics:
+
+```text
+dimensions: ["sessionCampaignName", "sessionSource", "sessionMedium"]
+metrics: ["sessions", "engagedSessions", "engagementRate", "keyEvents", "purchaseRevenue"]
+dimension_filter: {
+  "filter": {
+    "fieldName": "sessionDefaultChannelGroup",
+    "inListFilter": {
+      "values": ["Paid Search", "Paid Social", "Display", "Paid Video", "Cross-network"]
+    }
+  }
+}
+date_range: last 30 days
+order_by: sessions DESC
+```
+
+Flag campaigns spending budget with **below-median `engagementRate`** or **`0` `keyEvents`** over at least `100` sessions.
+
+## Step 2 — Catch paid clicks leaking into `Unassigned`
+
+GA4 only classifies traffic into `Paid Search` or `Paid Social` when `utm_medium` matches Google's exact lowercase channel rules (`cpc`, `ppc`, `paid`, `paidsearch`, `paidsocial`). Capitalized or custom tags (`utm_medium=CPC`, `utm_medium=facebook_ads`) fall into **`Unassigned`**.
+
+```text
+dimensions: ["sessionSource", "sessionMedium", "sessionCampaignName"]
+metrics: ["sessions", "keyEvents"]
+dimension_filter: {
+  "filter": {
+    "fieldName": "sessionDefaultChannelGroup",
+    "stringFilter": {"matchType": "EXACT", "value": "Unassigned"}
+  }
+}
+date_range: last 30 days
+```
+
+## Step 3 — Audit creative & landing-page mismatches (`utm_content`)
+
+Pull `sessionCampaignName` × `sessionManualAdContent` × `landingPage` with `bounceRate` and `keyEvents`. When one ad creative sends visitors to a slow or mismatched page, `bounceRate` spikes while `keyEvents` drop.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Audit our paid marketing and UTM hygiene in GA4 for the last 30 days vs the prior 30 days:
+1. Pull sessions, engagementRate, keyEvents, keyEventRate, and purchaseRevenue across all Paid channel groups by sessionCampaignName and sessionSource.
+2. Check sessionDefaultChannelGroup == "Unassigned" and list any sessionSource / sessionMedium pairs that appear to be mis-tagged paid or social UTMs.
+3. For our top 5 paid campaigns by spend/sessions, list landingPage and sessionManualAdContent to flag any creative or URL with bounceRate above 65%.
+```
+
+
+
 # GA4 plugin for Claude Code
 URL: https://ga4mcp.com/ga4-plugin-for-claude-code/
 
@@ -1717,6 +2416,202 @@ Use the extension when you want Gemini CLI to prompt for the values. Use the [se
 ## Next
 
 [Gemini CLI guide](/ga4-mcp-for-gemini/) for the full settings shape, or [plugins overview](/ga4-plugins/).
+
+
+
+# GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)
+URL: https://ga4mcp.com/ga4-property-id-vs-measurement-id/
+
+
+# GA4 Property ID vs. Measurement ID (Fix 400 / InitError)
+
+Passing a `G-XXXXXXXXXX` Measurement ID into `GA4_PROPERTY_ID` is the single most frequent setup mistake when connecting an AI client or Data API script to Google Analytics 4.
+
+## Exact error symptoms
+
+```text
+InitError: GA4_PROPERTY_ID must be a numeric Property ID (e.g. 123456789), not a Measurement ID (G-...).
+```
+
+```text
+400 Invalid property ID: "G-RX65PWDDEQ". Property ID must be numeric.
+```
+
+```text
+403 The caller does not have permission (when a Stream ID or wrong numeric ID was pasted)
+```
+
+## Measurement ID vs. Stream ID vs. Property ID
+
+Google Analytics 4 shows three different IDs in the Admin UI. Only **one** works with the GA4 Data API and MCP servers:
+
+| Identifier | Example | Where it lives in GA4 Admin | Used for | Works in `GA4_PROPERTY_ID`? |
+|---|---|---|---|---|
+| **Property ID** | `555043732` | **Admin → Property → Property details** | GA4 Data API, Admin API, MCP servers | **Yes** |
+| **Measurement ID** | `G-RX65PWDDEQ` | **Admin → Data streams → Web stream** | `gtag.js` / GTM tracking snippet on your site | **No** (always fails) |
+| **Stream ID** | `10482910384` | **Admin → Data streams → Web stream** | Identifies one web/app stream | **No** (causes 403/404) |
+
+## How to find your numeric GA4 Property ID in 10 seconds
+
+1. Open [analytics.google.com](https://analytics.google.com).
+2. Click the gear icon (**Admin**) in the bottom-left corner.
+3. Under the **Property** column (middle/left panel), click **Property details**.
+4. Copy the numeric **Property ID** shown in the top-right corner (digits only—never include `properties/` in the env var).
+
+```json
+"env": {
+  "GA4_PROPERTY_ID": "555043732",
+  "GOOGLE_APPLICATION_CREDENTIALS": "/Users/you/.config/ga4-mcp/service-account.json"
+}
+```
+
+## Discover all Property IDs automatically in Claude or ChatGPT
+
+If your credentials are already valid, ask your MCP client:
+
+```text
+Call list_accounts and list_properties so I can pick the right numeric GA4 Property ID.
+```
+
+In `google-analytics-mcp`, discovery tools (`list_accounts`, `list_properties`, `setup_ga4_access`) work even before `GA4_PROPERTY_ID` is set, so your agent can list every property your service account or `gcloud` login can access.
+
+
+
+# Monitor Realtime GA4 Traffic Spikes with Claude & AI
+URL: https://ga4mcp.com/ga4-realtime-monitoring-with-ai/
+
+
+# Monitor Realtime GA4 Traffic Spikes with Claude & ChatGPT
+
+Standard GA4 reporting queries take hours to settle and can lag 24–48 hours during heavy processing. When you launch a campaign, push a site change, or spot a sudden surge, use GA4's **Realtime API** (`run_realtime_report`) in Claude or ChatGPT to inspect the **last 30 minutes** immediately.
+
+## What `run_realtime_report` can and cannot read
+
+Realtime uses a **different schema** than standard historical reports (`get_ga4_data`):
+- **Supported dimensions:** `country`, `city`, `deviceCategory`, `unifiedScreenName`, `eventName`, `minutesAgo`, `platform`
+- **Supported metrics:** `activeUsers`, `screenPageViews`, `eventCount`, `keyEvents`
+- **Not supported in Realtime:** `sessionDefaultChannelGroup`, `sessionSource`, `landingPage`, or multi-day ranges. For channel attribution, wait for settled standard reports.
+
+## Three practical checks in Claude or ChatGPT
+
+### 1. Verify a tracking tag or consent change right after deploy
+After shipping a `gtag.js`, GTM, or Consent Mode change, ask Claude to pull `eventName` and `unifiedScreenName` in Realtime. Confirm `page_view` and your custom `keyEvents` appear within 60 seconds of visiting the site.
+
+### 2. Triage a sudden live spike (humans vs. datacenter bots)
+Pull `country`, `city`, and `deviceCategory` alongside `activeUsers` and `screenPageViews` over the last 30 minutes. A sudden wave of `activeUsers` concentrated in a single cloud datacenter city (e.g., Ashburn, Boardman, Council Bluffs) with `minutesAgo` clustered into 1–2 minutes is usually an automated scraper run, not a viral launch ([Bot traffic detection](/skills/bot-traffic-detection/)).
+
+### 3. Minute-by-minute launch monitoring
+Group by `minutesAgo` (`00`–`29`) and `eventName` to watch whether a social post, newsletter send, or Product Hunt launch is accelerating or decaying right now.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Run a live GA4 Realtime check (last 30 minutes) using run_realtime_report:
+1. Total activeUsers, screenPageViews, and eventCount broken down by deviceCategory and top 10 cities.
+2. Top 15 unifiedScreenName pages and eventName counts to verify page_view and key events are firing.
+3. Group activeUsers by minutesAgo so I can see whether traffic over the last 30 minutes is rising, flat, or spiking in a single burst.
+```
+
+
+
+# Fix GA4 organicGoogleSearch 400 Fields Error
+URL: https://ga4mcp.com/ga4-search-console-fields-error/
+
+
+# Fix GA4 `organicGoogleSearch*` 400 Errors
+
+One subtle GA4 Data API quirk trips up both humans and AI assistants: `get_metadata` advertises these four Search Console metrics on **every** GA4 property, even when Google Search Console is not linked:
+
+- `organicGoogleSearchClicks`
+- `organicGoogleSearchImpressions`
+- `organicGoogleSearchClickThroughRate`
+- `organicGoogleSearchAveragePosition`
+
+When Claude or ChatGPT calls `get_ga4_data` with any of those fields on an unlinked property — or pairs them with an incompatible dimension — the Data API returns `400 Bad Request`.
+
+## Why It Happens
+
+1. **Search Console is not linked in GA4 Admin**: Check **Admin > Product links > Search Console links**. Without a link, querying any `organicGoogleSearch*` metric fails with 400 even though `get_metadata` lists it.
+2. **Incompatible dimensions paired with `organicGoogleSearch*`**: Even on linked properties, GA4 only allows Search Console metrics with `landingPagePlusQueryString`, `country`, `deviceCategory`, and `date`. Pairing them with `pagePath`, `sessionSource`, or `sessionDefaultChannelGroup` fails immediately.
+3. **Querying keywords inside GA4**: The GA4 Data API never exposes Google Search query strings (`query`). Keyword-level clicks, impressions, and positions live strictly in the **Google Search Console Search Analytics API**.
+
+## Working Fix Depending on Your Setup
+
+| Goal | What to Query Instead |
+| --- | --- |
+| Measure organic Google landing performance using GA4 only | Query `sessions`, `engagedSessions`, `keyEvents` grouped by `landingPagePlusQueryString` filtered to `sessionSource == "google"` and `sessionMedium == "organic"` |
+| Measure Search Console clicks, impressions, CTR, and position inside GA4 | Link Search Console in GA4 Admin, then pair `organicGoogleSearchClicks` only with `landingPagePlusQueryString`, `country`, `deviceCategory`, or `date` |
+| Analyze exact search queries alongside GA4 outcomes | Connect a dedicated Google Search Console MCP server alongside your GA4 MCP server in Claude or ChatGPT and join on landing URL |
+
+```json
+{
+  "metrics": ["sessions", "engagedSessions", "keyEvents"],
+  "dimensions": ["landingPagePlusQueryString"],
+  "dimension_filter": {
+    "andGroup": {
+      "expressions": [
+        {"filter": {"fieldName": "sessionSource", "stringFilter": {"matchType": "EXACT", "value": "google"}}},
+        {"filter": {"fieldName": "sessionMedium", "stringFilter": {"matchType": "EXACT", "value": "organic"}}}
+      ]
+    }
+  }
+}
+```
+
+## Related Guides
+
+- Full workflow for combining GA4 and Search Console side by side: [GA4 & Search Console with Claude](/ga4-and-search-console-with-claude/).
+- Auditing Search Console CTR drops with AI: [GSC AI Search CTR Audit](/gsc-ai-search-ctr-audit-claude/).
+- Fixing scope mismatches: [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/).
+
+
+
+# GA4 users vs activeUsers vs totalUsers in API
+URL: https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/
+
+
+# GA4 `users` vs `activeUsers` vs `totalUsers`
+
+There is no metric called `users` in the Google Analytics 4 Data API. Asking Claude or ChatGPT to "show daily users" frequently triggers a schema error on `users` unless your AI prompt or MCP server maps it explicitly to `activeUsers` or `totalUsers`.
+
+| API Metric | What GA4 Counts | Matches UI "Users" Column? |
+| --- | --- | --- |
+| `activeUsers` | Users with an engaged session or `first_visit` / `first_open` in the range | Yes (default "Users" in GA4 standard reports) |
+| `totalUsers` | Distinct users who logged any event in the range (engaged or not) | Matches Explorations when `Total users` is selected |
+| `newUsers` | Users whose `first_visit` or `first_open` event occurred in the range | Matches "New users" in Acquisition reports |
+| `users` | Invalid in GA4 Data API v1beta | Causes `400 Field users is not a valid metric` |
+
+## Why `activeUsers` and `totalUsers` Diverge
+
+On sites with high bounce rates or short bot visits that fire a single `page_view` without scrolling or spending 10 seconds on the page, `totalUsers` can be noticeably higher than `activeUsers`. Bot bursts that fail the engagement threshold inflate `totalUsers` while leaving `activeUsers` flat.
+
+When diagnosing sudden traffic swings with AI:
+
+- Compare `totalUsers` alongside `activeUsers` and `engagedSessions`.
+- If `totalUsers` spikes while `activeUsers` and `engagedSessions` remain flat, inspect `country` and `deviceCategory` for headless scrapers using [Bot Traffic Detection](/skills/bot-traffic-detection/).
+- Do not sum daily `activeUsers` across rows to compute a monthly unique user total — always query `activeUsers` across the full date range without a `date` dimension.
+
+```json
+{
+  "metrics": ["activeUsers", "totalUsers", "newUsers", "engagedSessions"],
+  "dimensions": ["sessionDefaultChannelGroup"],
+  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}]
+}
+```
+
+## Working Claude & ChatGPT Prompt
+
+```text
+Pull activeUsers, totalUsers, newUsers, and engagedSessions grouped by
+sessionDefaultChannelGroup for the last 30 days. Flag any channel where
+totalUsers exceeds activeUsers by more than 40% so we can check for bot traffic.
+```
+
+## Related Guides
+
+- Next metric trap: [`pageviews` vs `screenPageViews`](/ga4-pageviews-vs-screenpageviews/).
+- Check valid user-scoped dimensions in [GA4 Attribution Scope](/skills/attribution-scope/).
+- Full setup instructions for Claude Desktop and ChatGPT: [Setup Guide](/setup/).
 
 
 
@@ -2003,6 +2898,48 @@ Report sessions, userEngagementDuration, screenPageViewsPerSession, and keyEvent
 
 
 
+# Diagnose Search Console CTR Drops with Claude & ChatGPT
+URL: https://ga4mcp.com/gsc-ai-search-ctr-audit-claude/
+
+
+# Diagnose Search Console CTR Drops with Claude & ChatGPT
+
+One of the most common misreads in Google Search Console happens when **impressions surge**, **average CTR drops**, and the **average position line slides down** at the exact same time.
+
+Without splitting existing pages from newly indexed pages, it looks like rankings collapsed—when in reality, newly indexed deep URLs entering on pages 3–5 simply diluted the averages.
+
+Use Claude or ChatGPT with [`google-search-console-mcp`](https://gsc.builditwithai.xyz) to decompose any Search Console move cleanly.
+
+## Step 1 — Separate existing pages from newly indexed pages
+
+Compare two equal settled 28-day windows by `page` (remember GSC data lags 2–3 days, so exclude unsettled trailing days):
+
+1. **New pages (`prior_impressions == 0`):** Sum their clicks, impressions, and weighted position. On growing sites, newly indexed pages on pages 3–6 often create 40%–95% of new impressions at `<1.5%` CTR.
+2. **Existing pages (`prior_impressions > 0`):** Check whether your established URLs actually gained or lost clicks and position.
+
+## Step 2 — Check rank buckets (`1–3`, `4–10`, `11–20`, `21+`)
+
+Ask the agent to bucket all queries in both periods by average position:
+- **Position `1–3`:** Real money band. If CTR drops here, suspect SERP layout shifts (AI Overviews, ads, official docs) or a weak `<title>`/`<meta description>`.
+- **Position `4–10`:** Page-1 striking distance. Small title/entity improvements or internal links often unlock 2–4× clicks.
+- **Position `11–20`:** Page-2 candidates already showing intent match.
+- **Position `21+`:** Discovery noise—impressions here drop site-wide CTR without hurting real traffic.
+
+## Step 3 — Isolate branded vs. non-branded queries
+
+Never evaluate overall CTR across branded and non-branded queries mixed together. Filter your brand terms out first so you can see whether non-branded discovery is genuinely improving.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Decompose my Search Console performance comparing the last 28 settled days vs the prior 28 days:
+1. Split Pages into (a) pages that already had impressions in the prior period vs (b) newly appearing pages (prior impressions = 0). Show clicks, impressions, CTR, and weighted position for each group.
+2. Bucket Queries into positions 1-3, 4-10, 11-20, and 21+ for both periods.
+3. Highlight the top 10 queries that lost clicks despite holding roughly the same rank, and the top 10 page-2 queries (pos 8-20) with the highest impressions.
+```
+
+
+
 # GA4 403 Permission Denied: Service Account Viewer Fix
 URL: https://ga4mcp.com/iam/
 
@@ -2105,14 +3042,14 @@ Paste one into [Claude](/ga4-mcp-for-claude/), [Cursor](/ga4-mcp-for-cursor/), [
 
 
 
-# GA4 MCP — Connect Google Analytics 4 to Claude & AI
+# Google Analytics MCP — GA4 MCP Server for Claude & AI
 URL: https://ga4mcp.com/
 
 
 <section class="hero">
 <div class="hero__grid">
 <div>
-<p class="eyebrow">v2.11.6 · MIT · local stdio · read-only</p>
+<p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only</p>
 <h1>Ask GA4 a question. Get the answer an analyst would give.</h1>
 <p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and fourteen more clients. Twelve tools, sixteen analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
 <div class="hero__cta">
@@ -2123,7 +3060,7 @@ URL: https://ga4mcp.com/
 </div>
 <div class="card">
 <p class="card__h">Install</p>
-<div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4.builditwithai.xyz/install" | bash</code></pre></div>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4mcp.com/install" | bash</code></pre></div>
 <p style="font-size:.85rem;color:var(--ink-55);margin:.7rem 0 0">Finds your client, writes the entry, checks the credentials.</p>
 </div>
 </div>
@@ -2201,6 +3138,16 @@ URL: https://ga4mcp.com/
 </section>
 
 <section class="section">
+<h2 class="section__h">Ask better questions in GA4 &amp; Search Console with Claude or ChatGPT</h2>
+<p class="section__sub">Step-by-step playbooks and exact field references — whether you run this server, Google's official <code>analytics-mcp</code>, or <a href="https://gsc.builditwithai.xyz" rel="noopener">Search Console MCP</a>.</p>
+<div class="grid3">
+<div class="feat"><h3><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console together</a></h3><p>Separate tracking bugs from ranking drops, audit <a href="/find-keyword-cannibalization-gsc-claude/">keyword cannibalization</a>, and catch <a href="/audit-content-decay-ga4-gsc-ai/">content decay</a> in one session.</p></div>
+<div class="feat"><h3><a href="/compare-chatgpt-vs-google-search-ga4/">AI referrals &amp; bot triage</a></h3><p>Compare ChatGPT and Perplexity conversions against Google organic, or strip datacenter scrapers with <a href="/skills/bot-traffic-detection/">bot detection</a>.</p></div>
+<div class="feat"><h3><a href="/ga4-conversions-vs-keyevents/">GA4 API field &amp; error fixes</a></h3><p>Direct fixes for <a href="/ga4-property-id-vs-measurement-id/">Property ID 400s</a>, <a href="/fix-ga4-adc-expired-invalid-grant/">ADC expired tokens</a>, <code>conversions</code> → <code>keyEvents</code>, and <a href="/ga4-dimension-filter-json-examples/">filter JSON</a>.</p></div>
+</div>
+</section>
+
+<section class="section">
 <h2 class="section__h">Sixteen skills, loaded only when needed</h2>
 <p class="section__sub">Each one is a short playbook with the exact dimensions, metrics and interpretation rules for one job. The agent calls <code>search_skills</code>, gets one back, and follows it.</p>
 <div class="tw"><table><thead><tr><th>Skill</th><th>What it settles</th></tr></thead><tbody>
@@ -2226,7 +3173,7 @@ URL: https://ga4mcp.com/
 <section class="section">
 <h2 class="section__h">Install</h2>
 <ol class="steps">
-<li><h3>Run the installer</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4.builditwithai.xyz/install" | bash</code></pre></div><p>It detects your client, checks for <code>uv</code>, and writes the server entry. Restart the client afterwards.</p></li>
+<li><h3>Run the installer</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4mcp.com/install" | bash</code></pre></div><p>It detects your client, checks for <code>uv</code>, installs the package and writes the server entry. Restart the client afterwards.</p></li>
 <li><h3>Give it two values</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>export GA4_PROPERTY_ID="123456789"
 export GOOGLE_APPLICATION_CREDENTIALS="/absolute/path/to/key.json"</code></pre></div><p>Both live inside the client's server entry. The property ID is the numeric one from Admin, Property details — not the <code>G-</code> measurement ID.</p></li>
 <li><h3>Ask a question that needs a real answer</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Why did organic sessions drop in the last 7 days?</code></pre></div><p>You have succeeded when the agent loads the <code>traffic-diagnosis</code> skill and calls <code>get_ga4_data</code> without a setup error. <a href="/setup/">Full setup guide</a>.</p></li>
@@ -2663,8 +3610,8 @@ Setup fails in four ways, and each has a different fix. Find your error in the f
 
 | Error you see | What is wrong | Fix |
 |---|---|---|
-| `InitError` / `GA4_PROPERTY_ID environment variable not set` | The property ID is missing, or it sits outside the server's `env` block | [Step 2](#step-2-connect-it-to-your-property) |
-| `401 invalid authentication` or `ADCExpired` | Credentials were presented and Google rejected them: expired `gcloud` session, or a deleted or rotated key | [Credentials](#when-credentials-are-rejected) |
+| `InitError` / `GA4_PROPERTY_ID environment variable not set` | The property ID is missing, wrong (`G-` measurement ID), or sits outside the server's `env` block | [Property ID vs Measurement ID](/ga4-property-id-vs-measurement-id/) |
+| `401 invalid authentication` or `ADCExpired` | Credentials were presented and Google rejected them: expired `gcloud` session, or a deleted or rotated key | [Fix ADC Expired](/fix-ga4-adc-expired-invalid-grant/) |
 | `403` / `IAMError` | The account authenticated but has no Viewer role on that property | [Permissions guide](/iam/) |
 | `400` invalid dimension or metric | The field name is a UA name or a guess | [Query shapes](/schema/) |
 
@@ -2687,7 +3634,7 @@ Three routes. Pick one.
 The installer is the one that also writes your client entry:
 
 ```bash
-curl -fsSL "https://ga4.builditwithai.xyz/install" | bash
+curl -fsSL "https://ga4mcp.com/install" | bash
 ```
 
 It detects your client, checks for `uv`, installs the package, and writes the MCP server entry. It covers Claude Desktop, Claude Code, Cursor, VS Code with Cline or Roo Code, Continue.dev, OpenCode, Windsurf, Zed and Google Antigravity.
@@ -2810,37 +3757,40 @@ Read [your client's guide](/ga4-mcp-for-every-harness/) for the exact config sha
 
 
 
-# GA4 skills — sixteen analytical recipes for your agent
+# GA4 & GSC Playbooks and Skills for Claude & ChatGPT
 URL: https://ga4mcp.com/skills/
 
 
-# Skills
+# GA4 & Search Console Playbooks and Skills for Claude & ChatGPT
 
-A skill is a short playbook that ships inside the package. The agent calls `search_skills` with a keyword, gets one back as markdown, and follows it. Nothing is fetched over the network, so it works with no API access and no credentials.
+Ask a general AI model *"why did traffic drop?"* and it guesses field names, invents a methodology, and sums rates across rows. These playbooks fix the exact dimensions, metrics, filters, and triage sequence so Claude or ChatGPT answers like an analyst.
 
-The point is to replace improvisation. Ask a general model why traffic dropped and it will invent a method. Ask it to run `traffic-diagnosis` and it runs the same six checks every time, in the same order, because the method is data instead of a guess.
+They work whether you run **`google-analytics-mcp`**, Google's official **`analytics-mcp`**, **`google-search-console-mcp`**, or paste the instructions directly into a Claude / ChatGPT project.
 
-## How the agent uses them
+## How to use them in Claude, Cursor, or ChatGPT
 
-```text
-search_skills("drop")
-```
+1. **Inside `google-analytics-mcp`:** The agent calls `search_skills("traffic-diagnosis")` (or `search_skills("")` for the index) and gets the recipe straight into context.
+2. **With Google's official `analytics-mcp` or ChatGPT:** Copy the `SKILL.md` markdown twin (append `/index.md` to any URL below) or paste the prompt block from any playbook page directly into your conversation.
 
-```text
-search_skills("traffic-diagnosis")
-```
+## GA4 + Search Console Workflow Playbooks
 
-An empty query returns the index. The full text of a skill arrives as markdown, and the agent uses the dimensions and metrics named inside it rather than choosing its own.
+<!--PLAYBOOKS-->
 
-## When to load one
-
-Before any question that involves interpretation, not just retrieval. "How many sessions yesterday" needs no skill. "Why did sessions drop", "which channel is worth more", "is this bot traffic" all do.
+## Sixteen Built-In Agent Skills
 
 <!--SKILLS-->
 
+## GA4 API Field & Syntax References
+
+<!--FIELDS-->
+
+## Setup & Auth Error Guides
+
+<!--ERRORS-->
+
 ## Next
 
-[Query shapes](/schema/) covers the filter syntax these skills assume. If a skill names a metric your property does not have, `search_schema` will tell you what that property calls it.
+If a skill names a field your property does not expose, call `search_schema("keyword")` or check [Query shapes](/schema/).
 
 
 
@@ -3043,10 +3993,10 @@ The server will prompt you for the missing value, validate the connection agains
 
 
 
-# Track AI Referral Traffic in Google Analytics 4 (skill: ai-referral-analysis)
+# Track ChatGPT & Perplexity Traffic in GA4 with Claude or ChatGPT (skill: ai-referral-analysis)
 URL: https://ga4mcp.com/skills/ai-referral-analysis/
 
-Measure traffic arriving from generative AI assistants — ChatGPT, Claude, Perplexity, Gemini, Microsoft Copilot, and others — and understand how AI-driven discovery behaves compared to organic search and direct traffic.
+Measure traffic arriving from generative AI assistants — ChatGPT, Claude, Perplexity, Gemini, Microsoft Copilot, and others — and compare how AI-driven discovery converts versus organic search. Works with `google-analytics-mcp`, Google's official `analytics-mcp`, or any GA4 MCP client.
 
 ## When to use
 - You want to quantify how much of your total traffic originates from AI assistants
@@ -3119,7 +4069,7 @@ This pinpoints the exact documentation, articles, or product pages driving AI se
 
 ## Three Prompts to Ask Your AI Agent
 
-Once connected to GA4 MCP, you can copy-paste these prompts directly into Claude, Cursor, or Gemini CLI:
+Once connected to any GA4 MCP server, copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Show all referral traffic from AI platforms (ChatGPT, Claude, Perplexity, Gemini) over the last 90 days. Report monthly sessions, active users, and average engagement duration per source."
@@ -3137,10 +4087,10 @@ Once connected to GA4 MCP, you can copy-paste these prompts directly into Claude
 
 
 
-# GA4 Attribution Scope: User vs. Session vs. Event (skill: attribution-scope)
+# GA4 Attribution Scope for Claude & ChatGPT: User vs. Session vs. Event (skill: attribution-scope)
 URL: https://ga4mcp.com/skills/attribution-scope/
 
-Google Analytics 4 features three distinct attribution scopes. Selecting the wrong scope produces distorted reports and misleading ROI conclusions. Choose your dimensions based on the specific business question you are answering.
+Google Analytics 4 splits attribution into three scopes. Asking Claude or ChatGPT to mix the wrong scope produces distorted reports. Use these rules with `google-analytics-mcp` or Google's official `analytics-mcp`.
 
 ## The Three Scopes Explained
 
@@ -3213,10 +4163,10 @@ Neither report is broken; they simply measure different stages of the customer j
 
 
 
-# Identify & Filter Bot Traffic in Google Analytics 4 (skill: bot-traffic-detection)
+# Detect & Filter Bot Traffic in GA4 Using Claude or ChatGPT (skill: bot-traffic-detection)
 URL: https://ga4mcp.com/skills/bot-traffic-detection/
 
-Identify and exclude bot, scraper, crawler, and spam sessions from your Google Analytics 4 reporting to protect conversion rates and prevent skewed traffic baselines.
+Identify and exclude bot, scraper, crawler, and spam sessions from your Google Analytics 4 reporting using Claude, ChatGPT, or Cursor before skewed baselines distort your conversion rates. Works with `google-analytics-mcp` and Google's official `analytics-mcp`.
 
 ## When to use
 - Traffic has unexplained spikes that don't correlate with marketing campaigns or product releases
@@ -3278,7 +4228,7 @@ To filter suspected bot traffic in API queries, combine dimension and metric fil
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Audit our traffic from the last 7 days for bot contamination. Check bounce rate, average session duration, and single-page sessions grouped by sessionSource."
@@ -3296,10 +4246,10 @@ Copy-paste these prompts into Claude, Cursor, or Gemini CLI:
 
 
 
-# GA4 Channel Acquisition: Default Grouping Rules (skill: channel-acquisition)
+# Audit GA4 Acquisition Channels & UTMs with Claude or ChatGPT (skill: channel-acquisition)
 URL: https://ga4mcp.com/skills/channel-acquisition/
 
-Analyze traffic sources, campaign media, and Default Channel Groups in Google Analytics 4. Determine which channels drive the highest volume, produce the longest engagement times, and deliver conversions.
+Analyze traffic sources, campaign media, and Default Channel Groups in Google Analytics 4 using Claude or ChatGPT to see which channels drive conversions and fix broken UTMs falling into `Unassigned`. Works with any GA4 MCP server.
 
 ## Correct Dimension Names
 Always use verified GA4 Data API field names:
@@ -3374,7 +4324,7 @@ Query `sessionSource` and `sessionMedium` filtered specifically for `sessionDefa
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Break down our acquisition channels over the last 30 days. Report sessions, active users, engagement rate, and key events for each channel."
@@ -3391,10 +4341,10 @@ Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
 
 
 
-# GA4 Dimensions and Metrics Reference: API Field Names (skill: common-metric-names)
+# GA4 API Metric & Dimension Names for AI Agents (skill: common-metric-names)
 URL: https://ga4mcp.com/skills/common-metric-names/
 
-The Google Analytics 4 (GA4) Data API enforces strict field naming conventions. Universal Analytics was sunset on July 1, 2023, and on May 6, 2024, Google renamed all conversion metrics to **key events** (`conversions` → `keyEvents`).
+The Google Analytics 4 (GA4) Data API rejects Universal Analytics field names. When prompting Claude or ChatGPT over any GA4 MCP server, use these exact camelCase names to prevent 400 errors.
 
 Querying invalid field names causes a hard 400 error. Use this reference table before constructing queries or prompts.
 
@@ -3467,10 +4417,10 @@ The server queries your live GA4 metadata schema and returns all matching dimens
 
 
 
-# Compatible Dimension & Metric Combinations in GA4 (skill: compatible-combinations)
+# GA4 Compatible Metrics & Dimensions for AI Queries (skill: compatible-combinations)
 URL: https://ga4mcp.com/skills/compatible-combinations/
 
-Google Analytics 4 enforces strict scoping boundaries. Attempting to query dimensions and metrics with conflicting scopes causes the API to return a 400 error: `The request's dimensions & metrics are incompatible.`
+Google Analytics 4 enforces strict scope boundaries. Asking Claude or ChatGPT to mix incompatible scopes triggers a 400 error (`The request's dimensions & metrics are incompatible`). Works across `google-analytics-mcp` and `analytics-mcp`.
 
 This reference outlines which field pairings are valid across event, session, and user scopes.
 
@@ -3518,10 +4468,10 @@ Follow the recommendation directly: remove the conflicting metric and replace it
 
 
 
-# GA4 Content Performance: Views & Engagement Rates (skill: content-performance)
+# Audit GA4 Content Performance with Claude & ChatGPT (skill: content-performance)
 URL: https://ga4mcp.com/skills/content-performance/
 
-Audit and evaluate landing pages, documentation, and blog content in Google Analytics 4: discover top-performing URLs, identify underperforming content with high bounce rates, and track conversion efficiency per landing page.
+Evaluate landing pages, documentation, and blog content in Google Analytics 4 using Claude or ChatGPT: spot top-performing URLs, flag high-traffic pages with weak engagement, and check key-event conversions. Works with `google-analytics-mcp` and Google's official `analytics-mcp`.
 
 ## When to use
 - You want to identify which URLs drive the highest traffic and user engagement
@@ -3584,7 +4534,7 @@ These pages represent prime opportunities for UX improvements, clearer copy, or 
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "List our top 20 landing pages by organic search traffic over the last 30 days. Report sessions, active users, engagement rate, and bounce rate."
@@ -3601,10 +4551,10 @@ Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
 
 
 
-# GA4 Custom Dimensions & Event Parameters Guide (skill: custom-dimensions)
+# Query GA4 Custom Dimensions with Claude & ChatGPT (skill: custom-dimensions)
 URL: https://ga4mcp.com/skills/custom-dimensions/
 
-How to identify, register, and query custom dimensions and event parameters using the Google Analytics 4 Data API.
+Identify, register, and query custom dimensions and event parameters in Google Analytics 4 from Claude, ChatGPT, or any MCP client without guessing parameter names.
 
 ## The Core Rule: Property-Specific Schemas
 Custom dimensions and user properties are unique to your individual website or application. Never guess their names. Always instruct your AI agent to call `search_schema("custom")` first to retrieve the active custom definitions for your specific property.
@@ -3646,10 +4596,10 @@ If a parameter is actively collected by your tracking code (`gtag.js`, GTM) but 
 
 
 
-# GA4 API Date Ranges: Syntax, Offsets & Comparisons (skill: date-ranges)
+# GA4 Date Ranges & Period Comparisons for Claude & ChatGPT (skill: date-ranges)
 URL: https://ga4mcp.com/skills/date-ranges/
 
-How to specify date ranges in the Google Analytics 4 Data API and structure period-over-period comparisons without triggering syntax or parsing errors.
+How to structure GA4 Data API date windows and period-over-period comparisons in Claude, ChatGPT, or Cursor without hitting parse errors or partial-day distortions.
 
 ## Supported Date String Formats
 
@@ -3699,10 +4649,10 @@ Never compare an incomplete current week against a full prior week, and avoid co
 
 
 
-# GA4 Ecommerce Analysis: Revenue, AOV & Funnel Drop-off (skill: ecommerce-analysis)
+# Audit GA4 Ecommerce & Funnel Drop-Offs with Claude & ChatGPT (skill: ecommerce-analysis)
 URL: https://ga4mcp.com/skills/ecommerce-analysis/
 
-Analyze e-commerce performance in Google Analytics 4: calculate revenue trends, average order value (AOV), item-level performance, and multi-step checkout funnel drop-offs.
+Analyze e-commerce performance in Google Analytics 4 using Claude or ChatGPT: track revenue trends, average order value (AOV), item performance, and checkout funnel drop-offs with `google-analytics-mcp` or Google's official `analytics-mcp`.
 
 ## When to use
 - You track standard GA4 e-commerce events (`view_item`, `add_to_cart`, `begin_checkout`, `purchase`)
@@ -3784,7 +4734,7 @@ order_by: purchaseRevenue DESC
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Summarize our e-commerce performance for the past 30 days compared to the prior 30 days. Report purchaseRevenue, ecommercePurchases, and averagePurchaseRevenue."
@@ -3801,10 +4751,10 @@ Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
 
 
 
-# GA4 API Filter Expressions & Dimension Regex Syntax (skill: filter-structures)
+# GA4 Filter JSON Syntax for Claude, ChatGPT & MCP (skill: filter-structures)
 URL: https://ga4mcp.com/skills/filter-structures/
 
-The Google Analytics 4 Data API requires structured `FilterExpression` objects for `dimension_filter`. It does not accept raw SQL, plain strings, or unnested JSON.
+The Google Analytics 4 Data API requires structured `FilterExpression` JSON for `dimension_filter`—never SQL or unnested strings. Share these exact templates with Claude or ChatGPT across any GA4 MCP server.
 
 Use these copy-paste templates to construct valid filters for exact matches, string containment, regular expressions, and boolean logic.
 
@@ -3957,10 +4907,10 @@ Instead of nesting multiple OR expressions, use `inListFilter` to match against 
 
 
 
-# GA4 API Limitations, Quotas & Cardinality Boundaries (skill: ga4-limitations)
+# GA4 API Limits & Quotas for Claude & ChatGPT Agents (skill: ga4-limitations)
 URL: https://ga4mcp.com/skills/ga4-limitations/
 
-What the Google Analytics 4 Data API can and cannot do, where to find alternate data sources, and how to query within Google Cloud quota boundaries.
+What the Google Analytics 4 Data API can and cannot answer inside Claude or ChatGPT, exact token/row caps, and when to switch to Search Console MCP or BigQuery.
 
 ## Capabilities & Workaround Matrix
 
@@ -4140,11 +5090,10 @@ If it returns your property details and account name, your service account is co
 
 
 
-# Geo and Device Segmentation (skill: geo-device-segmentation)
+# Analyze GA4 Countries & Devices with Claude or ChatGPT (skill: geo-device-segmentation)
 URL: https://ga4mcp.com/skills/geo-device-segmentation/
 
-Break down user behaviour by country, city, device category, and OS
-to understand regional patterns and optimise for your key markets.
+Break down user behavior by country, city, device category, and OS using Claude, ChatGPT, or Cursor to catch mobile drops and spot top markets across any GA4 MCP server.
 
 ## Copy-paste prompts
 
@@ -4403,10 +5352,10 @@ If you see `Schema loaded successfully`, your service account is 100% operationa
 
 
 
-# Diagnose GA4 Traffic Drops: Step-by-Step Triage (skill: traffic-diagnosis)
+# Diagnose GA4 Traffic Drops with Claude or ChatGPT (skill: traffic-diagnosis)
 URL: https://ga4mcp.com/skills/traffic-diagnosis/
 
-Systematically diagnose why Google Analytics 4 traffic changed — whether a sudden drop, an unexpected spike, or a gradual erosion in quality. Follow these steps in order to eliminate speculation and isolate the root cause.
+Systematically diagnose why Google Analytics 4 traffic changed using Claude or ChatGPT — whether a sudden drop, an unexpected spike, or a gradual slide in quality. Follow these steps in order across `google-analytics-mcp` or Google's official `analytics-mcp`.
 
 ## Step 1 — Establish the Baseline
 Compare the affected timeframe to the equivalent prior period (accounting for day-of-week seasonality):
@@ -4479,7 +5428,7 @@ Cross-check with Google Search Console:
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Diagnose our traffic drop over the last 14 days compared to the prior 14 days. Break down sessions, users, and engagement rate by sessionDefaultChannelGroup and identify the primary driver."
@@ -4497,12 +5446,10 @@ Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
 
 
 
-# Universal Analytics to GA4 Field Name Mapping (skill: ua-to-ga4)
+# Universal Analytics to GA4 Field Map for AI Prompts (skill: ua-to-ga4)
 URL: https://ga4mcp.com/skills/ua-to-ga4/
 
-Universal Analytics (UA) was sunset on July 1, 2023. Language models trained on legacy documentation frequently guess deprecated UA field names (e.g., `ga:sessions`, `pageviews`, `uniquePageviews`, `conversions`) that cause hard 400 validation errors in the Google Analytics 4 Data API.
-
-Additionally, on May 6, 2024, Google officially renamed **conversions** to **key events** across GA4. Use this mapping table to translate legacy dimensions and metrics into their valid GA4 Data API equivalents.
+Universal Analytics (UA) was sunset on July 1, 2023, and Google renamed conversions to **key events** in May 2024. Models frequently guess legacy UA field names (`ga:sessions`, `pageviews`, `conversions`) that 400 in GA4—use this map across any GA4 MCP server.
 
 ## Metrics Mapping
 

@@ -1,12 +1,12 @@
-# GA4 API Filter Expressions & Dimension Regex Syntax
+# GA4 Filter JSON Syntax for Claude, ChatGPT & MCP
 
-> Copy-paste filter templates for the GA4 Data API: exact match, beginsWith, contains, regex, AND/OR group expressions, and inListFilter structures.
+> Copy-paste FilterExpression JSON templates for GA4 MCP queries in Claude or ChatGPT: exact, contains, regex, andGroup, orGroup, and inListFilter.
 
 Canonical URL: https://ga4mcp.com/skills/filter-structures/
 
 
 
-The Google Analytics 4 Data API requires structured `FilterExpression` objects for `dimension_filter`. It does not accept raw SQL, plain strings, or unnested JSON.
+The Google Analytics 4 Data API requires structured `FilterExpression` JSON for `dimension_filter`—never SQL or unnested strings. Share these exact templates with Claude or ChatGPT across any GA4 MCP server.
 
 Use these copy-paste templates to construct valid filters for exact matches, string containment, regular expressions, and boolean logic.
 

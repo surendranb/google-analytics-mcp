@@ -1,12 +1,12 @@
 ---
 name: custom-dimensions
-titleTag: "GA4 Custom Dimensions & Event Parameters Guide"
-description: "Query custom dimensions and event parameters in the GA4 Data API. How to find parameter names, register them in GA4 Admin, and query custom event schemas."
+titleTag: "Query GA4 Custom Dimensions with Claude & ChatGPT"
+description: "Find and query custom dimensions and event parameters in GA4 using Claude or ChatGPT. Registered names vs customEvent: and customUser: prefixes."
 ---
 
-# GA4 Custom Dimensions & Event Parameters Guide
+# Query GA4 Custom Dimensions with Claude & ChatGPT
 
-How to identify, register, and query custom dimensions and event parameters using the Google Analytics 4 Data API.
+Identify, register, and query custom dimensions and event parameters in Google Analytics 4 from Claude, ChatGPT, or any MCP client without guessing parameter names.
 
 ## The Core Rule: Property-Specific Schemas
 Custom dimensions and user properties are unique to your individual website or application. Never guess their names. Always instruct your AI agent to call `search_schema("custom")` first to retrieve the active custom definitions for your specific property.

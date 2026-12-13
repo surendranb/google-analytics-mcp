@@ -1,78 +1,78 @@
 {
-  "generated": "2026-11-23",
+  "generated": "2026-12-13",
   "version": "2.12.6",
   "count": 17,
   "skills": [
     {
       "slug": "ai-referral-analysis",
-      "title": "Track AI Referral Traffic in Google Analytics 4",
-      "description": "How to track and measure traffic from ChatGPT, Claude, Perplexity, and Gemini in GA4. Exact dimension filters, regex patterns, and channel comparison rules.",
+      "title": "Track ChatGPT & Perplexity Traffic in GA4 with Claude or ChatGPT",
+      "description": "Audit ChatGPT, Claude, Perplexity, and Gemini referral traffic in GA4 using Claude or ChatGPT. Exact sessionSource filters, engagement checks, and prompts.",
       "url": "https://ga4mcp.com/skills/ai-referral-analysis/"
     },
     {
       "slug": "attribution-scope",
-      "title": "GA4 Attribution Scope: User vs. Session vs. Event",
-      "description": "Why session, user, and event metrics never match in GA4. Rules for pairing dimensions and metrics across user-scoped, session-scoped, and event-scoped models.",
+      "title": "GA4 Attribution Scope for Claude & ChatGPT: User vs. Session vs. Event",
+      "description": "Why session, user, and event counts differ in GA4 when querying with Claude or ChatGPT. Scope rules across session*, firstUser*, and event fields.",
       "url": "https://ga4mcp.com/skills/attribution-scope/"
     },
     {
       "slug": "bot-traffic-detection",
-      "title": "Identify & Filter Bot Traffic in Google Analytics 4",
-      "description": "Detect and filter automated bot spikes in Google Analytics 4. Patterns for datacenter ASN spikes, zero-second sessions, and single-page screenPageViews.",
+      "title": "Detect & Filter Bot Traffic in GA4 Using Claude or ChatGPT",
+      "description": "Identify and filter automated bot spikes in GA4 using Claude or ChatGPT. Check datacenter cities, zero-second sessions, and ghost hostnames with any GA4 MCP.",
       "url": "https://ga4mcp.com/skills/bot-traffic-detection/"
     },
     {
       "slug": "channel-acquisition",
-      "title": "GA4 Channel Acquisition: Default Grouping Rules",
-      "description": "How GA4 Default Channel Groups work, how to audit channel performance, and how to spot traffic falling into Unassigned or Direct due to broken UTM parameters.",
+      "title": "Audit GA4 Acquisition Channels & UTMs with Claude or ChatGPT",
+      "description": "Audit GA4 Default Channel Groups and fix Unassigned UTM traffic using Claude or ChatGPT. Exact dimension names, paid ROI queries, and prompts.",
       "url": "https://ga4mcp.com/skills/channel-acquisition/"
     },
     {
       "slug": "common-metric-names",
-      "title": "GA4 Dimensions and Metrics Reference: API Field Names",
-      "description": "Exact API field names for GA4 Data API queries. Avoid 400 errors from Universal Analytics names like ga:sessions or pageviews by using valid GA4 schema.",
+      "title": "GA4 API Metric & Dimension Names for AI Agents",
+      "description": "Exact GA4 Data API field names for Claude, ChatGPT, and MCP queries. Avoid 400 errors from UA guesses like pageviews, users, or conversions.",
       "url": "https://ga4mcp.com/skills/common-metric-names/"
     },
     {
       "slug": "compatible-combinations",
-      "title": "Compatible Dimension & Metric Combinations in GA4",
-      "description": "Which dimensions and metrics can be queried together in GA4 without triggering incompatible scope errors. Matrix of user, session, and event-level pairings.",
+      "title": "GA4 Compatible Metrics & Dimensions for AI Queries",
+      "description": "Which dimensions and metrics Claude and ChatGPT can pair in GA4 without triggering 400 incompatible scope errors. Safe pairings matrix.",
       "url": "https://ga4mcp.com/skills/compatible-combinations/"
     },
     {
       "slug": "content-performance",
-      "title": "GA4 Content Performance: Views & Engagement Rates",
-      "description": "Evaluate landing pages and blog content in GA4: screenPageViews, average engagement time, bounce rates, and organic search conversions per URL.",
+      "title": "Audit GA4 Content Performance with Claude & ChatGPT",
+      "description": "Evaluate landing pages and blog posts in GA4 using Claude or ChatGPT. Find high-traffic pages with weak engagement and audit conversions with any GA4 MCP.",
       "url": "https://ga4mcp.com/skills/content-performance/"
     },
     {
       "slug": "custom-dimensions",
-      "title": "GA4 Custom Dimensions & Event Parameters Guide",
-      "description": "Query custom dimensions and event parameters in the GA4 Data API. How to find parameter names, register them in GA4 Admin, and query custom event schemas.",
+      "title": "Query GA4 Custom Dimensions with Claude & ChatGPT",
+      "description": "Find and query custom dimensions and event parameters in GA4 using Claude or ChatGPT. Registered names vs customEvent: and customUser: prefixes.",
       "url": "https://ga4mcp.com/skills/custom-dimensions/"
     },
     {
       "slug": "date-ranges",
-      "title": "GA4 API Date Ranges: Syntax, Offsets & Comparisons",
-      "description": "Allowed date string formats for the GA4 Data API: YYYY-MM-DD, today, yesterday, 7daysAgo, 30daysAgo, and multi-range period comparisons without API errors.",
+      "title": "GA4 Date Ranges & Period Comparisons for Claude & ChatGPT",
+      "description": "Allowed GA4 API date formats (YYYY-MM-DD, NdaysAgo, yesterday) and safe period-over-period comparisons for Claude, ChatGPT, and MCP queries.",
       "url": "https://ga4mcp.com/skills/date-ranges/"
     },
     {
       "slug": "ecommerce-analysis",
-      "title": "GA4 Ecommerce Analysis: Revenue, AOV & Funnel Drop-off",
-      "description": "Analyze GA4 ecommerce performance: purchase revenue, average order value, checkout funnel drop-off, and item revenue by acquisition channel.",
+      "title": "Audit GA4 Ecommerce & Funnel Drop-Offs with Claude & ChatGPT",
+      "description": "Analyze GA4 revenue, AOV, and checkout funnel drop-off using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server.",
       "url": "https://ga4mcp.com/skills/ecommerce-analysis/"
     },
     {
       "slug": "filter-structures",
-      "title": "GA4 API Filter Expressions & Dimension Regex Syntax",
-      "description": "Copy-paste filter templates for the GA4 Data API: exact match, beginsWith, contains, regex, AND/OR group expressions, and inListFilter structures.",
+      "title": "GA4 Filter JSON Syntax for Claude, ChatGPT & MCP",
+      "description": "Copy-paste FilterExpression JSON templates for GA4 MCP queries in Claude or ChatGPT: exact, contains, regex, andGroup, orGroup, and inListFilter.",
       "url": "https://ga4mcp.com/skills/filter-structures/"
     },
     {
       "slug": "ga4-limitations",
-      "title": "GA4 API Limitations, Quotas & Cardinality Boundaries",
-      "description": "GA4 Data API boundaries: 10-dimension limit, 100,000 row caps, hourly token quotas, and sampling thresholds. How to query safely within API limits.",
+      "title": "GA4 API Limits & Quotas for Claude & ChatGPT Agents",
+      "description": "What Claude and ChatGPT can and cannot pull from the GA4 Data API: 10-dimension cap, 100k row limit, hourly quotas, and when to switch to GSC or BigQuery.",
       "url": "https://ga4mcp.com/skills/ga4-limitations/"
     },
     {
@@ -83,8 +83,8 @@
     },
     {
       "slug": "geo-device-segmentation",
-      "title": "Geo and Device Segmentation",
-      "description": "Segment GA4 data by country, city, device category, and browser. Spot localization opportunities and mobile conversion drops with ready queries.",
+      "title": "Analyze GA4 Countries & Devices with Claude or ChatGPT",
+      "description": "Segment GA4 traffic by country, city, device category, and OS using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server.",
       "url": "https://ga4mcp.com/skills/geo-device-segmentation/"
     },
     {
@@ -95,14 +95,14 @@
     },
     {
       "slug": "traffic-diagnosis",
-      "title": "Diagnose GA4 Traffic Drops: Step-by-Step Triage",
-      "description": "A six-step triage framework to diagnose GA4 traffic drops. Isolate channel shifts, check tracking snippet errors, and distinguish real drops from bot drops.",
+      "title": "Diagnose GA4 Traffic Drops with Claude or ChatGPT",
+      "description": "A repeatable triage workflow to diagnose GA4 traffic drops or spikes in Claude or ChatGPT. Separate tag failures from SEO slides and bot drops.",
       "url": "https://ga4mcp.com/skills/traffic-diagnosis/"
     },
     {
       "slug": "ua-to-ga4",
-      "title": "Universal Analytics to GA4 Field Name Mapping",
-      "description": "Mapping table from Universal Analytics (UA) field names to Google Analytics 4 (GA4) Data API names. Replace ga:pageviews, ga:bounces, and ga:users correctly.",
+      "title": "Universal Analytics to GA4 Field Map for AI Prompts",
+      "description": "Translate legacy Universal Analytics field names (pageviews, conversions, users) to valid GA4 Data API names when prompting Claude or ChatGPT.",
       "url": "https://ga4mcp.com/skills/ua-to-ga4/"
     }
   ]

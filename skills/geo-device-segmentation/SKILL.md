@@ -1,12 +1,12 @@
 ---
 name: geo-device-segmentation
-titleTag: "GA4 Geographic & Device Segmentation Analysis"
-description: "Segment GA4 data by country, city, device category, and browser. Spot localization opportunities and mobile conversion drops with ready queries."
+titleTag: "Analyze GA4 Countries & Devices with Claude or ChatGPT"
+description: "Segment GA4 traffic by country, city, device category, and OS using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server."
 ---
-# Geo and Device Segmentation
 
-Break down user behaviour by country, city, device category, and OS
-to understand regional patterns and optimise for your key markets.
+# Analyze GA4 Countries & Devices with Claude or ChatGPT
+
+Break down user behavior by country, city, device category, and OS using Claude, ChatGPT, or Cursor to catch mobile drops and spot top markets across any GA4 MCP server.
 
 ## Copy-paste prompts
 

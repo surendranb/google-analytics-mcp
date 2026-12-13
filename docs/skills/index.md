@@ -1,33 +1,36 @@
-# GA4 skills — sixteen analytical recipes for your agent
+# GA4 & GSC Playbooks and Skills for Claude & ChatGPT
 
-> Sixteen playbooks that ship inside the GA4 MCP server. Each one fixes the dimensions, metrics and interpretation rules for one job, and loads only when the agent asks.
+> Analytical playbooks, Claude/ChatGPT workflows, and GA4 Data API field guides. Works with ga4mcp, Google's official analytics-mcp, and Search Console MCP.
 
 Canonical URL: https://ga4mcp.com/skills/
 
 
 
-A skill is a short playbook that ships inside the package. The agent calls `search_skills` with a keyword, gets one back as markdown, and follows it. Nothing is fetched over the network, so it works with no API access and no credentials.
+Ask a general AI model *"why did traffic drop?"* and it guesses field names, invents a methodology, and sums rates across rows. These playbooks fix the exact dimensions, metrics, filters, and triage sequence so Claude or ChatGPT answers like an analyst.
 
-The point is to replace improvisation. Ask a general model why traffic dropped and it will invent a method. Ask it to run `traffic-diagnosis` and it runs the same six checks every time, in the same order, because the method is data instead of a guess.
+They work whether you run **`google-analytics-mcp`**, Google's official **`analytics-mcp`**, **`google-search-console-mcp`**, or paste the instructions directly into a Claude / ChatGPT project.
 
-## How the agent uses them
+## How to use them in Claude, Cursor, or ChatGPT
 
-```text
-search_skills("drop")
-```
+1. **Inside `google-analytics-mcp`:** The agent calls `search_skills("traffic-diagnosis")` (or `search_skills("")` for the index) and gets the recipe straight into context.
+2. **With Google's official `analytics-mcp` or ChatGPT:** Copy the `SKILL.md` markdown twin (append `/index.md` to any URL below) or paste the prompt block from any playbook page directly into your conversation.
 
-```text
-search_skills("traffic-diagnosis")
-```
+## GA4 + Search Console Workflow Playbooks
 
-An empty query returns the index. The full text of a skill arrives as markdown, and the agent uses the dimensions and metrics named inside it rather than choosing its own.
+<!--PLAYBOOKS-->
 
-## When to load one
-
-Before any question that involves interpretation, not just retrieval. "How many sessions yesterday" needs no skill. "Why did sessions drop", "which channel is worth more", "is this bot traffic" all do.
+## Sixteen Built-In Agent Skills
 
 <!--SKILLS-->
 
+## GA4 API Field & Syntax References
+
+<!--FIELDS-->
+
+## Setup & Auth Error Guides
+
+<!--ERRORS-->
+
 ## Next
 
-[Query shapes](/schema/) covers the filter syntax these skills assume. If a skill names a metric your property does not have, `search_schema` will tell you what that property calls it.
+If a skill names a field your property does not expose, call `search_schema("keyword")` or check [Query shapes](/schema/).

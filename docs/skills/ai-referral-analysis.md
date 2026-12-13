@@ -1,12 +1,12 @@
-# Track AI Referral Traffic in Google Analytics 4
+# Track ChatGPT & Perplexity Traffic in GA4 with Claude or ChatGPT
 
-> How to track and measure traffic from ChatGPT, Claude, Perplexity, and Gemini in GA4. Exact dimension filters, regex patterns, and channel comparison rules.
+> Audit ChatGPT, Claude, Perplexity, and Gemini referral traffic in GA4 using Claude or ChatGPT. Exact sessionSource filters, engagement checks, and prompts.
 
 Canonical URL: https://ga4mcp.com/skills/ai-referral-analysis/
 
 
 
-Measure traffic arriving from generative AI assistants — ChatGPT, Claude, Perplexity, Gemini, Microsoft Copilot, and others — and understand how AI-driven discovery behaves compared to organic search and direct traffic.
+Measure traffic arriving from generative AI assistants — ChatGPT, Claude, Perplexity, Gemini, Microsoft Copilot, and others — and compare how AI-driven discovery converts versus organic search. Works with `google-analytics-mcp`, Google's official `analytics-mcp`, or any GA4 MCP client.
 
 ## When to use
 - You want to quantify how much of your total traffic originates from AI assistants
@@ -79,7 +79,7 @@ This pinpoints the exact documentation, articles, or product pages driving AI se
 
 ## Three Prompts to Ask Your AI Agent
 
-Once connected to GA4 MCP, you can copy-paste these prompts directly into Claude, Cursor, or Gemini CLI:
+Once connected to any GA4 MCP server, copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Show all referral traffic from AI platforms (ChatGPT, Claude, Perplexity, Gemini) over the last 90 days. Report monthly sessions, active users, and average engagement duration per source."

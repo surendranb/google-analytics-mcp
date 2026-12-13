@@ -1,12 +1,12 @@
-# GA4 Dimensions and Metrics Reference: API Field Names
+# GA4 API Metric & Dimension Names for AI Agents
 
-> Exact API field names for GA4 Data API queries. Avoid 400 errors from Universal Analytics names like ga:sessions or pageviews by using valid GA4 schema.
+> Exact GA4 Data API field names for Claude, ChatGPT, and MCP queries. Avoid 400 errors from UA guesses like pageviews, users, or conversions.
 
 Canonical URL: https://ga4mcp.com/skills/common-metric-names/
 
 
 
-The Google Analytics 4 (GA4) Data API enforces strict field naming conventions. Universal Analytics was sunset on July 1, 2023, and on May 6, 2024, Google renamed all conversion metrics to **key events** (`conversions` → `keyEvents`).
+The Google Analytics 4 (GA4) Data API rejects Universal Analytics field names. When prompting Claude or ChatGPT over any GA4 MCP server, use these exact camelCase names to prevent 400 errors.
 
 Querying invalid field names causes a hard 400 error. Use this reference table before constructing queries or prompts.
 

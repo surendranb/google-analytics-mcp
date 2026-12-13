@@ -1,12 +1,12 @@
 ---
 name: ga4-limitations
-titleTag: "GA4 API Quotas, Token Limits & Cardinality Guard"
-description: "GA4 Data API boundaries: 10-dimension limit, 100,000 row caps, hourly token quotas, and sampling thresholds. How to query safely within API limits."
+titleTag: "GA4 API Limits & Quotas for Claude & ChatGPT Agents"
+description: "What Claude and ChatGPT can and cannot pull from the GA4 Data API: 10-dimension cap, 100k row limit, hourly quotas, and when to switch to GSC or BigQuery."
 ---
 
-# GA4 API Limitations, Quotas & Cardinality Boundaries
+# GA4 API Limits & Quotas for Claude & ChatGPT Agents
 
-What the Google Analytics 4 Data API can and cannot do, where to find alternate data sources, and how to query within Google Cloud quota boundaries.
+What the Google Analytics 4 Data API can and cannot answer inside Claude or ChatGPT, exact token/row caps, and when to switch to Search Console MCP or BigQuery.
 
 ## Capabilities & Workaround Matrix
 

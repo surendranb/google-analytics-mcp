@@ -1,12 +1,12 @@
-# GA4 Channel Acquisition: Default Grouping Rules
+# Audit GA4 Acquisition Channels & UTMs with Claude or ChatGPT
 
-> How GA4 Default Channel Groups work, how to audit channel performance, and how to spot traffic falling into Unassigned or Direct due to broken UTM parameters.
+> Audit GA4 Default Channel Groups and fix Unassigned UTM traffic using Claude or ChatGPT. Exact dimension names, paid ROI queries, and prompts.
 
 Canonical URL: https://ga4mcp.com/skills/channel-acquisition/
 
 
 
-Analyze traffic sources, campaign media, and Default Channel Groups in Google Analytics 4. Determine which channels drive the highest volume, produce the longest engagement times, and deliver conversions.
+Analyze traffic sources, campaign media, and Default Channel Groups in Google Analytics 4 using Claude or ChatGPT to see which channels drive conversions and fix broken UTMs falling into `Unassigned`. Works with any GA4 MCP server.
 
 ## Correct Dimension Names
 Always use verified GA4 Data API field names:
@@ -81,7 +81,7 @@ Query `sessionSource` and `sessionMedium` filtered specifically for `sessionDefa
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Break down our acquisition channels over the last 30 days. Report sessions, active users, engagement rate, and key events for each channel."

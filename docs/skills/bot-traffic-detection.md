@@ -1,12 +1,12 @@
-# Identify & Filter Bot Traffic in Google Analytics 4
+# Detect & Filter Bot Traffic in GA4 Using Claude or ChatGPT
 
-> Detect and filter automated bot spikes in Google Analytics 4. Patterns for datacenter ASN spikes, zero-second sessions, and single-page screenPageViews.
+> Identify and filter automated bot spikes in GA4 using Claude or ChatGPT. Check datacenter cities, zero-second sessions, and ghost hostnames with any GA4 MCP.
 
 Canonical URL: https://ga4mcp.com/skills/bot-traffic-detection/
 
 
 
-Identify and exclude bot, scraper, crawler, and spam sessions from your Google Analytics 4 reporting to protect conversion rates and prevent skewed traffic baselines.
+Identify and exclude bot, scraper, crawler, and spam sessions from your Google Analytics 4 reporting using Claude, ChatGPT, or Cursor before skewed baselines distort your conversion rates. Works with `google-analytics-mcp` and Google's official `analytics-mcp`.
 
 ## When to use
 - Traffic has unexplained spikes that don't correlate with marketing campaigns or product releases
@@ -68,7 +68,7 @@ To filter suspected bot traffic in API queries, combine dimension and metric fil
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Audit our traffic from the last 7 days for bot contamination. Check bounce rate, average session duration, and single-page sessions grouped by sessionSource."

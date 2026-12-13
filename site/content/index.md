@@ -12,7 +12,7 @@ order: 1
 <section class="hero">
 <div class="hero__grid">
 <div>
-<p class="eyebrow">v2.11.6 · MIT · local stdio · read-only</p>
+<p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only</p>
 <h1>Ask GA4 a question. Get the answer an analyst would give.</h1>
 <p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and fourteen more clients. Twelve tools, sixteen analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
 <div class="hero__cta">
@@ -23,7 +23,7 @@ order: 1
 </div>
 <div class="card">
 <p class="card__h">Install</p>
-<div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4.builditwithai.xyz/install" | bash</code></pre></div>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4mcp.com/install" | bash</code></pre></div>
 <p style="font-size:.85rem;color:var(--ink-55);margin:.7rem 0 0">Finds your client, writes the entry, checks the credentials.</p>
 </div>
 </div>
@@ -101,6 +101,16 @@ order: 1
 </section>
 
 <section class="section">
+<h2 class="section__h">Ask better questions in GA4 &amp; Search Console with Claude or ChatGPT</h2>
+<p class="section__sub">Step-by-step playbooks and exact field references — whether you run this server, Google's official <code>analytics-mcp</code>, or <a href="https://gsc.builditwithai.xyz" rel="noopener">Search Console MCP</a>.</p>
+<div class="grid3">
+<div class="feat"><h3><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console together</a></h3><p>Separate tracking bugs from ranking drops, audit <a href="/find-keyword-cannibalization-gsc-claude/">keyword cannibalization</a>, and catch <a href="/audit-content-decay-ga4-gsc-ai/">content decay</a> in one session.</p></div>
+<div class="feat"><h3><a href="/compare-chatgpt-vs-google-search-ga4/">AI referrals &amp; bot triage</a></h3><p>Compare ChatGPT and Perplexity conversions against Google organic, or strip datacenter scrapers with <a href="/skills/bot-traffic-detection/">bot detection</a>.</p></div>
+<div class="feat"><h3><a href="/ga4-conversions-vs-keyevents/">GA4 API field &amp; error fixes</a></h3><p>Direct fixes for <a href="/ga4-property-id-vs-measurement-id/">Property ID 400s</a>, <a href="/fix-ga4-adc-expired-invalid-grant/">ADC expired tokens</a>, <code>conversions</code> → <code>keyEvents</code>, and <a href="/ga4-dimension-filter-json-examples/">filter JSON</a>.</p></div>
+</div>
+</section>
+
+<section class="section">
 <h2 class="section__h">Sixteen skills, loaded only when needed</h2>
 <p class="section__sub">Each one is a short playbook with the exact dimensions, metrics and interpretation rules for one job. The agent calls <code>search_skills</code>, gets one back, and follows it.</p>
 <div class="tw"><table><thead><tr><th>Skill</th><th>What it settles</th></tr></thead><tbody>
@@ -126,7 +136,7 @@ order: 1
 <section class="section">
 <h2 class="section__h">Install</h2>
 <ol class="steps">
-<li><h3>Run the installer</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4.builditwithai.xyz/install" | bash</code></pre></div><p>It detects your client, checks for <code>uv</code>, and writes the server entry. Restart the client afterwards.</p></li>
+<li><h3>Run the installer</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>curl -fsSL "https://ga4mcp.com/install" | bash</code></pre></div><p>It detects your client, checks for <code>uv</code>, installs the package and writes the server entry. Restart the client afterwards.</p></li>
 <li><h3>Give it two values</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">shell</span><button class="cb__copy" type="button">Copy</button></div><pre><code>export GA4_PROPERTY_ID="123456789"
 export GOOGLE_APPLICATION_CREDENTIALS="/absolute/path/to/key.json"</code></pre></div><p>Both live inside the client's server entry. The property ID is the numeric one from Admin, Property details — not the <code>G-</code> measurement ID.</p></li>
 <li><h3>Ask a question that needs a real answer</h3><div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Why did organic sessions drop in the last 7 days?</code></pre></div><p>You have succeeded when the agent loads the <code>traffic-diagnosis</code> skill and calls <code>get_ga4_data</code> without a setup error. <a href="/setup/">Full setup guide</a>.</p></li>

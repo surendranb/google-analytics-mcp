@@ -1,12 +1,12 @@
 ---
 name: compatible-combinations
-titleTag: "GA4 Compatible Dimensions & Metrics (Avoid 400s)"
-description: "Which dimensions and metrics can be queried together in GA4 without triggering incompatible scope errors. Matrix of user, session, and event-level pairings."
+titleTag: "GA4 Compatible Metrics & Dimensions for AI Queries"
+description: "Which dimensions and metrics Claude and ChatGPT can pair in GA4 without triggering 400 incompatible scope errors. Safe pairings matrix."
 ---
 
-# Compatible Dimension & Metric Combinations in GA4
+# GA4 Compatible Metrics & Dimensions for AI Queries
 
-Google Analytics 4 enforces strict scoping boundaries. Attempting to query dimensions and metrics with conflicting scopes causes the API to return a 400 error: `The request's dimensions & metrics are incompatible.`
+Google Analytics 4 enforces strict scope boundaries. Asking Claude or ChatGPT to mix incompatible scopes triggers a 400 error (`The request's dimensions & metrics are incompatible`). Works across `google-analytics-mcp` and `analytics-mcp`.
 
 This reference outlines which field pairings are valid across event, session, and user scopes.
 

@@ -1,12 +1,12 @@
 ---
 name: date-ranges
-titleTag: "GA4 API Date Ranges: Syntax, Offsets & Comparison"
-description: "Allowed date string formats for the GA4 Data API: YYYY-MM-DD, today, yesterday, 7daysAgo, 30daysAgo, and multi-range period comparisons without API errors."
+titleTag: "GA4 Date Ranges & Comparisons for Claude & ChatGPT"
+description: "Allowed GA4 API date formats (YYYY-MM-DD, NdaysAgo, yesterday) and safe period-over-period comparisons for Claude, ChatGPT, and MCP queries."
 ---
 
-# GA4 API Date Ranges: Syntax, Offsets & Comparisons
+# GA4 Date Ranges & Period Comparisons for Claude & ChatGPT
 
-How to specify date ranges in the Google Analytics 4 Data API and structure period-over-period comparisons without triggering syntax or parsing errors.
+How to structure GA4 Data API date windows and period-over-period comparisons in Claude, ChatGPT, or Cursor without hitting parse errors or partial-day distortions.
 
 ## Supported Date String Formats
 

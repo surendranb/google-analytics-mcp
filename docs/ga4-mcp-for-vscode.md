@@ -99,7 +99,7 @@ The `${env:NAME}` form is specific to `.vscode/mcp.json`. The portable `.mcp.jso
 Those are extensions with their own MCP settings, not consumers of `.vscode/mcp.json`. The installer writes their entries separately, so the fastest path is:
 
 ```bash
-curl -fsSL "https://ga4.builditwithai.xyz/install" | bash
+curl -fsSL "https://ga4mcp.com/install" | bash
 ```
 
 ## Verify

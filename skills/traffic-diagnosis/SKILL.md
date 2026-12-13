@@ -1,12 +1,12 @@
 ---
 name: traffic-diagnosis
-titleTag: "Diagnose GA4 Traffic Drops: Step-by-Step Triage Guide"
-description: "A six-step triage framework to diagnose GA4 traffic drops. Isolate channel shifts, check tracking snippet errors, and distinguish real drops from bot drops."
+titleTag: "Diagnose GA4 Traffic Drops with Claude or ChatGPT"
+description: "A repeatable triage workflow to diagnose GA4 traffic drops or spikes in Claude or ChatGPT. Separate tag failures from SEO slides and bot drops."
 ---
 
-# Diagnose GA4 Traffic Drops: Step-by-Step Triage
+# Diagnose GA4 Traffic Drops with Claude or ChatGPT
 
-Systematically diagnose why Google Analytics 4 traffic changed — whether a sudden drop, an unexpected spike, or a gradual erosion in quality. Follow these steps in order to eliminate speculation and isolate the root cause.
+Systematically diagnose why Google Analytics 4 traffic changed using Claude or ChatGPT — whether a sudden drop, an unexpected spike, or a gradual slide in quality. Follow these steps in order across `google-analytics-mcp` or Google's official `analytics-mcp`.
 
 ## Step 1 — Establish the Baseline
 Compare the affected timeframe to the equivalent prior period (accounting for day-of-week seasonality):
@@ -79,7 +79,7 @@ Cross-check with Google Search Console:
 
 ## Three Prompts to Ask Your AI Agent
 
-Copy-paste these prompts into Claude Code, Cursor, or Gemini CLI:
+Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 
 ```text
 1. "Diagnose our traffic drop over the last 14 days compared to the prior 14 days. Break down sessions, users, and engagement rate by sessionDefaultChannelGroup and identify the primary driver."

@@ -13,8 +13,8 @@ Setup fails in four ways, and each has a different fix. Find your error in the f
 
 | Error you see | What is wrong | Fix |
 |---|---|---|
-| `InitError` / `GA4_PROPERTY_ID environment variable not set` | The property ID is missing, or it sits outside the server's `env` block | [Step 2](#step-2-connect-it-to-your-property) |
-| `401 invalid authentication` or `ADCExpired` | Credentials were presented and Google rejected them: expired `gcloud` session, or a deleted or rotated key | [Credentials](#when-credentials-are-rejected) |
+| `InitError` / `GA4_PROPERTY_ID environment variable not set` | The property ID is missing, wrong (`G-` measurement ID), or sits outside the server's `env` block | [Property ID vs Measurement ID](/ga4-property-id-vs-measurement-id/) |
+| `401 invalid authentication` or `ADCExpired` | Credentials were presented and Google rejected them: expired `gcloud` session, or a deleted or rotated key | [Fix ADC Expired](/fix-ga4-adc-expired-invalid-grant/) |
 | `403` / `IAMError` | The account authenticated but has no Viewer role on that property | [Permissions guide](/iam/) |
 | `400` invalid dimension or metric | The field name is a UA name or a guess | [Query shapes](/schema/) |
 
@@ -37,7 +37,7 @@ Three routes. Pick one.
 The installer is the one that also writes your client entry:
 
 ```bash
-curl -fsSL "https://ga4.builditwithai.xyz/install" | bash
+curl -fsSL "https://ga4mcp.com/install" | bash
 ```
 
 It detects your client, checks for `uv`, installs the package, and writes the MCP server entry. It covers Claude Desktop, Claude Code, Cursor, VS Code with Cline or Roo Code, Continue.dev, OpenCode, Windsurf, Zed and Google Antigravity.

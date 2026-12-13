@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combine GA4 &amp; Search Console in Claude or ChatGPT</title>
+<meta name="description" content="Query Google Analytics 4 and Google Search Console together in Claude or ChatGPT to separate tracking failures from ranking drops and spot CTR leaks.">
+<link rel="canonical" href="https://ga4mcp.com/ga4-and-search-console-with-claude/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/ga4-and-search-console-with-claude/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="Combine GA4 &amp; Search Console in Claude or ChatGPT">
+<meta property="og:description" content="Query Google Analytics 4 and Google Search Console together in Claude or ChatGPT to separate tracking failures from ranking drops and spot CTR leaks.">
+<meta property="og:url" content="https://ga4mcp.com/ga4-and-search-console-with-claude/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Combine GA4 & Search Console in Claude or ChatGPT","description":"Query Google Analytics 4 and Google Search Console together in Claude or ChatGPT to separate tracking failures from ranking drops and spot CTR leaks.","url":"https://ga4mcp.com/ga4-and-search-console-with-claude/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/" class="is-active" aria-current="page">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/ga4-realtime-monitoring-with-ai/">Realtime Spike Checks</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>Combine GA4 &amp; Search Console in Claude or ChatGPT</h1>
+<p>Google Analytics 4 tells you what visitors do after landing. Google Search Console tells you how often pages appeared in Google Search and which queries won clicks. Keeping them in separate tabs leaves half of every traffic diagnosis unverified.</p>
+<p>Connect both <a href="https://ga4mcp.com/setup/"><code>google-analytics-mcp</code></a> (or Google's official <code>analytics-mcp</code>) and <a href="https://gsc.builditwithai.xyz"><code>google-search-console-mcp</code></a> inside Claude, ChatGPT, or Cursor so the agent cross-checks both sources in one turn.</p>
+<h2>When to run the combined workflow</h2>
+<ul><li>Organic traffic dropped in GA4 and you need to know whether the tag broke or Google rankings moved</li><li>Search Console impressions jumped while GA4 sessions stayed flat</li><li>You want to prioritize SEO fixes on pages that actually convert in GA4 (<code>keyEvents</code>) instead of chasing vanity clicks</li></ul>
+<h2>Step 1 — Separate tracking breaks from ranking drops</h2>
+<p>Run two parallel checks for the same 28-day window (ending <code>yesterday</code> in GA4 and the latest settled GSC date, typically 2–3 days back):</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>1. Search Console: query `compare_performance` (or daily totals) for `clicks`, `impressions`, `ctr`, and `position` by `date` and `page`.
+2. GA4: query `get_ga4_data` with dimensions `[&quot;date&quot;, &quot;landingPage&quot;]` and metrics `[&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;keyEvents&quot;]` filtered to `sessionDefaultChannelGroup == &quot;Organic Search&quot;`.</code></pre></div>
+<div class="tw"><table><thead><tr><th>What GSC shows</th><th>What GA4 Organic shows</th><th>Root cause</th></tr></thead><tbody><tr><td>Clicks flat or rising</td><td>Sessions fell to ~0 overnight</td><td>Tracking snippet, GTM, or Consent Mode broke (<a href="/skills/traffic-diagnosis/">Traffic diagnosis</a>)</td></tr><tr><td>Clicks fell alongside rank</td><td>Sessions fell proportionally</td><td>Real Google ranking or SERP shift</td></tr><tr><td>Impressions surged, CTR fell</td><td>Sessions flat</td><td>New deep URLs entered on pages 3–5, diluting averages</td></tr><tr><td>Clicks steady</td><td>Engaged sessions &amp; <code>keyEvents</code> fell</td><td>Landing-page UX regression or wrong intent traffic</td></tr></tbody></table></div>
+<h2>Step 2 — Find pages with high GSC clicks and weak GA4 conversion</h2>
+<p>Join top landing URLs across both tools so you stop optimizing low-value posts:</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Prompt for Claude or ChatGPT:
+&quot;Pull my top 25 pages by clicks from Search Console over the last 28 settled days, along with impressions, CTR, and position.
+Then pull GA4 sessions, engagementRate, and keyEvents by landingPage for Organic Search over the exact same dates.
+Join them by URL path and flag pages with strong search clicks but engagementRate below 40% or zero keyEvents.&quot;</code></pre></div>
+<h2>Step 3 — Find pages that convert in GA4 but sit on page 2 of Google</h2>
+<p>Flip the direction: ask the agent to sort by GA4 <code>keyEvents</code> per organic session first, then pull Search Console positions <code>8–20</code> for those exact URLs. Moving a high-converting page from position 12 to position 4 produces immediate revenue or installs without publishing anything new.</p>
+<h2>Copy-paste prompt for Claude or ChatGPT</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Connect to my GA4 and Search Console MCP servers for the last 28 settled days vs the prior 28 days:
+1. In Search Console, list the top 15 pages by absolute click change and top 15 by impression change.
+2. In GA4, filter to Organic Search and pull sessions, engagedSessions, engagementRate, and keyEvents for those same landingPage paths.
+3. Classify every major mover as: (a) tracking gap, (b) ranking shift, (c) CTR/title problem, or (d) post-click engagement problem.</code></pre></div></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

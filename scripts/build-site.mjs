@@ -202,7 +202,10 @@ const skills = loadSkills();
 
 const GROUPS = [
   { key: "start", title: "Start" },
+  { key: "playbooks", title: "GA4 & GSC Playbooks" },
   { key: "skills", title: "Skills" },
+  { key: "fields", title: "GA4 API Fields" },
+  { key: "errors", title: "Errors & Auth" },
   { key: "clients", title: "Clients" },
   { key: "plugins", title: "Plugins" },
   { key: "legal", title: "Legal" },
@@ -213,7 +216,10 @@ const byGroup = (k) => pages.filter((p) => p.group === k).sort((a, b) => a.order
 
 const sidebarGroups = [
   { title: "Start", items: byGroup("start").map((p) => ({ href: p.slug, label: p.nav })) },
+  { title: "GA4 & GSC Playbooks", items: byGroup("playbooks").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "Skills", items: [{ href: "/skills/", label: "All skills" }, ...skills.map((s) => ({ href: s.slug, label: s.title }))], onlyIn: "skills" },
+  { title: "GA4 API Fields", items: byGroup("fields").map((p) => ({ href: p.slug, label: p.nav })) },
+  { title: "Errors & Auth", items: byGroup("errors").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "Clients", items: byGroup("clients").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "Plugins", items: byGroup("plugins").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "Legal", items: byGroup("legal").map((p) => ({ href: p.slug, label: p.nav })) },
@@ -267,9 +273,21 @@ function pluginsBlock() {
   return `<div class="tw"><table><thead><tr><th>Bundle</th><th>What the page covers</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 
+function groupTableBlock(groupKey, headingLabel) {
+  const rows = byGroup(groupKey).map(
+    (p) => `<tr><td><a href="${p.slug}">${esc(p.nav)}</a></td><td>${esc(p.description)}</td></tr>`
+  );
+  if (!rows.length) return "";
+  return `<div class="tw"><table><thead><tr><th>${esc(headingLabel)}</th><th>What it solves</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+
 function expand(html) {
   return html
+    .replaceAll("{{VERSION}}", VERSION)
     .replace("<!--SKILLS-->", skillsBlock())
+    .replace("<!--PLAYBOOKS-->", groupTableBlock("playbooks", "Playbook"))
+    .replace("<!--FIELDS-->", groupTableBlock("fields", "GA4 API Field / Trap"))
+    .replace("<!--ERRORS-->", groupTableBlock("errors", "Error"))
     .replace("<!--CLIENTS-->", clientsBlock())
     .replace("<!--PLUGINS-->", pluginsBlock());
 }
@@ -312,7 +330,7 @@ Ask GA4 a question. Get the answer an analyst would give. One Model Context Prot
 ## 1-Line Universal Install
 
 \`\`\`bash
-curl -fsSL "https://ga4.builditwithai.xyz/install" | bash
+curl -fsSL "https://ga4mcp.com/install" | bash
 \`\`\`
 
 Or launch via package runners:
@@ -375,7 +393,7 @@ for (const p of pages) {
       body,
       sidebar: isFull ? null : sidebarFor(sidebarGroups.filter((g) => !g.onlyIn || g.onlyIn === p.group), p.slug),
       full: isFull,
-      active: p.slug.startsWith("/setup") ? "/setup/" : p.slug.startsWith("/skills") ? "/skills/" : p.slug.startsWith("/ga4-mcp-for-") ? "/ga4-mcp-for-every-harness/" : p.slug.startsWith("/ga4-plugin") ? "/ga4-plugins/" : "",
+      active: p.slug.startsWith("/setup") ? "/setup/" : (p.slug.startsWith("/skills") || p.group === "playbooks" || p.group === "fields") ? "/skills/" : p.slug.startsWith("/ga4-mcp-for-") ? "/ga4-mcp-for-every-harness/" : p.slug.startsWith("/ga4-plugin") ? "/ga4-plugins/" : "",
       type: p.slug === "/" ? "SoftwareApplication" : "TechArticle",
     })
   );
@@ -421,7 +439,7 @@ emit(
     title: "Page not found — GA4 MCP",
     description: "That page does not exist.",
     full: true,
-    body: `<div class="nf"><p class="eyebrow">404</p><h1>That page does not exist.</h1><p>The GA4 MCP server has one install page, twelve client guides, and seventeen skills. Pick a door.</p><p><a class="btn btn--primary" href="/">Start here</a> <a class="btn btn--ghost" href="/setup/">Install</a></p></div>`,
+    body: `<div class="nf"><p class="eyebrow">404</p><h1>That page does not exist.</h1><p>Pick a door into the GA4 &amp; Search Console MCP guides, playbooks, and skills.</p><p><a class="btn btn--primary" href="/">Start here</a> <a class="btn btn--ghost" href="/skills/">Playbooks &amp; Skills</a> <a class="btn btn--ghost" href="/setup/">Install</a></p></div>`,
   })
 );
 
@@ -503,7 +521,7 @@ Repo: https://github.com/surendranb/google-analytics-mcp
 Not affiliated with Google.
 
 ## Install
-- \`curl -fsSL ${SITE.replace("ga4mcp.com", "ga4.builditwithai.xyz")}/install | bash\`
+- \`curl -fsSL ${SITE}/install | bash\`
 - \`uvx google-analytics-mcp\`
 - \`npx -y @surendranb/google-analytics-mcp\`
 

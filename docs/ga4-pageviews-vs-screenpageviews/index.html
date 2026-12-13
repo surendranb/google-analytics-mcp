@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA4 pageviews vs screenPageViews in Data API</title>
+<meta name="description" content="Replace deprecated pageviews with screenPageViews in GA4 Data API reports, and group URLs accurately using Claude or ChatGPT.">
+<link rel="canonical" href="https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="GA4 pageviews vs screenPageViews in Data API">
+<meta property="og:description" content="Replace deprecated pageviews with screenPageViews in GA4 Data API reports, and group URLs accurately using Claude or ChatGPT.">
+<meta property="og:url" content="https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GA4 pageviews vs screenPageViews in Data API","description":"Replace deprecated pageviews with screenPageViews in GA4 Data API reports, and group URLs accurately using Claude or ChatGPT.","url":"https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/ga4-realtime-monitoring-with-ai/">Realtime Spike Checks</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/" class="is-active" aria-current="page">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>GA4 <code>pageviews</code> vs <code>screenPageViews</code></h1>
+<p>In Universal Analytics, the metric was <code>ga:pageviews</code> and the dimension was <code>ga:pagePath</code>. In Google Analytics 4, both web pageviews and mobile screen views live inside one unified metric: <code>screenPageViews</code>. Querying <code>pageviews</code>, <code>pageViews</code>, or <code>uniquePageviews</code> against the GA4 Data API returns a 400 validation error.</p>
+<div class="tw"><table><thead><tr><th>Deprecated / Guessed Field</th><th>GA4 Data API Replacement</th><th>Notes</th></tr></thead><tbody><tr><td><code>pageviews</code> / <code>pageViews</code></td><td><code>screenPageViews</code></td><td>Total web pageviews and app screen views</td></tr><tr><td><code>uniquePageviews</code></td><td><code>sessions</code> or <code>activeUsers</code> per <code>pagePath</code></td><td>No built-in <code>uniquePageviews</code> metric exists in GA4</td></tr><tr><td><code>pageviewsPerSession</code></td><td><code>screenPageViewsPerSession</code></td><td>Ratio of <code>screenPageViews</code> to <code>sessions</code></td></tr><tr><td><code>pageUrl</code></td><td><code>pagePath</code> or <code>pagePathPlusQueryString</code></td><td>Strip or keep UTM/query parameters deliberately</td></tr></tbody></table></div>
+<h2>Choosing Between <code>pagePath</code>, <code>pagePathPlusQueryString</code>, and <code>landingPage</code></h2>
+<p>Asking Claude or ChatGPT for &quot;top pages&quot; can produce misleading splits if you pick the wrong URL dimension:</p>
+<ol><li><strong><code>pagePath</code></strong>: strips <code>?query=params</code>, grouping clean canonical paths across <code>screenPageViews</code> and <code>activeUsers</code>. Best for content performance audits.</li><li><strong><code>pagePathPlusQueryString</code></strong>: preserves <code>?utm_source=...</code> or <code>?page=2</code>, useful for debugging search parameters or pagination, but fragments counts for the same article.</li><li><strong><code>landingPagePlusQueryString</code></strong>: session-scoped entry URL. Never mix <code>landingPagePlusQueryString</code> with event-only page metrics that conflict with session scope.</li></ol>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;metrics&quot;: [&quot;screenPageViews&quot;, &quot;activeUsers&quot;, &quot;engagementRate&quot;, &quot;averageSessionDuration&quot;],
+  &quot;dimensions&quot;: [&quot;pagePath&quot;, &quot;pageTitle&quot;],
+  &quot;dimension_filter&quot;: {
+    &quot;filter&quot;: {
+      &quot;fieldName&quot;: &quot;pagePath&quot;,
+      &quot;stringFilter&quot;: {&quot;matchType&quot;: &quot;BEGINS_WITH&quot;, &quot;value&quot;: &quot;/blog/&quot;}
+    }
+  },
+  &quot;order_bys&quot;: [{&quot;metric&quot;: {&quot;metricName&quot;: &quot;screenPageViews&quot;}, &quot;desc&quot;: true}],
+  &quot;limit&quot;: 25
+}</code></pre></div>
+<h2>Working Claude &amp; ChatGPT Prompt</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Using screenPageViews, activeUsers, and engagementRate grouped by pagePath
+(excluding query parameters), list the top 25 URLs over the last 30 days
+compared to the previous 30 days. Highlight pages where screenPageViews
+dropped by more than 20%.</code></pre></div>
+<h2>Related Guides</h2>
+<ul><li>Learn all valid path filters in <a href="/ga4-dimension-filter-json-examples/"><code>dimension_filter</code> JSON Examples</a>.</li><li>Pair pageviews with Search Console impressions: <a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a>.</li><li>Full Universal Analytics mapping: <a href="/skills/ua-to-ga4/">UA to GA4 Migration Guide</a>.</li></ul></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

@@ -1,14 +1,12 @@
-# Universal Analytics to GA4 Field Name Mapping
+# Universal Analytics to GA4 Field Map for AI Prompts
 
-> Mapping table from Universal Analytics (UA) field names to Google Analytics 4 (GA4) Data API names. Replace ga:pageviews, ga:bounces, and ga:users correctly.
+> Translate legacy Universal Analytics field names (pageviews, conversions, users) to valid GA4 Data API names when prompting Claude or ChatGPT.
 
 Canonical URL: https://ga4mcp.com/skills/ua-to-ga4/
 
 
 
-Universal Analytics (UA) was sunset on July 1, 2023. Language models trained on legacy documentation frequently guess deprecated UA field names (e.g., `ga:sessions`, `pageviews`, `uniquePageviews`, `conversions`) that cause hard 400 validation errors in the Google Analytics 4 Data API.
-
-Additionally, on May 6, 2024, Google officially renamed **conversions** to **key events** across GA4. Use this mapping table to translate legacy dimensions and metrics into their valid GA4 Data API equivalents.
+Universal Analytics (UA) was sunset on July 1, 2023, and Google renamed conversions to **key events** in May 2024. Models frequently guess legacy UA field names (`ga:sessions`, `pageviews`, `conversions`) that 400 in GA4—use this map across any GA4 MCP server.
 
 ## Metrics Mapping
 

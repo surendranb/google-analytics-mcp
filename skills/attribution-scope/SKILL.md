@@ -1,12 +1,12 @@
 ---
 name: attribution-scope
-titleTag: "GA4 Attribution Scope: User vs Session vs Event"
-description: "Why session, user, and event metrics never match in GA4. Rules for pairing dimensions and metrics across user-scoped, session-scoped, and event-scoped models."
+titleTag: "GA4 Attribution Scope with Claude & ChatGPT (User/Session)"
+description: "Why session, user, and event counts differ in GA4 when querying with Claude or ChatGPT. Scope rules across session*, firstUser*, and event fields."
 ---
 
-# GA4 Attribution Scope: User vs. Session vs. Event
+# GA4 Attribution Scope for Claude & ChatGPT: User vs. Session vs. Event
 
-Google Analytics 4 features three distinct attribution scopes. Selecting the wrong scope produces distorted reports and misleading ROI conclusions. Choose your dimensions based on the specific business question you are answering.
+Google Analytics 4 splits attribution into three scopes. Asking Claude or ChatGPT to mix the wrong scope produces distorted reports. Use these rules with `google-analytics-mcp` or Google's official `analytics-mcp`.
 
 ## The Three Scopes Explained
 
