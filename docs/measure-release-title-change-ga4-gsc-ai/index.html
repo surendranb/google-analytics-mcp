@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure SEO Title &amp; Release Changes in GA4 &amp; GSC</title>
+<meta name="description" content="Run clean before/after evaluations of SEO title edits, page redesigns, and product releases in GA4 and Search Console using Claude or ChatGPT.">
+<link rel="canonical" href="https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="Measure SEO Title &amp; Release Changes in GA4 &amp; GSC">
+<meta property="og:description" content="Run clean before/after evaluations of SEO title edits, page redesigns, and product releases in GA4 and Search Console using Claude or ChatGPT.">
+<meta property="og:url" content="https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Measure SEO Title & Release Changes in GA4 & GSC","description":"Run clean before/after evaluations of SEO title edits, page redesigns, and product releases in GA4 and Search Console using Claude or ChatGPT.","url":"https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/ga4-realtime-monitoring-with-ai/">Realtime Spike Checks</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/" class="is-active" aria-current="page">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>Measure SEO Title Edits, Page Redesigns &amp; Releases in GA4 &amp; GSC</h1>
+<p>One of the highest-signal patterns in telemetry logs is before/after evaluation: <em>&quot;Compare Search Console CTR before and after the October title update&quot;</em> or <em>&quot;Compare homepage calculator engagement before and after our November release.&quot;</em></p>
+<p>Comparing uneven day counts (e.g., 12 days after launch vs 30 days before) or ignoring Search Console's 2–3 day settlement delay corrupts the verdict. Here is the clean two-window protocol.</p>
+<h2>Step 1 — Enforce Equal-Length Matched-Weekday Windows</h2>
+<p>Pick exact matching day counts starting on the <strong>same day of the week</strong> on both sides of the change date, excluding deployment day if the rollout went out mid-day.</p>
+<ul><li>Example for a release on Wednesday Nov 5 (measured through Tuesday Nov 18 = <strong>14 days</strong>):</li></ul>
+<p>  - <strong>After window:</strong> <code>2026-11-05</code> to <code>2026-11-18</code> (Wed–Tue, 14 days)   - <strong>Before window:</strong> <code>2026-10-22</code> to <code>2026-11-04</code> (Wed–Tue, 14 days)</p>
+<h2>Step 2 — Run Parallel GA4 + Search Console Checks</h2>
+<div class="tw"><table><thead><tr><th>What changed</th><th>Query in Search Console</th><th>Query in GA4</th></tr></thead><tbody><tr><td><code>&lt;title&gt;</code> or <code>&lt;meta&gt;</code> edit</td><td><code>clicks</code>, <code>impressions</code>, <code>ctr</code>, <code>position</code> for that exact <code>page</code> URL across before/after windows</td><td><code>sessions</code>, <code>engagementRate</code>, <code>keyEvents</code> filtered to <code>landingPagePlusQueryString</code> matching that URL and <code>Organic Search</code></td></tr><tr><td>Onboarding / UX redesign</td><td>Optional (ensure organic rankings didn't coincidentally drop)</td><td><code>sessions</code>, <code>engagedSessions</code>, <code>averageSessionDuration</code>, <code>keyEvents</code> by <code>landingPagePlusQueryString</code> and <code>deviceCategory</code></td></tr><tr><td>Mobile app version release</td><td>Not applicable</td><td><code>activeUsers</code>, <code>screenPageViews</code>, and <code>eventCount</code> for error/milestone events by <code>appVersion</code> and <code>operatingSystem</code></td></tr></tbody></table></div>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;landingPagePlusQueryString&quot;, &quot;deviceCategory&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;engagementRate&quot;, &quot;keyEvents&quot;],
+  &quot;dimension_filter&quot;: {
+    &quot;filter&quot;: {
+      &quot;fieldName&quot;: &quot;landingPagePlusQueryString&quot;,
+      &quot;stringFilter&quot;: {&quot;matchType&quot;: &quot;BEGINS_WITH&quot;, &quot;value&quot;: &quot;/calculator/&quot;}
+    }
+  },
+  &quot;date_ranges&quot;: [{&quot;start_date&quot;: &quot;2026-11-05&quot;, &quot;end_date&quot;: &quot;2026-11-18&quot;}]
+}</code></pre></div>
+<h2>Copy-paste prompt for Claude or ChatGPT</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Evaluate the impact of our change shipped on [YYYY-MM-DD]:
+1. Use equal-length day windows starting on the same weekday before and after the release date, respecting Google Search Console's 3-day lag for GSC pulls.
+2. In Search Console (for the target URL), compare clicks, impressions, average CTR, and average position before vs after, plus top query movers.
+3. In GA4, filter landingPagePlusQueryString to that URL and compare sessions, engagementRate, averageSessionDuration, and keyEvents split by deviceCategory (mobile vs desktop).</code></pre></div>
+<h2>Related Guides</h2>
+<ul><li>Diagnosing CTR drops from rank dilution? Read <a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a>.</li><li>Checking mobile release versions? Read <a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App Versions</a>.</li><li>Full cross-tool setup: <a href="/ga4-and-search-console-with-claude/">GA4 &amp; Search Console Workflow</a>.</li></ul></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

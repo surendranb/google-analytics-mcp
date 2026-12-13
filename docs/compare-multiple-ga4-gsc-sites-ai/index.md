@@ -1,0 +1,45 @@
+# Compare Multiple GA4 & GSC Sites in One Prompt
+
+> Pull portfolio rollups across multiple GA4 properties and Search Console sites in Claude or ChatGPT with matched dates and consistent metrics.
+
+Canonical URL: https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/
+
+
+
+Agencies, holding companies, and indie builders running multiple products regularly ask AI assistants for a **portfolio snapshot**: *"Aggregate portfolio traffic across all our properties"*, *"Compare accessory demand across our client sites"*, or *"Build a comparative summary table for every domain."*
+
+Because GA4 defaults `get_ga4_data` to a single configured `GA4_PROPERTY_ID` unless overridden per tool call, portfolio rollups require explicit discovery and normalized columns.
+
+## Step 1 — Discover All Properties and Sites First
+
+- In **`google-analytics-mcp`**: call `list_properties` to get every property ID and display name your service account or OAuth login can access. Then pass `property_id` explicitly on each `get_ga4_data` call (available when querying multi-property setups) or run per configured property.
+- In **`google-search-console-mcp`**: call `list_sites` (`sc-domain:` vs `https://` URL-prefix properties — prefer `sc-domain:` when available so HTTP/HTTPS and `www`/apex stay unified).
+
+## Step 2 — Standardize Windows & Definitions Across Properties
+
+Two common bugs break multi-site comparison tables:
+1. **Unmatched date windows**: comparing GA4 (`through yesterday`) alongside GSC (`settled 3 days back`) on mixed sites without labeling the exact date span per column.
+2. **Different key events per property**: one site marks `scroll` as a key event while another only marks `purchase`. Always query a specific key event (`keyEvents:sign_up`) or list `eventName` definitions per property before comparing conversion rates.
+
+## Portfolio Rollup Table Format
+
+| Property / Domain | Window | Sessions (GA4) | Engaged % | Primary Key Event | GSC Clicks | GSC Impr. |
+| --- | --- | --- | --- | --- | --- | --- |
+| `site-a.com` | Last 28d | From GA4 totals | From server ratio | Explicitly named | Settled 28d | Settled 28d |
+| `site-b.com` | Last 28d | From GA4 totals | From server ratio | Explicitly named | Settled 28d | Settled 28d |
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Create a unified portfolio snapshot across all accessible GA4 properties and Search Console sites:
+1. Call list_properties (GA4) and list_sites (GSC) and list every site before querying metrics.
+2. For each GA4 property, pull sessions, activeUsers, engagedSessions, engagementRate, and organic sessions for 28daysAgo through yesterday using server totals only.
+3. For each matching GSC site, pull clicks, impressions, average CTR, and average position over the latest 28 settled days, and note the exact settled end date.
+4. Output one combined comparison table sorted by total sessions, flagging properties where engagementRate or organic clicks changed >15% vs the prior 28 days.
+```
+
+## Related Guides
+
+- Checking which domain a single GA4 ID tracks: [Verify Site & Hostnames](/verify-ga4-property-hostnames-claude/).
+- Setting up multi-property IAM access cleanly: [IAM Permissions Guide](/iam/).
+- Daily single-site digest: [Daily Brief & Anomaly Check](/ga4-daily-brief-anomaly-check-ai/).

@@ -52,6 +52,77 @@ Audit my site for content decay across Search Console and GA4 comparing the last
 
 
 
+# Audit GA4 Events, Key Events & Funnels in AI
+URL: https://ga4mcp.com/audit-ga4-events-and-funnels-claude/
+
+
+# Audit GA4 Events, Key Events & Custom Lead Funnels
+
+The most frequent GA4 intent logged by AI assistants is event discovery: listing what events a property tracks, finding which exact events are marked as key events (formerly conversions), and computing step-to-step funnel rates such as signup start -> completion or configurator -> lead form submit.
+
+General prompts fail here because `eventName` is **event-scoped**, whereas `sessions`, `bounceRate`, and `sessionKeyEventRate` are **session-scoped**. Mixing them without separating the steps triggers 400 scope errors or misleading denominators.
+
+## Step 1 — Inventory all tracked events and key events
+
+Run one query to see every event name, its volume, and active user reach, and call `get_property_schema` (or search `keyEvents:`) to list only the events explicitly marked as Key Events in Admin:
+
+```json
+{
+  "dimensions": ["eventName"],
+  "metrics": ["eventCount", "totalUsers"],
+  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
+  "order_bys": [{"metric": {"metricName": "eventCount"}, "desc": true}],
+  "limit": 50
+}
+```
+
+## Step 2 — Compare funnel stages cleanly (`eventCount` vs `totalUsers`)
+
+For micro-conversions (such as `form_start -> form_submit`, `sign_up`, or `book_demo`), compare **`totalUsers`** or **`eventCount` per step** using an `inListFilter` rather than mixing in `sessionDefaultChannelGroup` inside an event-only funnel pull:
+
+```json
+{
+  "dimensions": ["eventName"],
+  "metrics": ["eventCount", "totalUsers"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "eventName",
+      "inListFilter": {
+        "values": ["page_view", "form_start", "form_submit", "sign_up"]
+      }
+    }
+  },
+  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+}
+```
+
+When breaking completions down by acquisition channel (`sessionDefaultChannelGroup`), query **one key event metric at a time** (`sessions`, `keyEvents:sign_up`) so scopes match:
+
+```json
+{
+  "dimensions": ["sessionDefaultChannelGroup"],
+  "metrics": ["sessions", "keyEvents:sign_up"],
+  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+}
+```
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Audit my GA4 events and conversion funnel for the last 28 days:
+1. Check property metadata for all keyEvents:<name> metrics currently enabled.
+2. Pull the top 40 eventName values by eventCount and totalUsers so I can see every tracked event, including non-key events.
+3. Calculate step-to-step user completion rates from my main landing/engagement events to my primary lead event, and break down keyEvents by sessionDefaultChannelGroup in a separate session-scoped query.
+```
+
+## Related Guides
+
+- Naming differences: [`conversions` vs `keyEvents`](/ga4-conversions-vs-keyevents/).
+- Fixing scope conflicts: [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/).
+- Auditing custom event parameters? Check [Custom Dimensions Guide](/skills/custom-dimensions/).
+
+
+
 # GA4 MCP client setup — the config each one expects
 URL: https://ga4mcp.com/ga4-mcp-for-every-harness/
 
@@ -135,6 +206,105 @@ Compare visitors arriving from AI assistants (chatgpt.com, chat.openai.com, perp
 ```
 
 See also the [Track ChatGPT & Perplexity in GA4 skill](/skills/ai-referral-analysis/) for the full source regex table.
+
+
+
+# Compare Multiple GA4 & GSC Sites in One Prompt
+URL: https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/
+
+
+# Compare Multiple GA4 Properties & Search Console Sites
+
+Agencies, holding companies, and indie builders running multiple products regularly ask AI assistants for a **portfolio snapshot**: *"Aggregate portfolio traffic across all our properties"*, *"Compare accessory demand across our client sites"*, or *"Build a comparative summary table for every domain."*
+
+Because GA4 defaults `get_ga4_data` to a single configured `GA4_PROPERTY_ID` unless overridden per tool call, portfolio rollups require explicit discovery and normalized columns.
+
+## Step 1 — Discover All Properties and Sites First
+
+- In **`google-analytics-mcp`**: call `list_properties` to get every property ID and display name your service account or OAuth login can access. Then pass `property_id` explicitly on each `get_ga4_data` call (available when querying multi-property setups) or run per configured property.
+- In **`google-search-console-mcp`**: call `list_sites` (`sc-domain:` vs `https://` URL-prefix properties — prefer `sc-domain:` when available so HTTP/HTTPS and `www`/apex stay unified).
+
+## Step 2 — Standardize Windows & Definitions Across Properties
+
+Two common bugs break multi-site comparison tables:
+1. **Unmatched date windows**: comparing GA4 (`through yesterday`) alongside GSC (`settled 3 days back`) on mixed sites without labeling the exact date span per column.
+2. **Different key events per property**: one site marks `scroll` as a key event while another only marks `purchase`. Always query a specific key event (`keyEvents:sign_up`) or list `eventName` definitions per property before comparing conversion rates.
+
+## Portfolio Rollup Table Format
+
+| Property / Domain | Window | Sessions (GA4) | Engaged % | Primary Key Event | GSC Clicks | GSC Impr. |
+| --- | --- | --- | --- | --- | --- | --- |
+| `site-a.com` | Last 28d | From GA4 totals | From server ratio | Explicitly named | Settled 28d | Settled 28d |
+| `site-b.com` | Last 28d | From GA4 totals | From server ratio | Explicitly named | Settled 28d | Settled 28d |
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Create a unified portfolio snapshot across all accessible GA4 properties and Search Console sites:
+1. Call list_properties (GA4) and list_sites (GSC) and list every site before querying metrics.
+2. For each GA4 property, pull sessions, activeUsers, engagedSessions, engagementRate, and organic sessions for 28daysAgo through yesterday using server totals only.
+3. For each matching GSC site, pull clicks, impressions, average CTR, and average position over the latest 28 settled days, and note the exact settled end date.
+4. Output one combined comparison table sorted by total sessions, flagging properties where engagementRate or organic clicks changed >15% vs the prior 28 days.
+```
+
+## Related Guides
+
+- Checking which domain a single GA4 ID tracks: [Verify Site & Hostnames](/verify-ga4-property-hostnames-claude/).
+- Setting up multi-property IAM access cleanly: [IAM Permissions Guide](/iam/).
+- Daily single-site digest: [Daily Brief & Anomaly Check](/ga4-daily-brief-anomaly-check-ai/).
+
+
+
+# Find GA4 404 Pages & Pick 301 Redirects with AI
+URL: https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/
+
+
+# Find Broken 404 URLs & Pick 301 Redirect Targets
+
+Two real maintenance workflows appear repeatedly in GA4 and Search Console logs:
+- *"Find which 404 landing pages received visits yesterday or after our URL slug migration."*
+- *"Pull historical Search Console queries for retired URLs so we pick the closest 301 destination."*
+
+Pairing GA4 traffic data with historical Search Console query intent solves both without manually crawling thousands of legacy links.
+
+## Step 1 — Surface 404 URLs in GA4
+
+GA4 does not track HTTP status codes automatically, so your `pageTitle` (e.g., `"Page not found"`, `"404"`, `"Not Found"`) identifies dead URLs while `pagePathPlusQueryString` and `pageReferrer` show where visitors came from:
+
+```json
+{
+  "dimensions": ["pagePathPlusQueryString", "pageTitle", "pageReferrer"],
+  "metrics": ["screenPageViews", "sessions", "activeUsers"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "pageTitle",
+      "stringFilter": {"matchType": "CONTAINS", "value": "404", "caseSensitive": false}
+    }
+  },
+  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
+  "order_bys": [{"metric": {"metricName": "screenPageViews"}, "desc": true}],
+  "limit": 50
+}
+```
+
+Check `pageTitle` values on a known dead URL first (`not found`, `error`, or your localized equivalent) so your `CONTAINS` filter catches every hit.
+
+## Step 2 — Recover Retired URLs via Search Console History
+
+When migrating URLs or consolidating old categories, pass the retired URL path into Google Search Console across the previous **6–12 months**:
+
+```text
+In Google Search Console for the last 6 months, filter page matching our retired URL list:
+1. Pull total clicks, impressions, and top 10 queries per retired URL.
+2. Pull top 50 currently active pages and their top 5 ranking queries.
+3. Map each retired URL to the closest live canonical page sharing its top query intent, and flag empty/low-demand URLs safe for 410 or homepage fallback.
+```
+
+## Related Guides
+
+- Grouping URLs cleanly without UTM splits: [`pageviews` vs `screenPageViews`](/ga4-pageviews-vs-screenpageviews/).
+- Checking keyword overlap between live sibling pages: [Keyword Cannibalization Audit](/find-keyword-cannibalization-gsc-claude/).
+- Evaluating traffic impact after adding 301s: [Measure Release & Title Changes](/measure-release-title-change-ga4-gsc-ai/).
 
 
 
@@ -452,6 +622,68 @@ to eventName == "sign_up" so we do not miss untracked funnel completions.
 - Need session conversion rate by landing page? Filter `landingPagePlusQueryString` carefully and read [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/).
 - Pairing key events with Google Search Console clicks? Read [GA4 + Search Console Workflows](/ga4-and-search-console-with-claude/).
 - Auditing common metric aliases? Check [Common GA4 Metric Names](/skills/common-metric-names/).
+
+
+
+# Run Daily GA4 Briefs & Anomaly Checks in AI
+URL: https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/
+
+
+# Run a Daily GA4 Brief & 14-Day Anomaly Check
+
+Every morning, marketing leads and growth engineers ask their AI assistant variations of: *"Give me yesterday's morning brief, check for conversion anomalies against the 14-day baseline, and flag which channel moved."*
+
+Without strict date rules, assistants fall into two traps: including partial `today` data alongside completed days, or summing percentage rates (`bounceRate`, `engagementRate`) across daily rows instead of reading server-side period totals.
+
+## Exact 3-query morning brief pattern
+
+### 1. 14-day settled daily trend (`15daysAgo` to `yesterday`)
+
+Exclude `today` because intraday GA4 events lag and bias comparisons downward. Fetch `15daysAgo` through `yesterday` so you always have 14 full days to spot weekday vs weekend spikes:
+
+```json
+{
+  "dimensions": ["date"],
+  "metrics": ["sessions", "activeUsers", "engagedSessions", "keyEvents"],
+  "date_ranges": [{"start_date": "15daysAgo", "end_date": "yesterday"}],
+  "order_bys": [{"dimension": {"dimensionName": "date"}, "desc": false}]
+}
+```
+
+### 2. Yesterday vs Same-Weekday-Last-Week (`8daysAgo`)
+
+Do **not** compare Monday against Sunday — B2B and ecommerce sites swing heavily between weekdays and weekends. Run two channel queries for `yesterday` and `8daysAgo` so you compare Monday vs prior Monday (or Tuesday vs prior Tuesday):
+
+```json
+{
+  "dimensions": ["sessionDefaultChannelGroup"],
+  "metrics": ["sessions", "engagedSessions", "engagementRate", "keyEvents"],
+  "date_ranges": [{"start_date": "yesterday", "end_date": "yesterday"}]
+}
+```
+
+### 3. Top moving landing pages (when a channel shifts >20%)
+
+Only when a channel moves significantly, pull `landingPagePlusQueryString` for `yesterday` vs `8daysAgo` filtered to that channel so your morning brief explains *which URL* caused the swing.
+
+## Optional: Pairing yesterday's GA4 brief with Search Console
+
+Remember that **Google Search Console settles 2 to 3 days later than GA4**. Ask the assistant to report the latest complete GSC date alongside GA4 yesterday instead of assuming yesterday's GSC clicks are final.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Run a daily GA4 morning brief and anomaly check:
+1. Pull daily sessions, activeUsers, engagedSessions, and keyEvents from 15daysAgo to yesterday (exclude today). Flag yesterday vs the 14-day mean and standard deviation.
+2. Compare yesterday against the exact same weekday 7 days prior (8daysAgo to 8daysAgo) by sessionDefaultChannelGroup. Read engagementRate from server totals rather than averaging daily rates.
+3. For any channel that changed by more than 20%, list the top 10 landingPagePlusQueryString movers.
+```
+
+## Related Guides
+
+- Need full weekday/hour seasonality? Read [Analyze GA4 Weekday, Hourly & App Data](/ga4-weekday-hourly-app-version-ai/).
+- Spotting bot surges in daily checks? See [Bot Traffic Detection Skill](/skills/bot-traffic-detection/).
+- Checking live traffic right after a deploy? Use [Realtime Spike Checks](/ga4-realtime-monitoring-with-ai/).
 
 
 
@@ -2615,6 +2847,70 @@ totalUsers exceeds activeUsers by more than 40% so we can check for bot traffic.
 
 
 
+# Analyze GA4 Weekday, Hourly & App Data in AI
+URL: https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/
+
+
+# Analyze GA4 Day-of-Week, Hourly & Mobile App Versions
+
+Telemetry shows two specialized time and release patterns that analysts query repeatedly:
+1. **Day-of-week & hourly timing** (*"Day of week distribution"*, *"hourly traffic pattern"*) — vital for B2B products whose traffic drops 60% on weekends and news/developer sites checking regional timezones.
+2. **Mobile app releases & crashes** (*"active users by app version"*, *"check whether `app_exception` events spike on Android 2.10.x"*).
+
+## Exact Dimensions & Indexing Rules
+
+- **`dayOfWeek` returns `"0"` through `"6"`**: GA4 numbers days as `0 = Sunday`, `1 = Monday`, ..., `6 = Saturday` (or pair `dayOfWeekName` if available in your property schema so AI never mislabels `0` as Monday).
+- **`hour` uses `"00"` through `"23"`** in the property's configured timezone (`Admin > Property Details`), **not** UTC unless your property is set to UTC.
+- **App rollouts**: use `appVersion`, `operatingSystem`, and `operatingSystemWithVersion` with `activeUsers`, `screenPageViews`, and filtered `eventCount` (such as `app_exception` or `first_open`).
+
+## 1. Day-of-Week Traffic Distribution (28 complete days = 4 full weeks)
+
+Always pull an exact multiple of 7 days (e.g., `28daysAgo` to `yesterday`) so every weekday gets equal representation (4 Mondays, 4 Tuesdays, etc.):
+
+```json
+{
+  "dimensions": ["dayOfWeek", "dayOfWeekName"],
+  "metrics": ["sessions", "engagedSessions", "keyEvents"],
+  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
+  "order_bys": [{"dimension": {"dimensionName": "dayOfWeek"}, "desc": false}]
+}
+```
+
+## 2. Mobile App Version Adoption & Crash Rate Check
+
+```json
+{
+  "dimensions": ["appVersion", "operatingSystem"],
+  "metrics": ["activeUsers", "screenPageViews", "eventCount"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "eventName",
+      "inListFilter": {"values": ["screen_view", "app_exception"]}
+    }
+  },
+  "date_ranges": [{"start_date": "14daysAgo", "end_date": "yesterday"}],
+  "limit": 50
+}
+```
+
+To verify late-uploaded crashes after an update, pair `appVersion` with `date` and check whether `app_exception` concentrates on the newly shipped build vs older cached builds.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Analyze temporal patterns and version splits in my GA4 property:
+1. Over an exact 28-day window ending yesterday, pull sessions, engagedSessions, and keyEvents by dayOfWeekName and hour so I can see peak hours and weekend drop-off.
+2. If mobile app data exists (check metadata for appVersion), list activeUsers and app_exception counts across appVersion and operatingSystem for the last 14 days.
+```
+
+## Related Guides
+
+- Using matched weekdays in morning reports: [Daily Brief & Anomaly Check](/ga4-daily-brief-anomaly-check-ai/).
+- Checking release before/after shifts: [Measure Release & Title Changes](/measure-release-title-change-ga4-gsc-ai/).
+- Country and device segmentation: [Geo & Device Skill](/skills/geo-device-segmentation/).
+
+
+
 # 35 Production GA4 Prompts for Claude, Cursor & AI
 URL: https://ga4mcp.com/google-analytics-ai-prompts/
 
@@ -2940,6 +3236,51 @@ Decompose my Search Console performance comparing the last 28 settled days vs th
 
 
 
+# Audit GSC Brand vs Non-Brand & FAQ Queries in AI
+URL: https://ga4mcp.com/gsc-brand-vs-nonbrand-faq-keywords-claude/
+
+
+# Audit Brand vs Non-Brand Queries, FAQ Topics & GSC Lag
+
+Look inside real Search Console MCP logs and three patterns dominate SEO teams' daily usage:
+1. **Freshness checks** (*"check whether Nov 1 data is published"*, *"latest available day"*) — Search Console data settles 2 to 3 days behind GA4.
+2. **Secondary keywords & FAQ mining** (*"top queries per page for secondary keywords and FAQ topics"*).
+3. **Brand vs non-brand split** (*"Search Console organic clicks to homepage (brand proxy)"* vs non-brand product/article growth).
+
+## Handle Search Console's 2–3 Day Data Lag Automatically
+
+Never hardcode `yesterday` in GSC prompts or compare partial recent days against settled earlier weeks:
+
+```text
+Prompt instruction:
+"First query Search Console daily totals (date dimension) for the last 10 days to find the newest date with full impressions/clicks (usually 2 to 3 days ago). Use that latest settled date as the end date for all period comparisons."
+```
+
+## Split Brand vs Non-Brand Queries cleanly
+
+In Search Console MCP, use query regex or string exclusion filters matching your brand name and common misspellings:
+
+- **Branded bucket:** queries matching `(yourbrand|your brand|yourdomain)`.
+- **Non-branded bucket:** exclude the brand regex (`notContains` / `excludingRegex`), revealing true net-new discovery demand.
+
+## Extract Secondary Keywords & FAQ Candidates per Page
+
+Ask Claude or ChatGPT to inspect individual URLs with rising impressions (`position 6–20`) and pull question-style queries (`how`, `what`, `why`, `vs`, `error`, `can you`, `fix`):
+
+```text
+Using my Search Console MCP server up to the latest settled date:
+1. Separate the last 28 settled days into Brand vs Non-Brand query buckets using regex on our brand name. Compare clicks, impressions, CTR, and position vs the prior 28 days.
+2. For my top 10 non-brand landing pages, pull the top 25 queries per URL that do not appear verbatim in the current page H1/title, and group question/comparison queries into FAQ and H2 suggestions.
+```
+
+## Related Guides
+
+- Combining GSC non-brand pages with GA4 conversions: [GA4 + Search Console Workflow](/ga4-and-search-console-with-claude/).
+- Fixing multiple URLs competing for one non-brand keyword: [Keyword Cannibalization Audit](/find-keyword-cannibalization-gsc-claude/).
+- Why GSC metrics 400 inside GA4 Data API: [Fix `organicGoogleSearch` 400 Error](/ga4-search-console-fields-error/).
+
+
+
 # GA4 403 Permission Denied: Service Account Viewer Fix
 URL: https://ga4mcp.com/iam/
 
@@ -3191,6 +3532,63 @@ export GOOGLE_APPLICATION_CREDENTIALS="/absolute/path/to/key.json"</code></pre><
 
 
 
+# Measure SEO Title & Release Changes in GA4 & GSC
+URL: https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/
+
+
+# Measure SEO Title Edits, Page Redesigns & Releases in GA4 & GSC
+
+One of the highest-signal patterns in telemetry logs is before/after evaluation: *"Compare Search Console CTR before and after the October title update"* or *"Compare homepage calculator engagement before and after our November release."*
+
+Comparing uneven day counts (e.g., 12 days after launch vs 30 days before) or ignoring Search Console's 2–3 day settlement delay corrupts the verdict. Here is the clean two-window protocol.
+
+## Step 1 — Enforce Equal-Length Matched-Weekday Windows
+
+Pick exact matching day counts starting on the **same day of the week** on both sides of the change date, excluding deployment day if the rollout went out mid-day.
+
+- Example for a release on Wednesday Nov 5 (measured through Tuesday Nov 18 = **14 days**):
+  - **After window:** `2026-11-05` to `2026-11-18` (Wed–Tue, 14 days)
+  - **Before window:** `2026-10-22` to `2026-11-04` (Wed–Tue, 14 days)
+
+## Step 2 — Run Parallel GA4 + Search Console Checks
+
+| What changed | Query in Search Console | Query in GA4 |
+| --- | --- | --- |
+| `<title>` or `<meta>` edit | `clicks`, `impressions`, `ctr`, `position` for that exact `page` URL across before/after windows | `sessions`, `engagementRate`, `keyEvents` filtered to `landingPagePlusQueryString` matching that URL and `Organic Search` |
+| Onboarding / UX redesign | Optional (ensure organic rankings didn't coincidentally drop) | `sessions`, `engagedSessions`, `averageSessionDuration`, `keyEvents` by `landingPagePlusQueryString` and `deviceCategory` |
+| Mobile app version release | Not applicable | `activeUsers`, `screenPageViews`, and `eventCount` for error/milestone events by `appVersion` and `operatingSystem` |
+
+```json
+{
+  "dimensions": ["landingPagePlusQueryString", "deviceCategory"],
+  "metrics": ["sessions", "engagedSessions", "engagementRate", "keyEvents"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "landingPagePlusQueryString",
+      "stringFilter": {"matchType": "BEGINS_WITH", "value": "/calculator/"}
+    }
+  },
+  "date_ranges": [{"start_date": "2026-11-05", "end_date": "2026-11-18"}]
+}
+```
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Evaluate the impact of our change shipped on [YYYY-MM-DD]:
+1. Use equal-length day windows starting on the same weekday before and after the release date, respecting Google Search Console's 3-day lag for GSC pulls.
+2. In Search Console (for the target URL), compare clicks, impressions, average CTR, and average position before vs after, plus top query movers.
+3. In GA4, filter landingPagePlusQueryString to that URL and compare sessions, engagementRate, averageSessionDuration, and keyEvents split by deviceCategory (mobile vs desktop).
+```
+
+## Related Guides
+
+- Diagnosing CTR drops from rank dilution? Read [GSC CTR & Rank Diagnosis](/gsc-ai-search-ctr-audit-claude/).
+- Checking mobile release versions? Read [Weekday, Hourly & App Versions](/ga4-weekday-hourly-app-version-ai/).
+- Full cross-tool setup: [GA4 & Search Console Workflow](/ga4-and-search-console-with-claude/).
+
+
+
 # Natural Language Google Analytics: Query GA4 with AI
 URL: https://ga4mcp.com/natural-language-google-analytics/
 
@@ -3389,6 +3787,64 @@ The site at ga4mcp.com uses Google Analytics, Microsoft Clarity, and Plausible t
 ## Contact
 
 Open an issue at [github.com/surendranb/google-analytics-mcp](https://github.com/surendranb/google-analytics-mcp) for any question about this page.
+
+
+
+# Reconcile GA4 vs Meta & Google Ads Using AI
+URL: https://ga4mcp.com/reconcile-ga4-vs-meta-google-ads-ai/
+
+
+# Reconcile GA4 Conversions vs Meta Ads, Google Ads & DB Orders
+
+Growth and performance teams frequently ask Claude or ChatGPT: *"Why does Meta Ads claim 80 purchases while GA4 only shows 31?"* or *"How many Google Ads purchases came from Safari/iOS vs Chrome?"*
+
+Discrepancies between ad platforms, GA4, and your production orders database stem from four technical mechanisms you can isolate directly through GA4 queries.
+
+## Four Root Causes to Isolate in Order
+
+| Symptom in Comparison | Likely Cause | GA4 Diagnostic Dimensions |
+| --- | --- | --- |
+| Meta Ads far higher than GA4 `Paid Social` | View-through attribution (`1-day view`) + in-app browser stripping `fbclid` / UTMs | Compare `sessionDefaultChannelGroup` (`Paid Social`, `Direct`, `Unassigned`) + `deviceCategory` / `operatingSystem` |
+| GA4 under-reports `google/cpc` vs Google Ads on iOS | Safari ITP cookie expiry, missing `gclid`, or Consent Mode v2 denied `ad_storage` | Break down `google/cpc` purchases by `browser` and `operatingSystem` |
+| `totalUsers` / `firstUserSource` matches better than `sessionSource` | Return purchaser later came back via `Direct` or bookmark | Compare `firstUserSourceMedium` + `keyEvents` vs `sessionSourceMedium` + `keyEvents` |
+| GA4 transaction count lower than database orders | Ad blockers, thank-you page closed before gtag fired, or server-side orders missing MP events | Compare daily `ecommercePurchases` & `transactionId` counts by `browser` and landing page |
+
+## Step 1 — Check Browser & OS Bias on Paid Clicks
+
+Pull purchases (`ecommercePurchases` or `keyEvents:purchase`) for paid traffic split by `browser` and `operatingSystem`. If Safari/iOS share collapses compared to your session mix, client-side tracking or Consent Mode is dropping post-click attribution:
+
+```json
+{
+  "dimensions": ["sessionSourceMedium", "browser", "operatingSystem"],
+  "metrics": ["sessions", "ecommercePurchases", "purchaseRevenue"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "sessionSourceMedium",
+      "stringFilter": {"matchType": "CONTAINS", "value": "cpc"}
+    }
+  },
+  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}]
+}
+```
+
+## Step 2 — Check First-Touch vs Last-Session Paid Leakage (`Direct` / `Unassigned`)
+
+Compare `firstUserDefaultChannelGroup` against `sessionDefaultChannelGroup` for key events (`totalUsers`, `keyEvents`). If `Paid Social` looks weak on last-click session reports but strong on `firstUserDefaultChannelGroup`, paid campaigns are driving assisted discovery that converts later via Direct or Brand Search.
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Audit why GA4 conversions differ from Meta Ads and Google Ads over the last 30 days:
+1. Pull sessions, keyEvents, ecommercePurchases, and totalRevenue by sessionDefaultChannelGroup and check how much fell into Direct or Unassigned.
+2. In a separate user-scoped query, pull totalUsers and keyEvents by firstUserDefaultChannelGroup to surface first-touch paid impact.
+3. Break down google/cpc and Paid Social conversions by browser and operatingSystem to spot Safari/iOS tracking loss.
+```
+
+## Related Guides
+
+- Auditing UTM tagging & `(not set)` / `Unassigned` leaks? Read [Paid Campaigns & UTMs](/ga4-paid-campaign-roi-with-claude/).
+- Fixing user vs session scope mistakes: [GA4 Attribution Scope](/skills/attribution-scope/).
+- Analyzing checkout drop-off steps: [Ecommerce Analysis Skill](/skills/ecommerce-analysis/).
 
 
 
@@ -3834,6 +4290,81 @@ Issues and questions: [github.com/surendranb/google-analytics-mcp](https://githu
 
 
 
+# Query Scroll Depth & Site Search in GA4 with AI
+URL: https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/
+
+
+# Query Scroll Depth, Internal Site Search & Click Events in GA4
+
+Many users ask Claude or ChatGPT for *"scroll 90% completion by landing page"*, *"internal site search demand for our docs"*, or *"outbound affiliate link clicks."* These queries often return **zero rows** unless you distinguish Enhanced Measurement events from custom-registered parameters.
+
+## Why Behavioral Queries Return `0 Rows`
+
+| Event Name | What GA4 Fires by Default | Why Parameter Queries Fail (`0 Rows`) |
+| --- | --- | --- |
+| `scroll` | Fires once per page when user scrolls 90% vertically | Parameter `percent_scrolled` is **not** queryable unless registered as a custom dimension, or queried via custom events |
+| `view_search_results` | Fires when `?q=` / `?s=` / `?search=` loads | `searchTerm` requires Enhanced Measurement Site Search to be enabled and populated in Admin |
+| `click` | Fires on outbound link clicks leaving your domain | Requires `linkUrl` / `linkDomain` or custom parameter `customEvent:...` to break down destination links |
+| `file_download` | Fires on `.pdf`, `.csv`, `.xlsx`, `.zip` clicks | Uses `fileName` and `fileExtension` dimensions |
+
+Before filtering on a custom event name (such as `affiliate_click` or `scroll_50`) or parameter (`customEvent:link_text`), run `get_property_schema` or pull all `eventName` counts first so you do not query a nonexistent spelling.
+
+## Working JSON Examples
+
+### Scroll depth rate by page (`scroll` vs `page_view`)
+
+```json
+{
+  "dimensions": ["pagePath", "eventName"],
+  "metrics": ["eventCount", "totalUsers"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "eventName",
+      "inListFilter": {"values": ["page_view", "scroll"]}
+    }
+  },
+  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
+  "limit": 100
+}
+```
+
+Divide `scroll` `totalUsers` by `page_view` `totalUsers` per `pagePath` to get the 90% scroll reach rate per article.
+
+### Internal site search demand (`view_search_results`)
+
+```json
+{
+  "dimensions": ["searchTerm"],
+  "metrics": ["eventCount", "totalUsers"],
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "eventName",
+      "stringFilter": {"matchType": "EXACT", "value": "view_search_results"}
+    }
+  },
+  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
+  "order_bys": [{"metric": {"metricName": "eventCount"}, "desc": true}],
+  "limit": 50
+}
+```
+
+## Copy-paste prompt for Claude or ChatGPT
+
+```text
+Audit Enhanced Measurement behavior in my GA4 property over the last 30 days:
+1. Check property metadata first to verify exact event names and any registered customEvent: parameters.
+2. Compare page_view vs scroll event users across my top 20 pagePath URLs to compute 90% scroll completion rate.
+3. Pull top 30 searchTerm values for view_search_results and top outbound fileName downloads for file_download. If any event returns zero rows, check eventName inventory before retrying.
+```
+
+## Related Guides
+
+- Registering custom parameters correctly: [Custom Dimensions Skill](/skills/custom-dimensions/).
+- Auditing all custom conversion events: [Events & Lead Funnels](/audit-ga4-events-and-funnels-claude/).
+- Fixing JSON filter errors: [`dimension_filter` Examples](/ga4-dimension-filter-json-examples/).
+
+
+
 # Fix Common GA4 Data API & IAM Errors (Quick Guide)
 URL: https://ga4mcp.com/troubleshooting/
 
@@ -3990,6 +4521,60 @@ The server will prompt you for the missing value, validate the connection agains
 - **[Installation Guide](/setup/)**: Set up your Google Cloud Service Account and local MCP server.
 - **[Query Shapes](/schema/)**: Learn valid filter syntax, regex rules, and ordering parameters.
 - **[Skills Index](/skills/)**: Browse 16 ready-to-use analytical playbooks with proven field combinations.
+
+
+
+# Verify GA4 Site, Hostnames & Property in Claude
+URL: https://ga4mcp.com/verify-ga4-property-hostnames-claude/
+
+
+# Verify Which Domain & Hostnames a GA4 Property Tracks
+
+Across MCP telemetry logs, one of the very first questions users ask after wiring up an assistant is: *"Identify which website this GA4 property tracks."* Teams with staging sites, regional subdomains, or multiple brand properties regularly discover they pointed Claude or ChatGPT at the wrong `GA4_PROPERTY_ID` or mixed production traffic with preview hosts.
+
+## Step 1 — List accessible properties first
+
+When using [`google-analytics-mcp`](/setup/), ask the assistant to call `list_properties` before pulling metrics so you confirm both the numeric property ID and the display name:
+
+```text
+Call list_properties to list every GA4 property ID and display name these credentials can read, then tell me which numeric property ID is active.
+```
+
+## Step 2 — Query `hostName` and `streamName`
+
+Even when a property has a clear display name, staging domains (`localhost`, `staging.*`, Vercel preview URLs) or secondary microsites often leak data into the same Measurement ID (`G-XXXXXXXXXX`). Run this check across the last 28 days:
+
+```json
+{
+  "dimensions": ["hostName", "streamName"],
+  "metrics": ["sessions", "activeUsers", "screenPageViews"],
+  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
+  "order_bys": [{"metric": {"metricName": "sessions"}, "desc": true}],
+  "limit": 25
+}
+```
+
+| What you see | What it means | Action |
+| --- | --- | --- |
+| Only your live domain (`example.com`, `www.example.com`) | Clean single-site property | Proceed with normal reporting |
+| Preview or local hosts (`localhost`, `*.pages.dev`, `staging.*`) | Dev/staging traffic pollutes production metrics | Filter to production `hostName` in prompts (`dimension_filter`) or configure internal traffic filters in GA4 |
+| Multiple unrelated domains | Cross-domain rollup property | Group all landing page reports by `hostName` + `pagePath` so slugs like `/` do not collide |
+| Zero rows returned | Property is empty, new, or filtered too tightly | Verify `GA4_PROPERTY_ID` vs Measurement ID (`G-` IDs fail — see [Property ID Guide](/ga4-property-id-vs-measurement-id/)) |
+
+## Copy-paste verification prompt for Claude or ChatGPT
+
+```text
+Verify which website and hosts my current GA4 property tracks:
+1. Run list_properties to confirm the active property name and numeric ID.
+2. Query sessions, activeUsers, and screenPageViews grouped by hostName and streamName for the last 28 days.
+3. Highlight any staging, localhost, or unexpected third-party hostnames appearing in the data.
+```
+
+## Related Guides
+
+- Wrong ID format? Read [GA4 Property ID vs Measurement ID](/ga4-property-id-vs-measurement-id/).
+- Auditing multiple client properties at once? See [Compare Multiple GA4 & GSC Sites](/compare-multiple-ga4-gsc-sites-ai/).
+- Filter out unwanted domains with [`dimension_filter` JSON Examples](/ga4-dimension-filter-json-examples/).
 
 
 

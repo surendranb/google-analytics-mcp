@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Multiple GA4 &amp; GSC Sites in One Prompt</title>
+<meta name="description" content="Pull portfolio rollups across multiple GA4 properties and Search Console sites in Claude or ChatGPT with matched dates and consistent metrics.">
+<link rel="canonical" href="https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="Compare Multiple GA4 &amp; GSC Sites in One Prompt">
+<meta property="og:description" content="Pull portfolio rollups across multiple GA4 properties and Search Console sites in Claude or ChatGPT with matched dates and consistent metrics.">
+<meta property="og:url" content="https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Compare Multiple GA4 & GSC Sites in One Prompt","description":"Pull portfolio rollups across multiple GA4 properties and Search Console sites in Claude or ChatGPT with matched dates and consistent metrics.","url":"https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/ga4-realtime-monitoring-with-ai/">Realtime Spike Checks</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/" class="is-active" aria-current="page">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>Compare Multiple GA4 Properties &amp; Search Console Sites</h1>
+<p>Agencies, holding companies, and indie builders running multiple products regularly ask AI assistants for a <strong>portfolio snapshot</strong>: <em>&quot;Aggregate portfolio traffic across all our properties&quot;</em>, <em>&quot;Compare accessory demand across our client sites&quot;</em>, or <em>&quot;Build a comparative summary table for every domain.&quot;</em></p>
+<p>Because GA4 defaults <code>get_ga4_data</code> to a single configured <code>GA4_PROPERTY_ID</code> unless overridden per tool call, portfolio rollups require explicit discovery and normalized columns.</p>
+<h2>Step 1 — Discover All Properties and Sites First</h2>
+<ul><li>In <strong><code>google-analytics-mcp</code></strong>: call <code>list_properties</code> to get every property ID and display name your service account or OAuth login can access. Then pass <code>property_id</code> explicitly on each <code>get_ga4_data</code> call (available when querying multi-property setups) or run per configured property.</li><li>In <strong><code>google-search-console-mcp</code></strong>: call <code>list_sites</code> (<code>sc-domain:</code> vs <code>https://</code> URL-prefix properties — prefer <code>sc-domain:</code> when available so HTTP/HTTPS and <code>www</code>/apex stay unified).</li></ul>
+<h2>Step 2 — Standardize Windows &amp; Definitions Across Properties</h2>
+<p>Two common bugs break multi-site comparison tables:</p>
+<ol><li><strong>Unmatched date windows</strong>: comparing GA4 (<code>through yesterday</code>) alongside GSC (<code>settled 3 days back</code>) on mixed sites without labeling the exact date span per column.</li><li><strong>Different key events per property</strong>: one site marks <code>scroll</code> as a key event while another only marks <code>purchase</code>. Always query a specific key event (<code>keyEvents:sign_up</code>) or list <code>eventName</code> definitions per property before comparing conversion rates.</li></ol>
+<h2>Portfolio Rollup Table Format</h2>
+<div class="tw"><table><thead><tr><th>Property / Domain</th><th>Window</th><th>Sessions (GA4)</th><th>Engaged %</th><th>Primary Key Event</th><th>GSC Clicks</th><th>GSC Impr.</th></tr></thead><tbody><tr><td><code>site-a.com</code></td><td>Last 28d</td><td>From GA4 totals</td><td>From server ratio</td><td>Explicitly named</td><td>Settled 28d</td><td>Settled 28d</td></tr><tr><td><code>site-b.com</code></td><td>Last 28d</td><td>From GA4 totals</td><td>From server ratio</td><td>Explicitly named</td><td>Settled 28d</td><td>Settled 28d</td></tr></tbody></table></div>
+<h2>Copy-paste prompt for Claude or ChatGPT</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Create a unified portfolio snapshot across all accessible GA4 properties and Search Console sites:
+1. Call list_properties (GA4) and list_sites (GSC) and list every site before querying metrics.
+2. For each GA4 property, pull sessions, activeUsers, engagedSessions, engagementRate, and organic sessions for 28daysAgo through yesterday using server totals only.
+3. For each matching GSC site, pull clicks, impressions, average CTR, and average position over the latest 28 settled days, and note the exact settled end date.
+4. Output one combined comparison table sorted by total sessions, flagging properties where engagementRate or organic clicks changed &gt;15% vs the prior 28 days.</code></pre></div>
+<h2>Related Guides</h2>
+<ul><li>Checking which domain a single GA4 ID tracks: <a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a>.</li><li>Setting up multi-property IAM access cleanly: <a href="/iam/">IAM Permissions Guide</a>.</li><li>Daily single-site digest: <a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomaly Check</a>.</li></ul></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>
