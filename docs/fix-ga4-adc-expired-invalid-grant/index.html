@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Fix GA4 ADC Expired &amp; invalid_grant Reauth Errors</title>
 <meta name="description" content="Fix Google Analytics 4 MCP errors: ADCExpired, Reauthentication is needed, and invalid_grant when using gcloud application-default credentials.">
 <link rel="canonical" href="https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Fix GA4 ADC Expired & invalid_grant Reauth Errors","description":"Fix Google Analytics 4 MCP errors: ADCExpired, Reauthentication is needed, and invalid_grant when using gcloud application-default credentials.","url":"https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Fix GA4 ADC Expired & invalid_grant Reauth Errors","description":"Fix Google Analytics 4 MCP errors: ADCExpired, Reauthentication is needed, and invalid_grant when using gcloud application-default credentials.","url":"https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/","headline":"Fix GA4 ADC Expired & invalid_grant Reauth Errors","mainEntityOfPage":"https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do I still get credential errors right after running gcloud auth application-default login?","acceptedAnswer":{"@type":"Answer","text":"An old GOOGLE_APPLICATION_CREDENTIALS environment variable overrides your refreshed gcloud ADC file; unset GOOGLE_APPLICATION_CREDENTIALS in your MCP client config or update it to a valid key."}},{"@type":"Question","name":"How often do gcloud ADC user tokens expire?","acceptedAnswer":{"@type":"Answer","text":"Google Workspace admins typically enforce reauthentication every 24 hours to 14 days, which breaks background automation unless you switch to a GCP Service Account JSON key."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,8 +56,9 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Fix GA4 ADC Expired &amp; <code>invalid_grant</code> Reauth Errors</h1>
-<p>If your GA4 MCP server (or Python <code>google-analytics-data</code> client) suddenly stops working after a week or two with an expired-credential error, your <strong>Application Default Credentials (ADC)</strong> user OAuth session expired.</p>
-<h2>Exact error messages this covers</h2>
+<p><strong><code>ADCExpired</code>, <code>Reauthentication is needed</code>, and <code>invalid_grant</code> errors occur when your local <code>gcloud auth application-default login</code> user OAuth session expires under Google Workspace security policy.</strong> Re-authenticate with the <code>analytics.readonly</code> scope for an instant fix, or switch <code>GOOGLE_APPLICATION_CREDENTIALS</code> to a non-expiring Service Account JSON key for automated agents and daily workflows.</p>
+<div class="tw"><table><thead><tr><th>Error Text</th><th>Underlying Cause</th><th>Immediate Fix</th><th>Permanent Prevention</th></tr></thead><tbody><tr><td><code>Reauthentication is needed. Please run gcloud auth application-default login</code></td><td>Local user ADC token expired</td><td>Run <code>gcloud auth application-default login --scopes=...</code></td><td>Switch to Service Account JSON key</td></tr><tr><td><code>invalid_grant: Token has been expired or revoked</code></td><td>Workspace session cap (24h–14d) or revoked grant</td><td>Re-run ADC login and restart MCP client</td><td>Pin <code>GOOGLE_APPLICATION_CREDENTIALS</code> to <code>.json</code> key</td></tr><tr><td><code>ADCExpired: Local gcloud Application Default Credentials expired</code></td><td><code>google-analytics-mcp</code> init caught expired user token</td><td>Call <code>setup_ga4_access</code> or reauth CLI</td><td>Use headless Service Account (<code>Viewer</code> role)</td></tr></tbody></table></div>
+<h2>Which error messages indicate expired ADC credentials?</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>google.auth.exceptions.RefreshError: Reauthentication is needed.
 Please run `gcloud auth application-default login` to reauthenticate.</code></pre></div>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant'})</code></pre></div>
@@ -71,7 +73,12 @@ Please run `gcloud auth application-default login` to reauthenticate.</code></pr
 <blockquote><p><strong>Important:</strong> Make sure <code>GOOGLE_APPLICATION_CREDENTIALS</code> is <strong>unset</strong> when using <code>gcloud</code> ADC. If <code>GOOGLE_APPLICATION_CREDENTIALS</code> points to an old or missing file, the Google Auth library ignores your refreshed ADC token.</p></blockquote>
 <h2>Permanent Fix (Stop Tokens From Expiring)</h2>
 <p>If you run automated agents, headless shells, CI, or daily standups where interactive browser re-login breaks workflows, switch from user ADC to a <strong>GCP Service Account JSON key</strong>:</p>
-<ol><li>Create a read-only service account (<code>ga4-mcp-reader</code>) and download its JSON key (<a href="/skills/gcp-setup/">4-command gcloud setup</a>).</li><li>Grant that service account email the <strong>Viewer</strong> role inside <strong>Google Analytics → Admin → Property access management</strong> (<a href="/iam/">9-step IAM guide</a>).</li><li>Point <code>GOOGLE_APPLICATION_CREDENTIALS</code> at the absolute path of that JSON key in your MCP client config. Service account keys do not hit weekly user-session expirations.</li></ol></div>
+<ol><li>Create a read-only service account (<code>ga4-mcp-reader</code>) and download its JSON key (<a href="/skills/gcp-setup/">4-command gcloud setup</a>).</li><li>Grant that service account email the <strong>Viewer</strong> role inside <strong>Google Analytics → Admin → Property access management</strong> (<a href="/iam/">9-step IAM guide</a>).</li><li>Point <code>GOOGLE_APPLICATION_CREDENTIALS</code> at the absolute path of that JSON key in your MCP client config. Service account keys do not hit weekly user-session expirations.</li></ol>
+<h2>FAQ</h2>
+<h3>Why do I still get credential errors right after running <code>gcloud auth application-default login</code>?</h3>
+<p>An old <code>GOOGLE_APPLICATION_CREDENTIALS</code> environment variable overrides your refreshed <code>gcloud</code> ADC file; unset <code>GOOGLE_APPLICATION_CREDENTIALS</code> in your MCP client config or update it to a valid key.</p>
+<h3>How often do <code>gcloud</code> ADC user tokens expire?</h3>
+<p>Google Workspace admins typically enforce reauthentication every <code>24 hours</code> to <code>14 days</code>, which breaks background automation unless you switch to a GCP Service Account JSON key.</p></div>
     </main>
   </div>
 </div>

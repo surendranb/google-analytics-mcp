@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Reconcile GA4 vs Meta &amp; Google Ads Using AI</title>
 <meta name="description" content="Explain and audit conversion gaps between GA4, Meta Ads, Google Ads, and backend orders using Claude or ChatGPT (Safari ITP, scope, attribution).">
 <link rel="canonical" href="https://ga4mcp.com/reconcile-ga4-vs-meta-google-ads-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Reconcile GA4 vs Meta & Google Ads Using AI","description":"Explain and audit conversion gaps between GA4, Meta Ads, Google Ads, and backend orders using Claude or ChatGPT (Safari ITP, scope, attribution).","url":"https://ga4mcp.com/reconcile-ga4-vs-meta-google-ads-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Reconcile GA4 vs Meta & Google Ads Using AI","description":"Explain and audit conversion gaps between GA4, Meta Ads, Google Ads, and backend orders using Claude or ChatGPT (Safari ITP, scope, attribution).","url":"https://ga4mcp.com/reconcile-ga4-vs-meta-google-ads-ai/","headline":"Reconcile GA4 vs Meta & Google Ads Using AI","mainEntityOfPage":"https://ga4mcp.com/reconcile-ga4-vs-meta-google-ads-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does GA4 show high Direct sales when Meta Ads scales?","acceptedAnswer":{"@type":"Answer","text":"In-app mobile browsers often strip fbclid / UTM parameters or block cross-site cookies; visitors returning later on a desktop browser get attributed to Direct or Brand Search."}},{"@type":"Question","name":"Can GA4 measure view-through conversions inside standard Data API reports?","acceptedAnswer":{"@type":"Answer","text":"Standard GA4 get_ga4_data reports reflect engaged sessions and click attribution; view-through conversions from Meta stay inside Meta Ads Manager unless synced via CM360/Display & Video 360 integrations."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,11 +56,10 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Reconcile GA4 Conversions vs Meta Ads, Google Ads &amp; DB Orders</h1>
-<p>Growth and performance teams frequently ask Claude or ChatGPT: <em>&quot;Why does Meta Ads claim 80 purchases while GA4 only shows 31?&quot;</em> or <em>&quot;How many Google Ads purchases came from Safari/iOS vs Chrome?&quot;</em></p>
-<p>Discrepancies between ad platforms, GA4, and your production orders database stem from four technical mechanisms you can isolate directly through GA4 queries.</p>
-<h2>Four Root Causes to Isolate in Order</h2>
+<p><strong>To explain gaps between GA4 conversions, Meta/Google Ads claims, and backend orders, audit three splits: <code>sessionSourceMedium</code> across <code>browser</code> and <code>operatingSystem</code> (Safari ITP/consent loss), <code>firstUserDefaultChannelGroup</code> vs <code>sessionDefaultChannelGroup</code> (<code>Direct</code>/<code>Unassigned</code> leakage), and <code>ecommercePurchases</code> by <code>transactionId</code>.</strong> Ad managers count view-through conversions (<code>1-day view</code>), whereas GA4 uses data-driven last-touch rules.</p>
+<h2>Why do Meta Ads, Google Ads, and GA4 report different counts?</h2>
 <div class="tw"><table><thead><tr><th>Symptom in Comparison</th><th>Likely Cause</th><th>GA4 Diagnostic Dimensions</th></tr></thead><tbody><tr><td>Meta Ads far higher than GA4 <code>Paid Social</code></td><td>View-through attribution (<code>1-day view</code>) + in-app browser stripping <code>fbclid</code> / UTMs</td><td>Compare <code>sessionDefaultChannelGroup</code> (<code>Paid Social</code>, <code>Direct</code>, <code>Unassigned</code>) + <code>deviceCategory</code> / <code>operatingSystem</code></td></tr><tr><td>GA4 under-reports <code>google/cpc</code> vs Google Ads on iOS</td><td>Safari ITP cookie expiry, missing <code>gclid</code>, or Consent Mode v2 denied <code>ad_storage</code></td><td>Break down <code>google/cpc</code> purchases by <code>browser</code> and <code>operatingSystem</code></td></tr><tr><td><code>totalUsers</code> / <code>firstUserSource</code> matches better than <code>sessionSource</code></td><td>Return purchaser later came back via <code>Direct</code> or bookmark</td><td>Compare <code>firstUserSourceMedium</code> + <code>keyEvents</code> vs <code>sessionSourceMedium</code> + <code>keyEvents</code></td></tr><tr><td>GA4 transaction count lower than database orders</td><td>Ad blockers, thank-you page closed before gtag fired, or server-side orders missing MP events</td><td>Compare daily <code>ecommercePurchases</code> &amp; <code>transactionId</code> counts by <code>browser</code> and landing page</td></tr></tbody></table></div>
-<h2>Step 1 — Check Browser &amp; OS Bias on Paid Clicks</h2>
+<h2>How do I audit Safari/iOS tracking loss and browser gaps?</h2>
 <p>Pull purchases (<code>ecommercePurchases</code> or <code>keyEvents:purchase</code>) for paid traffic split by <code>browser</code> and <code>operatingSystem</code>. If Safari/iOS share collapses compared to your session mix, client-side tracking or Consent Mode is dropping post-click attribution:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;dimensions&quot;: [&quot;sessionSourceMedium&quot;, &quot;browser&quot;, &quot;operatingSystem&quot;],
@@ -72,13 +72,18 @@ gtag('config', 'G-RX65PWDDEQ');
   },
   &quot;date_ranges&quot;: [{&quot;start_date&quot;: &quot;30daysAgo&quot;, &quot;end_date&quot;: &quot;yesterday&quot;}]
 }</code></pre></div>
-<h2>Step 2 — Check First-Touch vs Last-Session Paid Leakage (<code>Direct</code> / <code>Unassigned</code>)</h2>
-<p>Compare <code>firstUserDefaultChannelGroup</code> against <code>sessionDefaultChannelGroup</code> for key events (<code>totalUsers</code>, <code>keyEvents</code>). If <code>Paid Social</code> looks weak on last-click session reports but strong on <code>firstUserDefaultChannelGroup</code>, paid campaigns are driving assisted discovery that converts later via Direct or Brand Search.</p>
+<h2>How do I separate first-touch paid discovery from Direct conversions?</h2>
+<p>Compare <code>firstUserDefaultChannelGroup</code> against <code>sessionDefaultChannelGroup</code> for key events (<code>totalUsers</code>, <code>keyEvents</code>). If <code>Paid Social</code> looks weak on last-session reports (<code>Channel Acquisition Skill</code> covers full UTM triage in <a href="/skills/channel-acquisition/">Channel Acquisition</a>) yet converts strongly via <code>firstUserDefaultChannelGroup</code>, paid campaigns are driving assisted discovery that returns later via <code>Direct</code>.</p>
 <h2>Copy-paste prompt for Claude or ChatGPT</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Audit why GA4 conversions differ from Meta Ads and Google Ads over the last 30 days:
 1. Pull sessions, keyEvents, ecommercePurchases, and totalRevenue by sessionDefaultChannelGroup and check how much fell into Direct or Unassigned.
 2. In a separate user-scoped query, pull totalUsers and keyEvents by firstUserDefaultChannelGroup to surface first-touch paid impact.
 3. Break down google/cpc and Paid Social conversions by browser and operatingSystem to spot Safari/iOS tracking loss.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why does GA4 show high <code>Direct</code> sales when Meta Ads scales?</h3>
+<p>In-app mobile browsers often strip <code>fbclid</code> / UTM parameters or block cross-site cookies; visitors returning later on a desktop browser get attributed to <code>Direct</code> or Brand Search.</p>
+<h3>Can GA4 measure view-through conversions inside standard Data API reports?</h3>
+<p>Standard GA4 <code>get_ga4_data</code> reports reflect engaged sessions and click attribution; view-through conversions from Meta stay inside Meta Ads Manager unless synced via CM360/Display &amp; Video 360 integrations.</p>
 <h2>Related Guides</h2>
 <ul><li>Auditing UTM tagging &amp; <code>(not set)</code> / <code>Unassigned</code> leaks? Read <a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a>.</li><li>Fixing user vs session scope mistakes: <a href="/skills/attribution-scope/">GA4 Attribution Scope</a>.</li><li>Analyzing checkout drop-off steps: <a href="/skills/ecommerce-analysis/">Ecommerce Analysis Skill</a>.</li></ul></div>
     </main>

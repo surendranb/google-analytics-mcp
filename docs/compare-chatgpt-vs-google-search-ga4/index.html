@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Compare ChatGPT vs Google Search Traffic in GA4 with AI</title>
 <meta name="description" content="Compare conversion rates, bounce rate, and engagement of ChatGPT, Perplexity, and Claude visitors against Google Organic in GA4 using Claude or ChatGPT.">
 <link rel="canonical" href="https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Compare ChatGPT vs Google Search Traffic in GA4 with AI","description":"Compare conversion rates, bounce rate, and engagement of ChatGPT, Perplexity, and Claude visitors against Google Organic in GA4 using Claude or ChatGPT.","url":"https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Compare ChatGPT vs Google Search Traffic in GA4 with AI","description":"Compare conversion rates, bounce rate, and engagement of ChatGPT, Perplexity, and Claude visitors against Google Organic in GA4 using Claude or ChatGPT.","url":"https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/","headline":"Compare ChatGPT vs Google Search Traffic in GA4 with AI","mainEntityOfPage":"https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do ChatGPT referrals show up in Referral instead of AI Assistant in older GA4 properties?","acceptedAnswer":{"@type":"Answer","text":"GA4 channel grouping updates lag or exclude emerging assistant subdomains; regex-filtering sessionSource catches all domains consistently."}},{"@type":"Question","name":"How can I check AI traffic when users copy a link from an app that strips Referer?","acceptedAnswer":{"@type":"Answer","text":"Track deep-page Direct spikes ((direct) / (none)) alongside server/edge logs for ChatGPT-User, OAI-SearchBot, and Claude-User retrieval hits."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,8 +56,9 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Compare ChatGPT vs Google Search Traffic in GA4 with AI</h1>
-<p>AI assistants now send measurable referral traffic—especially on documentation, developer tools, and live directories. The real question is not raw session count, but whether visitors arriving from <strong>ChatGPT, Perplexity, and Claude</strong> engage longer and trigger more <code>keyEvents</code> than visitors from <strong>Google Organic</strong>.</p>
-<h2>Step 1 — Pull AI sources vs. Google Organic side by side</h2>
+<p><strong>Query <code>sessionSource</code> and <code>sessionMedium</code> directly with regex matching <code>^google$|chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com</code> and compare <code>engagedSessions / sessions</code>, seconds per session (<code>userEngagementDuration / sessions</code>), and <code>keyEvents / sessions</code>.</strong> Filtering <code>sessionSource</code> avoids GA4's <code>AI Assistant</code> channel classification gaps where assistant links land in <code>Referral</code> or strip <code>Referer</code> into <code>Direct</code>.</p>
+<div class="tw"><table><thead><tr><th>Source Signal</th><th>Where GA4 Puts It</th><th>Key Quality Metric</th><th>Diagnostic Note</th></tr></thead><tbody><tr><td><code>chatgpt.com</code> / <code>chat.openai.com</code></td><td><code>Referral</code> or <code>AI Assistant</code></td><td><code>keyEvents / sessions</code></td><td>High-intent deep-link citations</td></tr><tr><td><code>perplexity.ai</code> / <code>claude.ai</code></td><td><code>Referral</code> or <code>AI Assistant</code></td><td><code>userEngagementDuration / sessions</code></td><td>Technical docs &amp; product comparisons</td></tr><tr><td><code>google</code> / <code>organic</code></td><td><code>Organic Search</code></td><td><code>engagementRate</code>, <code>keyEvents</code></td><td>Volume baseline across brand/non-brand</td></tr></tbody></table></div>
+<h2>How do I pull AI referral sources vs. Google Organic side by side?</h2>
 <p>GA4 assigns some AI referrals to <code>AI Assistant</code>, while others land in <code>Referral</code> or <code>Organic Search</code>. Query <code>sessionSource</code> explicitly instead of relying only on <code>sessionDefaultChannelGroup</code>:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionSource&quot;, &quot;sessionMedium&quot;]
 metrics: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;engagementRate&quot;, &quot;userEngagementDuration&quot;, &quot;keyEvents&quot;]
@@ -72,16 +74,21 @@ dimension_filter: {
 date_range: last 30–90 days</code></pre></div>
 <p>Calculate three comparison ratios from the totals block:</p>
 <ul><li><strong>Engaged share:</strong> <code>engagedSessions / sessions</code></li><li><strong>Engagement per session:</strong> <code>userEngagementDuration / sessions</code> (seconds)</li><li><strong>Key-event conversion rate:</strong> <code>keyEvents / sessions</code></li></ul>
-<h2>Step 2 — Compare which landing pages each channel enters</h2>
+<h2>How do I see which landing pages AI citations favor over Google?</h2>
 <p>Visitors from Google Search often enter deep how-to posts, while ChatGPT and Perplexity citations frequently land on pricing, comparisons, or structured product pages. Pull <code>sessionSource</code> × <code>landingPage</code> to see which URLs ChatGPT sends converting visitors to versus Google.</p>
-<h2>Step 3 — Check whether &quot;Direct&quot; is hiding untagged AI visits</h2>
+<h2>Does untagged Direct traffic hide AI assistant clicks?</h2>
 <p>Some mobile apps and desktop AI clients strip the HTTP <code>Referer</code> header, placing AI-driven clicks into <code>(direct) / (none)</code>. If a specific deep URL suddenly spikes in Direct traffic with high engagement right after a model update, check your edge logs for <code>ChatGPT-User</code> or <code>Claude-User</code> fetches on that exact path.</p>
 <h2>Copy-paste prompt for Claude or ChatGPT</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Compare visitors arriving from AI assistants (chatgpt.com, chat.openai.com, perplexity.ai, claude.ai, gemini.google.com) against google / organic over the last 60 days:
 1. Show sessions, engagedSessions, engagementRate, average engagement seconds per session, and keyEvents per session for each source.
 2. List the top 10 landingPage paths for AI assistant traffic vs the top 10 for google / organic.
 3. Highlight which pages convert better from AI citations than from Google Search.</code></pre></div>
-<p>See also the <a href="/skills/ai-referral-analysis/">Track ChatGPT &amp; Perplexity in GA4 skill</a> for the full source regex table.</p></div>
+<p>See also the <a href="/skills/ai-referral-analysis/">Track ChatGPT &amp; Perplexity in GA4 skill</a> for the full source regex table.</p>
+<h2>FAQ</h2>
+<h3>Why do ChatGPT referrals show up in <code>Referral</code> instead of <code>AI Assistant</code> in older GA4 properties?</h3>
+<p>GA4 channel grouping updates lag or exclude emerging assistant subdomains; regex-filtering <code>sessionSource</code> catches all domains consistently.</p>
+<h3>How can I check AI traffic when users copy a link from an app that strips <code>Referer</code>?</h3>
+<p>Track deep-page Direct spikes (<code>(direct) / (none)</code>) alongside server/edge logs for <code>ChatGPT-User</code>, <code>OAI-SearchBot</code>, and <code>Claude-User</code> retrieval hits.</p></div>
     </main>
   </div>
 </div>

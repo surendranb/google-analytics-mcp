@@ -6,39 +6,36 @@ Canonical URL: https://ga4mcp.com/ga4-incompatible-dimensions-metrics/
 
 
 
-One of the most frequent errors in GA4 MCP logs is:
-`400 Please remove <field> to make the request compatible. The request's dimensions & metrics are incompatible.`
+**GA4 throws `400 The request's dimensions & metrics are incompatible` whenever one query mixes isolated scopes — specifically Session (`sessions`, `bounceRate`), Event (`eventName`, `eventCount`), Ecommerce Item (`itemName`, `itemRevenue`), or linked Search Console (`organicGoogleSearch*`).** Split cross-scope reports into two dedicated requests and run `check_compatibility` before querying unfamiliar fields in [Claude](/ga4-mcp-for-claude/) or ChatGPT.
 
-GA4 stores data across distinct scopes — **User**, **Session**, **Event**, and **Ecommerce Item** — plus linked **Search Console** fields that obey strict pairing rules. Combining fields from incompatible scopes triggers a `400` response even when every individual field name is spelled right.
-
-## Common Incompatible Combinations (and Working Splits)
-
-| Broken Query Idea | Why It Fails | Working Two-Step Query |
+| Broken Query Mix | Root Cause | Working Two-Query Split |
 | --- | --- | --- |
-| `itemName` + `sessionDefaultChannelGroup` + `sessions` | Ecommerce item scope cannot mix with session metrics | Pull `itemName` + `itemsViewed`, `itemsPurchased`, `itemRevenue` separately; track `sessionDefaultChannelGroup` + `purchaseRevenue` in a second call |
-| `organicGoogleSearchClicks` + `pagePath` | `organicGoogleSearch*` metrics only pair with `landingPagePlusQueryString`, `country`, `deviceCategory`, and `date` | Query `landingPagePlusQueryString` + `organicGoogleSearchClicks` (when Search Console is linked to GA4) |
-| `firstUserSource` + `eventName` + `bounceRate` | Some session ratios fail with fine-grained item or certain custom user dimensions | Split user acquisition vs session behavior queries |
-| `landingPagePlusQueryString` + `itemName` | Session entry dimension cannot join item-level breakdown | Filter by `eventName == "purchase"` with `sessionDefaultChannelGroup` instead |
+| `itemName` + `sessionDefaultChannelGroup` + `sessions` | Item scope cannot join `sessions` or `bounceRate` | Query 1: `itemName` + `itemsViewed`, `itemsPurchased`, `itemRevenue`; Query 2: `sessionDefaultChannelGroup` + `sessions`, `purchaseRevenue` |
+| `organicGoogleSearchClicks` + `pagePath` | `organicGoogleSearch*` only pairs with `landingPagePlusQueryString`, `country`, `deviceCategory`, `date` | Replace `pagePath` with `landingPagePlusQueryString`, or use Search Console MCP |
+| `eventName` + `sessionKeyEventRate` | Event breakdown cannot pair with session key-event ratios | Query `eventName` + `eventCount` + `totalUsers` separately from session rates |
+| `landingPagePlusQueryString` + `itemName` | Entry page dimension cannot pair with product line items | Pull product `itemRevenue` alone, then query `landingPagePlusQueryString` + `ecommercePurchases` |
 
-## Verify Compatibility Before Running `get_ga4_data`
+## How do I validate compatibility before `get_ga4_data` runs?
 
-Every modern GA4 MCP setup exposes a compatibility check endpoint backed by GA4's `checkCompatibility` API:
-
-- In `google-analytics-mcp`, call `check_compatibility` with your exact `dimensions` and `metrics` list before querying unfamiliar combinations.
-- In ChatGPT or Claude Desktop without tool access, use Google's GA4 Dimensions & Metrics Explorer rules: keep **Item** fields (`itemName`, `itemCategory`, `itemsAddedToCart`, `itemRevenue`) in dedicated ecommerce queries away from `sessions` and `bounceRate`.
-
-## Working Claude & ChatGPT Prompt
+Call `check_compatibility` (available in `google-analytics-mcp` and the GA4 Data API `v1beta:checkCompatibility` endpoint) with your planned `dimensions` and `metrics` arrays before running heavy queries. Safe universal dimensions that pair cleanly across session and event metrics include `date`, `country`, `city`, `deviceCategory`, `pagePath`, and `hostName`.
 
 ```text
-Before calling get_ga4_data, run check_compatibility for dimensions
-["sessionDefaultChannelGroup", "landingPagePlusQueryString"] and metrics
-["sessions", "engagedSessions", "keyEvents", "totalRevenue"]. If any field is
-incompatible, split the request into separate session-scoped and ecommerce-scoped
-queries and summarize them together.
+Before calling get_ga4_data, check compatibility for dimensions ["sessionDefaultChannelGroup", "landingPagePlusQueryString"] and metrics ["sessions", "engagedSessions", "keyEvents", "totalRevenue"]. If any field is incompatible, automatically split the report into separate session-scoped and ecommerce-scoped queries and combine the takeaways.
 ```
+
+## FAQ
+
+### Why do `sessionDefaultChannelGroup` and `itemName` fail together?
+`itemName` lives at ecommerce line-item scope inside purchase/cart arrays, while `sessions` and `sessionDefaultChannelGroup` describe whole-session attributes; GA4 Data API enforces strict scope isolation.
+
+### Which dimensions always work with both `sessions` and `eventCount`?
+Common report dimensions like `date`, `country`, `deviceCategory`, `hostName`, `pagePath`, and `operatingSystem` work across most standard session and event queries.
+
+### What if `organicGoogleSearchClicks` fails even with `landingPagePlusQueryString`?
+Verify Search Console is linked in GA4 Admin — see [Fix `organicGoogleSearch` 400 Errors](/ga4-search-console-fields-error/).
 
 ## Related Guides
 
-- See validated pairs in [Compatible Combinations Reference](/skills/compatible-combinations/).
-- Running into `organicGoogleSearch*` errors on unlinked properties? Read [Fix `organicGoogleSearch` 400 Errors](/ga4-search-console-fields-error/).
-- Full ecommerce setup: [Ecommerce Analysis Skill](/skills/ecommerce-analysis/).
+- Safe field combinations table: [Compatible Combinations Reference](/skills/compatible-combinations/)
+- Ecommerce funnel queries: [Ecommerce Analysis Skill](/skills/ecommerce-analysis/)
+- User vs session totals: [GA4 Attribution Scope](/skills/attribution-scope/)

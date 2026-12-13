@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Measure SEO Title &amp; Release Changes in GA4 &amp; GSC</title>
 <meta name="description" content="Run clean before/after evaluations of SEO title edits, page redesigns, and product releases in GA4 and Search Console using Claude or ChatGPT.">
 <link rel="canonical" href="https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Measure SEO Title & Release Changes in GA4 & GSC","description":"Run clean before/after evaluations of SEO title edits, page redesigns, and product releases in GA4 and Search Console using Claude or ChatGPT.","url":"https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Measure SEO Title & Release Changes in GA4 & GSC","description":"Run clean before/after evaluations of SEO title edits, page redesigns, and product releases in GA4 and Search Console using Claude or ChatGPT.","url":"https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/","headline":"Measure SEO Title & Release Changes in GA4 & GSC","mainEntityOfPage":"https://ga4mcp.com/measure-release-title-change-ga4-gsc-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why should deployment day itself often be excluded from pre/post comparisons?","acceptedAnswer":{"@type":"Answer","text":"Rolling out a title update or UX release mid-day splits that single calendar date across old and new code, muddying before/after diffs."}},{"@type":"Question","name":"What if Search Console CTR fell while impressions rose after an SEO title edit?","acceptedAnswer":{"@type":"Answer","text":"Check position distribution per query first; new lower-rank (11–30) keyword impressions raise volume while naturally pulling blended CTR down. See GSC CTR & Rank Diagnosis."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,13 +56,12 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Measure SEO Title Edits, Page Redesigns &amp; Releases in GA4 &amp; GSC</h1>
-<p>One of the highest-signal patterns in telemetry logs is before/after evaluation: <em>&quot;Compare Search Console CTR before and after the October title update&quot;</em> or <em>&quot;Compare homepage calculator engagement before and after our November release.&quot;</em></p>
-<p>Comparing uneven day counts (e.g., 12 days after launch vs 30 days before) or ignoring Search Console's 2–3 day settlement delay corrupts the verdict. Here is the clean two-window protocol.</p>
-<h2>Step 1 — Enforce Equal-Length Matched-Weekday Windows</h2>
+<p><strong>Compare equal-length day ranges starting on the same weekday before and after deployment (for example 14 days Wed–Tue prior vs 14 days Wed–Tue after), respecting Search Console's 2–3 day settlement delay.</strong> Query Search Console for <code>clicks</code>, <code>impressions</code>, <code>ctr</code>, and <code>position</code> on the target URL while pulling GA4 <code>engagementRate</code> and <code>keyEvents</code> via <code>landingPagePlusQueryString</code>.</p>
+<h2>How do I set matched pre/post evaluation windows?</h2>
 <p>Pick exact matching day counts starting on the <strong>same day of the week</strong> on both sides of the change date, excluding deployment day if the rollout went out mid-day.</p>
 <ul><li>Example for a release on Wednesday Nov 5 (measured through Tuesday Nov 18 = <strong>14 days</strong>):</li></ul>
 <p>  - <strong>After window:</strong> <code>2026-11-05</code> to <code>2026-11-18</code> (Wed–Tue, 14 days)   - <strong>Before window:</strong> <code>2026-10-22</code> to <code>2026-11-04</code> (Wed–Tue, 14 days)</p>
-<h2>Step 2 — Run Parallel GA4 + Search Console Checks</h2>
+<h2>Which metrics should I compare in GA4 and Search Console?</h2>
 <div class="tw"><table><thead><tr><th>What changed</th><th>Query in Search Console</th><th>Query in GA4</th></tr></thead><tbody><tr><td><code>&lt;title&gt;</code> or <code>&lt;meta&gt;</code> edit</td><td><code>clicks</code>, <code>impressions</code>, <code>ctr</code>, <code>position</code> for that exact <code>page</code> URL across before/after windows</td><td><code>sessions</code>, <code>engagementRate</code>, <code>keyEvents</code> filtered to <code>landingPagePlusQueryString</code> matching that URL and <code>Organic Search</code></td></tr><tr><td>Onboarding / UX redesign</td><td>Optional (ensure organic rankings didn't coincidentally drop)</td><td><code>sessions</code>, <code>engagedSessions</code>, <code>averageSessionDuration</code>, <code>keyEvents</code> by <code>landingPagePlusQueryString</code> and <code>deviceCategory</code></td></tr><tr><td>Mobile app version release</td><td>Not applicable</td><td><code>activeUsers</code>, <code>screenPageViews</code>, and <code>eventCount</code> for error/milestone events by <code>appVersion</code> and <code>operatingSystem</code></td></tr></tbody></table></div>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;dimensions&quot;: [&quot;landingPagePlusQueryString&quot;, &quot;deviceCategory&quot;],
@@ -79,6 +79,11 @@ gtag('config', 'G-RX65PWDDEQ');
 1. Use equal-length day windows starting on the same weekday before and after the release date, respecting Google Search Console's 3-day lag for GSC pulls.
 2. In Search Console (for the target URL), compare clicks, impressions, average CTR, and average position before vs after, plus top query movers.
 3. In GA4, filter landingPagePlusQueryString to that URL and compare sessions, engagementRate, averageSessionDuration, and keyEvents split by deviceCategory (mobile vs desktop).</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why should deployment day itself often be excluded from pre/post comparisons?</h3>
+<p>Rolling out a title update or UX release mid-day splits that single calendar date across old and new code, muddying before/after diffs.</p>
+<h3>What if Search Console CTR fell while impressions rose after an SEO title edit?</h3>
+<p>Check <code>position</code> distribution per query first; new lower-rank (<code>11–30</code>) keyword impressions raise volume while naturally pulling blended CTR down. See <a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a>.</p>
 <h2>Related Guides</h2>
 <ul><li>Diagnosing CTR drops from rank dilution? Read <a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a>.</li><li>Checking mobile release versions? Read <a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App Versions</a>.</li><li>Full cross-tool setup: <a href="/ga4-and-search-console-with-claude/">GA4 &amp; Search Console Workflow</a>.</li></ul></div>
     </main>

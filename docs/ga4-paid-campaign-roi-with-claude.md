@@ -6,11 +6,15 @@ Canonical URL: https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/
 
 
 
-Paid campaign data in Google Analytics 4 breaks in two common ways: malformed `utm_medium` values dump paid clicks into `Unassigned`, and teams compare campaigns on clicks rather than `keyEvents` and `purchaseRevenue`.
+**Query `sessionCampaignName`, `sessionSource`, `sessionMedium`, and `sessionManualAdContent` alongside `sessions`, `engagementRate`, `keyEvents`, and `purchaseRevenue`, then filter `sessionDefaultChannelGroup == "Unassigned"` to isolate capitalized or non-standard `utm_medium` tags.** Fixing `utm_medium` to lowercase `cpc`, `ppc`, or `paidsocial` restores misclassified spend immediately for [Channel Acquisition](/skills/channel-acquisition/) audits.
 
-Use Claude or ChatGPT with `google-analytics-mcp` (or Google's official `analytics-mcp`) to audit every campaign, landing page, and broken UTM tag in minutes.
+| UTM / Channel Audit Check | Dimensions | Filter / Threshold | Action When Flagged |
+| --- | --- | --- | --- |
+| Campaign ROAS & ROI | `sessionCampaignName`, `sessionSource`, `sessionMedium` | Paid channels (`>100` sessions) | Pause zero-key-event spend or fix landing UX |
+| Unassigned UTM leak | `sessionSource`, `sessionMedium`, `sessionCampaignName` | `sessionDefaultChannelGroup == "Unassigned"` | Lowercase `utm_medium` (`cpc`, `paidsocial`) |
+| Ad creative mismatch | `sessionManualAdContent`, `landingPage` | `bounceRate > 65%` | Align ad headline with landing offer |
 
-## Step 1 — Score active paid campaigns by key events & revenue
+## How do I score active paid campaigns by `keyEvents` & revenue?
 
 Query session-scoped campaign dimensions (`sessionCampaignName`, `sessionSource`, `sessionMedium`, `sessionManualAdContent`) with conversion metrics:
 
@@ -31,7 +35,7 @@ order_by: sessions DESC
 
 Flag campaigns spending budget with **below-median `engagementRate`** or **`0` `keyEvents`** over at least `100` sessions.
 
-## Step 2 — Catch paid clicks leaking into `Unassigned`
+## How do I catch paid clicks leaking into `Unassigned`?
 
 GA4 only classifies traffic into `Paid Search` or `Paid Social` when `utm_medium` matches Google's exact lowercase channel rules (`cpc`, `ppc`, `paid`, `paidsearch`, `paidsocial`). Capitalized or custom tags (`utm_medium=CPC`, `utm_medium=facebook_ads`) fall into **`Unassigned`**.
 
@@ -47,7 +51,7 @@ dimension_filter: {
 date_range: last 30 days
 ```
 
-## Step 3 — Audit creative & landing-page mismatches (`utm_content`)
+## How do I spot weak ad creatives or landing-page mismatches?
 
 Pull `sessionCampaignName` × `sessionManualAdContent` × `landingPage` with `bounceRate` and `keyEvents`. When one ad creative sends visitors to a slow or mismatched page, `bounceRate` spikes while `keyEvents` drop.
 
@@ -59,3 +63,11 @@ Audit our paid marketing and UTM hygiene in GA4 for the last 30 days vs the prio
 2. Check sessionDefaultChannelGroup == "Unassigned" and list any sessionSource / sessionMedium pairs that appear to be mis-tagged paid or social UTMs.
 3. For our top 5 paid campaigns by spend/sessions, list landingPage and sessionManualAdContent to flag any creative or URL with bounceRate above 65%.
 ```
+
+## FAQ
+
+### Why do `utm_medium=CPC` or `utm_medium=facebook_ads` end up in `Unassigned`?
+GA4 Default Channel Grouping rules are case-sensitive (`cpc` works; `CPC` fails) and only recognize strict `utm_medium` tokens like `cpc`, `ppc`, `paid`, `paidsearch`, and `paidsocial`.
+
+### Does GA4 store Meta Ads or Google Ads cost by default without linking?
+Purchase revenue and `keyEvents` live in standard GA4 reports, while ad cost (`advertiserAdCost`) requires linking Google Ads or uploading manual cost data imports in GA4 Admin.

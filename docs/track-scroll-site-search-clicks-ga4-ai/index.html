@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Query Scroll Depth &amp; Site Search in GA4 with AI</title>
 <meta name="description" content="Audit GA4 scroll depth, internal site search terms, outbound clicks, and file downloads in Claude or ChatGPT without hitting zero-row parameter traps.">
 <link rel="canonical" href="https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Query Scroll Depth & Site Search in GA4 with AI","description":"Audit GA4 scroll depth, internal site search terms, outbound clicks, and file downloads in Claude or ChatGPT without hitting zero-row parameter traps.","url":"https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Query Scroll Depth & Site Search in GA4 with AI","description":"Audit GA4 scroll depth, internal site search terms, outbound clicks, and file downloads in Claude or ChatGPT without hitting zero-row parameter traps.","url":"https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/","headline":"Query Scroll Depth & Site Search in GA4 with AI","mainEntityOfPage":"https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I query 50% scroll depth out of the box in GA4?","acceptedAnswer":{"@type":"Answer","text":"Built-in Enhanced Measurement only fires scroll once at 90%; tracking 25%, 50%, or 75% requires custom GTM scroll triggers plus registered custom definitions."}},{"@type":"Question","name":"Why is searchTerm empty on view_search_results?","acceptedAnswer":{"@type":"Answer","text":"Confirm under GA4 Admin > Data Streams > Enhanced measurement > Site search that your site's query parameter (such as q, s, or query) is listed cleanly."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,11 +56,11 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Query Scroll Depth, Internal Site Search &amp; Click Events in GA4</h1>
-<p>Many users ask Claude or ChatGPT for <em>&quot;scroll 90% completion by landing page&quot;</em>, <em>&quot;internal site search demand for our docs&quot;</em>, or <em>&quot;outbound affiliate link clicks.&quot;</em> These queries often return <strong>zero rows</strong> unless you distinguish Enhanced Measurement events from custom-registered parameters.</p>
-<h2>Why Behavioral Queries Return <code>0 Rows</code></h2>
+<p><strong>Enhanced Measurement fires <code>scroll</code> (at 90% depth), <code>view_search_results</code> (<code>searchTerm</code>), <code>click</code> (outbound links), and <code>file_download</code> automatically, whereas sub-threshold parameters like <code>percent_scrolled</code> or custom button clicks return <code>0 rows</code> unless registered as <code>customEvent:</code> custom dimensions.</strong> Verify active <code>eventName</code> names first before filtering custom click events in <a href="/ga4-mcp-for-claude/">Claude</a> or ChatGPT.</p>
+<h2>Why do Enhanced Measurement &amp; click queries return 0 rows?</h2>
 <div class="tw"><table><thead><tr><th>Event Name</th><th>What GA4 Fires by Default</th><th>Why Parameter Queries Fail (<code>0 Rows</code>)</th></tr></thead><tbody><tr><td><code>scroll</code></td><td>Fires once per page when user scrolls 90% vertically</td><td>Parameter <code>percent_scrolled</code> is <strong>not</strong> queryable unless registered as a custom dimension, or queried via custom events</td></tr><tr><td><code>view_search_results</code></td><td>Fires when <code>?q=</code> / <code>?s=</code> / <code>?search=</code> loads</td><td><code>searchTerm</code> requires Enhanced Measurement Site Search to be enabled and populated in Admin</td></tr><tr><td><code>click</code></td><td>Fires on outbound link clicks leaving your domain</td><td>Requires <code>linkUrl</code> / <code>linkDomain</code> or custom parameter <code>customEvent:...</code> to break down destination links</td></tr><tr><td><code>file_download</code></td><td>Fires on <code>.pdf</code>, <code>.csv</code>, <code>.xlsx</code>, <code>.zip</code> clicks</td><td>Uses <code>fileName</code> and <code>fileExtension</code> dimensions</td></tr></tbody></table></div>
 <p>Before filtering on a custom event name (such as <code>affiliate_click</code> or <code>scroll_50</code>) or parameter (<code>customEvent:link_text</code>), run <code>get_property_schema</code> or pull all <code>eventName</code> counts first so you do not query a nonexistent spelling.</p>
-<h2>Working JSON Examples</h2>
+<h2>How do I pull scroll completion rate and site search queries?</h2>
 <h3>Scroll depth rate by page (<code>scroll</code> vs <code>page_view</code>)</h3>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;dimensions&quot;: [&quot;pagePath&quot;, &quot;eventName&quot;],
@@ -93,6 +94,11 @@ gtag('config', 'G-RX65PWDDEQ');
 1. Check property metadata first to verify exact event names and any registered customEvent: parameters.
 2. Compare page_view vs scroll event users across my top 20 pagePath URLs to compute 90% scroll completion rate.
 3. Pull top 30 searchTerm values for view_search_results and top outbound fileName downloads for file_download. If any event returns zero rows, check eventName inventory before retrying.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Can I query 50% scroll depth out of the box in GA4?</h3>
+<p>Built-in Enhanced Measurement only fires <code>scroll</code> once at <code>90%</code>; tracking <code>25%</code>, <code>50%</code>, or <code>75%</code> requires custom GTM scroll triggers plus registered custom definitions.</p>
+<h3>Why is <code>searchTerm</code> empty on <code>view_search_results</code>?</h3>
+<p>Confirm under <strong>GA4 Admin &gt; Data Streams &gt; Enhanced measurement &gt; Site search</strong> that your site's query parameter (such as <code>q</code>, <code>s</code>, or <code>query</code>) is listed cleanly.</p>
 <h2>Related Guides</h2>
 <ul><li>Registering custom parameters correctly: <a href="/skills/custom-dimensions/">Custom Dimensions Skill</a>.</li><li>Auditing all custom conversion events: <a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a>.</li><li>Fixing JSON filter errors: <a href="/ga4-dimension-filter-json-examples/"><code>dimension_filter</code> Examples</a>.</li></ul></div>
     </main>

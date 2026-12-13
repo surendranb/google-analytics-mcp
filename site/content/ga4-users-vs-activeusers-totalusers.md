@@ -9,24 +9,18 @@ order: 2
 
 # GA4 `users` vs `activeUsers` vs `totalUsers`
 
-There is no metric called `users` in the Google Analytics 4 Data API. Asking Claude or ChatGPT to "show daily users" frequently triggers a schema error on `users` unless your AI prompt or MCP server maps it explicitly to `activeUsers` or `totalUsers`.
+**The GA4 Data API v1beta has no `users` metric — queries must specify `activeUsers` (the default UI "Users" column), `totalUsers` (all users including single-hit bounces), or `newUsers`.** Asking Claude or ChatGPT for "users" often fails with `400 Field users is not a valid metric`, or mismatches the GA4 UI when `totalUsers` is picked over `activeUsers`.
 
-| API Metric | What GA4 Counts | Matches UI "Users" Column? |
-| --- | --- | --- |
-| `activeUsers` | Users with an engaged session or `first_visit` / `first_open` in the range | Yes (default "Users" in GA4 standard reports) |
-| `totalUsers` | Distinct users who logged any event in the range (engaged or not) | Matches Explorations when `Total users` is selected |
-| `newUsers` | Users whose `first_visit` or `first_open` event occurred in the range | Matches "New users" in Acquisition reports |
-| `users` | Invalid in GA4 Data API v1beta | Causes `400 Field users is not a valid metric` |
+| API Metric | What GA4 Counts | Matches UI Default? | Best Used For |
+| --- | --- | --- | --- |
+| `activeUsers` | Users with an engaged session (`>10s`, key event, or `2+` views) or `first_visit` | Yes ("Users" in standard reports) | Headline audience reporting |
+| `totalUsers` | Distinct user IDs/cookies that fired any event in range | Explorations (`Total users`) | Bot surge audits vs `activeUsers` |
+| `newUsers` | Users firing `first_visit` or `first_open` in range | Yes ("New users") | Acquisition channel growth |
+| `users` | Invalid in GA4 Data API v1beta | Fails `400` | Replace with `activeUsers` |
 
-## Why `activeUsers` and `totalUsers` Diverge
+## Why do `activeUsers` and `totalUsers` numbers diverge?
 
-On sites with high bounce rates or short bot visits that fire a single `page_view` without scrolling or spending 10 seconds on the page, `totalUsers` can be noticeably higher than `activeUsers`. Bot bursts that fail the engagement threshold inflate `totalUsers` while leaving `activeUsers` flat.
-
-When diagnosing sudden traffic swings with AI:
-
-- Compare `totalUsers` alongside `activeUsers` and `engagedSessions`.
-- If `totalUsers` spikes while `activeUsers` and `engagedSessions` remain flat, inspect `country` and `deviceCategory` for headless scrapers using [Bot Traffic Detection](/skills/bot-traffic-detection/).
-- Do not sum daily `activeUsers` across rows to compute a monthly unique user total — always query `activeUsers` across the full date range without a `date` dimension.
+High bounce rates and automated headless hits inflate `totalUsers` while leaving `activeUsers` flat, because a bot firing a single `page_view` under 10 seconds logs `totalUsers` without becoming engaged. Never sum daily `activeUsers` rows to compute a monthly unique audience; query `activeUsers` across the full range without `date` so GA4 deduplicates visitors server-side.
 
 ```json
 {
@@ -36,16 +30,23 @@ When diagnosing sudden traffic swings with AI:
 }
 ```
 
-## Working Claude & ChatGPT Prompt
-
 ```text
-Pull activeUsers, totalUsers, newUsers, and engagedSessions grouped by
-sessionDefaultChannelGroup for the last 30 days. Flag any channel where
-totalUsers exceeds activeUsers by more than 40% so we can check for bot traffic.
+Pull activeUsers, totalUsers, newUsers, and engagedSessions grouped by sessionDefaultChannelGroup for the last 30 days (read overall uniques from server totals without summing daily rows). Flag any channel where totalUsers exceeds activeUsers by more than 40% so we can inspect for bot traffic.
 ```
+
+## FAQ
+
+### Which user metric matches the main "Users" column in GA4?
+`activeUsers` matches the standard GA4 UI "Users" column; `totalUsers` counts every visitor regardless of engagement time.
+
+### Why can I not sum daily `activeUsers` to get a weekly total?
+The same person visiting Monday and Wednesday counts once per daily row (`1 + 1 = 2`) when summed manually, whereas querying the 7-day range returns the true deduplicated `1` active user.
+
+### Which user-scoped dimensions pair with `totalUsers`?
+Pair `totalUsers` and `newUsers` with `firstUserDefaultChannelGroup` or `firstUserSourceMedium`; check pairings in [Compatible Combinations](/skills/compatible-combinations/).
 
 ## Related Guides
 
-- Next metric trap: [`pageviews` vs `screenPageViews`](/ga4-pageviews-vs-screenpageviews/).
-- Check valid user-scoped dimensions in [GA4 Attribution Scope](/skills/attribution-scope/).
-- Full setup instructions for Claude Desktop and ChatGPT: [Setup Guide](/setup/).
+- Spot non-human `totalUsers` surges: [Bot Traffic Detection Skill](/skills/bot-traffic-detection/)
+- Compare channels cleanly: [Channel Acquisition Skill](/skills/channel-acquisition/)
+- Next field fix: [`pageviews` vs `screenPageViews`](/ga4-pageviews-vs-screenpageviews/)

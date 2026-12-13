@@ -6,22 +6,18 @@ Canonical URL: https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/
 
 
 
-In Universal Analytics, the metric was `ga:pageviews` and the dimension was `ga:pagePath`. In Google Analytics 4, both web pageviews and mobile screen views live inside one unified metric: `screenPageViews`. Querying `pageviews`, `pageViews`, or `uniquePageviews` against the GA4 Data API returns a 400 validation error.
+**Replace `pageviews`, `pageViews`, and `uniquePageviews` with `screenPageViews` in the GA4 Data API v1beta.** Universal Analytics split web `ga:pageviews` from app screens, whereas GA4 unifies both into `screenPageViews` and drops `uniquePageviews` completely (use `sessions` or `activeUsers` alongside `pagePath` instead).
 
-| Deprecated / Guessed Field | GA4 Data API Replacement | Notes |
-| --- | --- | --- |
-| `pageviews` / `pageViews` | `screenPageViews` | Total web pageviews and app screen views |
-| `uniquePageviews` | `sessions` or `activeUsers` per `pagePath` | No built-in `uniquePageviews` metric exists in GA4 |
-| `pageviewsPerSession` | `screenPageViewsPerSession` | Ratio of `screenPageViews` to `sessions` |
-| `pageUrl` | `pagePath` or `pagePathPlusQueryString` | Strip or keep UTM/query parameters deliberately |
+| Legacy / Guessed Name | Valid GA4 Data API Field | Type | Notes |
+| --- | --- | --- | --- |
+| `pageviews` / `pageViews` | `screenPageViews` | Metric | Combines web page views and app screen views |
+| `uniquePageviews` | `sessions` or `activeUsers` per `pagePath` | Metric | No `uniquePageviews` metric exists in GA4 |
+| `pageviewsPerSession` | `screenPageViewsPerSession` | Metric | Computed ratio per session |
+| `pageUrl` | `pagePath` or `pagePathPlusQueryString` | Dimension | Choose `pagePath` to strip UTM/query splits |
 
-## Choosing Between `pagePath`, `pagePathPlusQueryString`, and `landingPage`
+## Should I group URLs by `pagePath`, `pagePathPlusQueryString`, or `landingPage`?
 
-Asking Claude or ChatGPT for "top pages" can produce misleading splits if you pick the wrong URL dimension:
-
-1. **`pagePath`**: strips `?query=params`, grouping clean canonical paths across `screenPageViews` and `activeUsers`. Best for content performance audits.
-2. **`pagePathPlusQueryString`**: preserves `?utm_source=...` or `?page=2`, useful for debugging search parameters or pagination, but fragments counts for the same article.
-3. **`landingPagePlusQueryString`**: session-scoped entry URL. Never mix `landingPagePlusQueryString` with event-only page metrics that conflict with session scope.
+Pick **`pagePath`** for content audits because it strips `?utm_*` parameters and collapses duplicate URL rows into one canonical slug. Use **`pagePathPlusQueryString`** when debugging paginated or internal search URLs, and **`landingPagePlusQueryString`** when pairing session-scoped entry metrics like `sessions` and `engagementRate`.
 
 ```json
 {
@@ -38,17 +34,23 @@ Asking Claude or ChatGPT for "top pages" can produce misleading splits if you pi
 }
 ```
 
-## Working Claude & ChatGPT Prompt
-
 ```text
-Using screenPageViews, activeUsers, and engagementRate grouped by pagePath
-(excluding query parameters), list the top 25 URLs over the last 30 days
-compared to the previous 30 days. Highlight pages where screenPageViews
-dropped by more than 20%.
+Pull screenPageViews, activeUsers, and engagementRate grouped by pagePath (stripped of query strings) for the last 30 days vs the previous 30 days, and list the top 25 URLs plus any article down more than 20%.
 ```
+
+## FAQ
+
+### Why does GA4 return a 400 error for `uniquePageviews`?
+GA4 removed the Universal Analytics `uniquePageviews` metric completely; query `activeUsers` or `sessions` grouped by `pagePath` to measure distinct reach per page.
+
+### How do I filter `screenPageViews` to a single section like `/docs/`?
+Apply a `dimension_filter` on `pagePath` using `stringFilter` (`"matchType": "BEGINS_WITH"`, `"value": "/docs/"`). See [`dimension_filter` JSON Examples](/ga4-dimension-filter-json-examples/).
+
+### What if the same slug appears on multiple subdomains?
+Include `hostName` alongside `pagePath` so `/` on `docs.example.com` and `/` on `example.com` stay separate.
 
 ## Related Guides
 
-- Learn all valid path filters in [`dimension_filter` JSON Examples](/ga4-dimension-filter-json-examples/).
-- Pair pageviews with Search Console impressions: [Content Decay Audit](/audit-content-decay-ga4-gsc-ai/).
-- Full Universal Analytics mapping: [UA to GA4 Migration Guide](/skills/ua-to-ga4/).
+- Pair page drops with SEO clicks: [Content Decay Audit](/audit-content-decay-ga4-gsc-ai/)
+- Full legacy field translator: [UA to GA4 Migration Map](/skills/ua-to-ga4/)
+- All URL filters: [`dimension_filter` JSON Examples](/ga4-dimension-filter-json-examples/)

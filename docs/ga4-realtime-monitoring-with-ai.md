@@ -6,16 +6,17 @@ Canonical URL: https://ga4mcp.com/ga4-realtime-monitoring-with-ai/
 
 
 
-Standard GA4 reporting queries take hours to settle and can lag 24–48 hours during heavy processing. When you launch a campaign, push a site change, or spot a sudden surge, use GA4's **Realtime API** (`run_realtime_report`) in Claude or ChatGPT to inspect the **last 30 minutes** immediately.
+**Use GA4's `run_realtime_report` endpoint to inspect `activeUsers`, `screenPageViews`, `eventCount`, and `keyEvents` over the trailing `30` minutes using Realtime-only dimensions (`minutesAgo`, `unifiedScreenName`, `eventName`, `country`, `city`, `deviceCategory`).** Realtime verifies tracking changes within 60 seconds and catches cloud-datacenter bot spikes hours before standard GA4 reports settle.
 
-## What `run_realtime_report` can and cannot read
+| API Field Group | Supported in `run_realtime_report`? | Exact Field Names |
+| --- | --- | --- |
+| Live Metrics | Yes (`last 30 minutes`) | `activeUsers`, `screenPageViews`, `eventCount`, `keyEvents` |
+| Realtime Dimensions | Yes | `minutesAgo` (`00`–`29`), `unifiedScreenName`, `eventName`, `city`, `country`, `deviceCategory`, `platform` |
+| Attribution Dimensions | No (use `get_ga4_data` later) | `sessionDefaultChannelGroup`, `sessionSource`, `landingPagePlusQueryString` |
 
-Realtime uses a **different schema** than standard historical reports (`get_ga4_data`):
-- **Supported dimensions:** `country`, `city`, `deviceCategory`, `unifiedScreenName`, `eventName`, `minutesAgo`, `platform`
-- **Supported metrics:** `activeUsers`, `screenPageViews`, `eventCount`, `keyEvents`
-- **Not supported in Realtime:** `sessionDefaultChannelGroup`, `sessionSource`, `landingPage`, or multi-day ranges. For channel attribution, wait for settled standard reports.
+## Which fields work in `run_realtime_report` vs standard reports?
 
-## Three practical checks in Claude or ChatGPT
+## Which three Realtime checks catch deploy bugs and bot surges fast?
 
 ### 1. Verify a tracking tag or consent change right after deploy
 After shipping a `gtag.js`, GTM, or Consent Mode change, ask Claude to pull `eventName` and `unifiedScreenName` in Realtime. Confirm `page_view` and your custom `keyEvents` appear within 60 seconds of visiting the site.
@@ -34,3 +35,11 @@ Run a live GA4 Realtime check (last 30 minutes) using run_realtime_report:
 2. Top 15 unifiedScreenName pages and eventName counts to verify page_view and key events are firing.
 3. Group activeUsers by minutesAgo so I can see whether traffic over the last 30 minutes is rising, flat, or spiking in a single burst.
 ```
+
+## FAQ
+
+### Why does `sessionDefaultChannelGroup` fail inside `run_realtime_report`?
+GA4 attribution modeling runs asynchronously after session timeout; Realtime intentionally omits session channel fields to return sub-minute event streams.
+
+### How can I tell a genuine Product Hunt or social spike from a scraper surge in Realtime?
+Check `city` and `minutesAgo`: real launches spread across consumer cities and 15–30 minutes, while bots cluster inside one cloud city (`Ashburn`, `Boardman`, `Council Bluffs`) inside a 1–2 minute window.

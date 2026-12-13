@@ -6,11 +6,16 @@ Canonical URL: https://ga4mcp.com/ga4-cohort-retention-with-claude/
 
 
 
-The Google Analytics 4 Data API (`v1beta`) does **not** expose an automated `runCohortReport` endpoint for classic weekly cohort grids (see [GA4 API Limits](/skills/ga4-limitations/)). Asking an AI agent for *"a weekly retention cohort table"* directly will either fail or force the model to fabricate retention math.
+**Because GA4 Data API `v1beta` has no `runCohortReport` endpoint, compute retention from three API-native signals: rolling stickiness (`active1DayUsers / active28DayUsers` and `active7DayUsers / active28DayUsers`), `newVsReturning` conversion splits, and fixed-window `sessions / activeUsers`.** Never sum daily `activeUsers` rows across days, since summing double-counts returning visitors.
 
-Instead, ask Claude or ChatGPT to pull the exact **repeat-user and rolling active-user signals** the GA4 Data API *does* support accurately.
+| Retention Metric | Dimensions | Healthy Signal | API Constraint |
+| --- | --- | --- | --- |
+| DAU / MAU (`active1DayUsers / active28DayUsers`) | `date` (`60` days) | Rising trend after feature ships | Pre-computed rolling unique users |
+| WAU / MAU (`active7DayUsers / active28DayUsers`) | `date` (`60` days) | `>0.35` for recurring utilities | Read directly from API rows |
+| Repeat Share (`newVsReturning`) | `newVsReturning`, `sessionDefaultChannelGroup` | Higher `engagementRate` on `returning` | Check `keyEvents` per segment |
+| Visit Frequency (`sessions / activeUsers`) | `landingPage` or `channel` (no `date`) | `>1.4` indicates repeat utility | Single fixed range prevents overlap |
 
-## Three retention signals the GA4 API serves reliably
+## Which retention metrics does the GA4 Data API support accurately?
 
 ### 1. Stickiness ratio (`DAU / MAU` and `WAU / MAU`)
 GA4 computes deduped rolling active user windows server-side:
@@ -49,3 +54,11 @@ Analyze user retention and repeat usage in GA4 over the last 60 days (working wi
 3. Cross-tab newVsReturning by sessionDefaultChannelGroup to show which acquisition channels produce returning visitors.
 If I need a true signup-date cohort matrix, remind me to open GA4 UI -> Explore -> Cohort exploration.
 ```
+
+## FAQ
+
+### Can any GA4 MCP server run the Cohort Exploration report from the GA4 UI?
+No — Google limits Cohort Exploration grids to the GA4 web interface (`Explore -> Cohort exploration`) and raw BigQuery exports; Data API v1beta exposes rolling `active1DayUsers`, `active7DayUsers`, and `active28DayUsers` instead.
+
+### Why should `sessions / activeUsers` be queried without a `date` dimension?
+Leaving out `date` lets GA4 compute exact deduplicated `activeUsers` across the entire 30-day span so repeat visitors count once in the denominator.

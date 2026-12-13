@@ -6,15 +6,17 @@ Canonical URL: https://ga4mcp.com/ga4-dimension-filter-json-examples/
 
 
 
-Writing `dimension_filter` JSON is the #1 source of schema validation errors when LLMs call GA4 MCP servers. Models frequently invent non-existent top-level keys like `and_filter`, `or_filter`, `operator: "EQUALS"`, or omit the nested `filter` wrapper.
+**GA4 Data API `dimension_filter` requires camelCase `FilterExpression` JSON objects (`filter`, `andGroup`, `orGroup`, `notExpression`, and `fieldName`).** Passing invented keys like `and_filter`, `or_filter`, `field`, or SQL expressions causes a 400 validation failure on MCP servers. Always wrap leaf matchers inside `"filter": {"fieldName": "..."}` and group multiple conditions inside `"expressions": [...]`.
 
-The GA4 Data API uses `FilterExpression` with exact camelCase keys:
-- Single condition: `{"filter": {"fieldName": "...", ...}}`
-- Combine ALL conditions: `{"andGroup": {"expressions": [...]}}`
-- Match ANY condition: `{"orGroup": {"expressions": [...]}}`
-- Negate a condition: `{"notExpression": {"filter": {...}}}`
+| Invalid Model Guess | Valid GA4 FilterExpression Key | Purpose |
+| --- | --- | --- |
+| `field` / `dimension` | `fieldName` | Names the exact dimension being filtered |
+| `and_filter` / `and` | `andGroup: {"expressions": [...]}` | Matches rows satisfying all nested rules |
+| `or_filter` / `or` | `orGroup: {"expressions": [...]}` | Matches rows satisfying any nested rule |
+| `not_filter` | `notExpression: {"filter": {...}}` | Excludes matching values such as `(not set)` |
+| `operator: "EQUALS"` | `stringFilter: {"matchType": "EXACT", "value": "..."}` | Exact or pattern string match |
 
-## 1. Exact Match (`EXACT`)
+## How do I structure each `FilterExpression` pattern?
 
 ```json
 {
@@ -110,6 +112,17 @@ Filter to `/blog/` URLs in the United States, excluding `(not set)` titles:
   }
 }
 ```
+
+## FAQ
+
+### What `matchType` options does GA4 `stringFilter` accept?
+`EXACT`, `BEGINS_WITH`, `ENDS_WITH`, `CONTAINS`, `FULL_REGEXP`, and `PARTIAL_REGEXP` (optional `"caseSensitive": false`).
+
+### Can `dimension_filter` filter a dimension that is absent from `dimensions`?
+Yes — `dimension_filter` filters on any compatible GA4 dimension without returning that dimension column in the output table.
+
+### How do I match several referral domains cleanly without `orGroup`?
+Use `inListFilter` with a `"values": [...]` array inside `"filter"`, keeping requests shorter and faster to parse.
 
 ## Related Guides
 

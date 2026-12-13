@@ -6,11 +6,9 @@ Canonical URL: https://ga4mcp.com/audit-ga4-events-and-funnels-claude/
 
 
 
-The most frequent GA4 intent logged by AI assistants is event discovery: listing what events a property tracks, finding which exact events are marked as key events (formerly conversions), and computing step-to-step funnel rates such as signup start -> completion or configurator -> lead form submit.
+**Inventory all tracked events with `dimensions: ["eventName"]` and `metrics: ["eventCount", "totalUsers"]`, check `get_property_schema` for enabled `keyEvents:<name>` fields, and split channel acquisition into a separate session-scoped query (`sessionDefaultChannelGroup` + `keyEvents`).** Keeping `eventName` separate from `sessions` prevents 400 scope errors in [Claude](/ga4-mcp-for-claude/) or ChatGPT.
 
-General prompts fail here because `eventName` is **event-scoped**, whereas `sessions`, `bounceRate`, and `sessionKeyEventRate` are **session-scoped**. Mixing them without separating the steps triggers 400 scope errors or misleading denominators.
-
-## Step 1 — Inventory all tracked events and key events
+## How do I list every tracked event and Key Event in GA4?
 
 Run one query to see every event name, its volume, and active user reach, and call `get_property_schema` (or search `keyEvents:`) to list only the events explicitly marked as Key Events in Admin:
 
@@ -24,7 +22,7 @@ Run one query to see every event name, its volume, and active user reach, and ca
 }
 ```
 
-## Step 2 — Compare funnel stages cleanly (`eventCount` vs `totalUsers`)
+## How do I compute custom lead funnel conversion rates accurately?
 
 For micro-conversions (such as `form_start -> form_submit`, `sign_up`, or `book_demo`), compare **`totalUsers`** or **`eventCount` per step** using an `inListFilter` rather than mixing in `sessionDefaultChannelGroup` inside an event-only funnel pull:
 
@@ -54,6 +52,12 @@ When breaking completions down by acquisition channel (`sessionDefaultChannelGro
 }
 ```
 
+| Goal | Safe Metric + Dimension Pair | Scope Rule |
+| --- | --- | --- |
+| Full event catalog | `eventName` + `eventCount`, `totalUsers` | Event scope (`get_property_schema` confirms Key Events) |
+| Funnel step drop-off | `eventName` (`inListFilter`) + `totalUsers` | Compare distinct users across steps |
+| Channel acquisition ROI | `sessionDefaultChannelGroup` + `sessions`, `keyEvents:<name>` | Session scope (pairs cleanly with [Channel Acquisition](/skills/channel-acquisition/)) |
+
 ## Copy-paste prompt for Claude or ChatGPT
 
 ```text
@@ -62,6 +66,14 @@ Audit my GA4 events and conversion funnel for the last 28 days:
 2. Pull the top 40 eventName values by eventCount and totalUsers so I can see every tracked event, including non-key events.
 3. Calculate step-to-step user completion rates from my main landing/engagement events to my primary lead event, and break down keyEvents by sessionDefaultChannelGroup in a separate session-scoped query.
 ```
+
+## FAQ
+
+### How do I know which events count as conversions (Key Events)?
+Search `get_property_schema` for `keyEvents:`; GA4 exposes one named metric (`keyEvents:<event_name>`) for every event marked as a Key Event in Admin.
+
+### Why does mixing `eventName` with `sessions` fail or give misleading numbers?
+Events occur inside sessions (`1` session can hold multiple `form_start` events); querying `totalUsers` by `eventName` prevents inflation while keeping scopes compatible.
 
 ## Related Guides
 

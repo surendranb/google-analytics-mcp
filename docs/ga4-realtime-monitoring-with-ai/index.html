@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Monitor Realtime GA4 Traffic Spikes with Claude &amp; AI</title>
 <meta name="description" content="Check live 30-minute GA4 traffic, verify new tracking deploys, and inspect sudden traffic spikes inside Claude or ChatGPT using run_realtime_report.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-realtime-monitoring-with-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Monitor Realtime GA4 Traffic Spikes with Claude & AI","description":"Check live 30-minute GA4 traffic, verify new tracking deploys, and inspect sudden traffic spikes inside Claude or ChatGPT using run_realtime_report.","url":"https://ga4mcp.com/ga4-realtime-monitoring-with-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Monitor Realtime GA4 Traffic Spikes with Claude & AI","description":"Check live 30-minute GA4 traffic, verify new tracking deploys, and inspect sudden traffic spikes inside Claude or ChatGPT using run_realtime_report.","url":"https://ga4mcp.com/ga4-realtime-monitoring-with-ai/","headline":"Monitor Realtime GA4 Traffic Spikes with Claude & AI","mainEntityOfPage":"https://ga4mcp.com/ga4-realtime-monitoring-with-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does sessionDefaultChannelGroup fail inside run_realtime_report?","acceptedAnswer":{"@type":"Answer","text":"GA4 attribution modeling runs asynchronously after session timeout; Realtime intentionally omits session channel fields to return sub-minute event streams."}},{"@type":"Question","name":"How can I tell a genuine Product Hunt or social spike from a scraper surge in Realtime?","acceptedAnswer":{"@type":"Answer","text":"Check city and minutesAgo: real launches spread across consumer cities and 15–30 minutes, while bots cluster inside one cloud city (Ashburn, Boardman, Council Bluffs) inside a 1–2 minute window."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,11 +56,10 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Monitor Realtime GA4 Traffic Spikes with Claude &amp; ChatGPT</h1>
-<p>Standard GA4 reporting queries take hours to settle and can lag 24–48 hours during heavy processing. When you launch a campaign, push a site change, or spot a sudden surge, use GA4's <strong>Realtime API</strong> (<code>run_realtime_report</code>) in Claude or ChatGPT to inspect the <strong>last 30 minutes</strong> immediately.</p>
-<h2>What <code>run_realtime_report</code> can and cannot read</h2>
-<p>Realtime uses a <strong>different schema</strong> than standard historical reports (<code>get_ga4_data</code>):</p>
-<ul><li><strong>Supported dimensions:</strong> <code>country</code>, <code>city</code>, <code>deviceCategory</code>, <code>unifiedScreenName</code>, <code>eventName</code>, <code>minutesAgo</code>, <code>platform</code></li><li><strong>Supported metrics:</strong> <code>activeUsers</code>, <code>screenPageViews</code>, <code>eventCount</code>, <code>keyEvents</code></li><li><strong>Not supported in Realtime:</strong> <code>sessionDefaultChannelGroup</code>, <code>sessionSource</code>, <code>landingPage</code>, or multi-day ranges. For channel attribution, wait for settled standard reports.</li></ul>
-<h2>Three practical checks in Claude or ChatGPT</h2>
+<p><strong>Use GA4's <code>run_realtime_report</code> endpoint to inspect <code>activeUsers</code>, <code>screenPageViews</code>, <code>eventCount</code>, and <code>keyEvents</code> over the trailing <code>30</code> minutes using Realtime-only dimensions (<code>minutesAgo</code>, <code>unifiedScreenName</code>, <code>eventName</code>, <code>country</code>, <code>city</code>, <code>deviceCategory</code>).</strong> Realtime verifies tracking changes within 60 seconds and catches cloud-datacenter bot spikes hours before standard GA4 reports settle.</p>
+<div class="tw"><table><thead><tr><th>API Field Group</th><th>Supported in <code>run_realtime_report</code>?</th><th>Exact Field Names</th></tr></thead><tbody><tr><td>Live Metrics</td><td>Yes (<code>last 30 minutes</code>)</td><td><code>activeUsers</code>, <code>screenPageViews</code>, <code>eventCount</code>, <code>keyEvents</code></td></tr><tr><td>Realtime Dimensions</td><td>Yes</td><td><code>minutesAgo</code> (<code>00</code>–<code>29</code>), <code>unifiedScreenName</code>, <code>eventName</code>, <code>city</code>, <code>country</code>, <code>deviceCategory</code>, <code>platform</code></td></tr><tr><td>Attribution Dimensions</td><td>No (use <code>get_ga4_data</code> later)</td><td><code>sessionDefaultChannelGroup</code>, <code>sessionSource</code>, <code>landingPagePlusQueryString</code></td></tr></tbody></table></div>
+<h2>Which fields work in <code>run_realtime_report</code> vs standard reports?</h2>
+<h2>Which three Realtime checks catch deploy bugs and bot surges fast?</h2>
 <h3>1. Verify a tracking tag or consent change right after deploy</h3>
 <p>After shipping a <code>gtag.js</code>, GTM, or Consent Mode change, ask Claude to pull <code>eventName</code> and <code>unifiedScreenName</code> in Realtime. Confirm <code>page_view</code> and your custom <code>keyEvents</code> appear within 60 seconds of visiting the site.</p>
 <h3>2. Triage a sudden live spike (humans vs. datacenter bots)</h3>
@@ -70,7 +70,12 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Run a live GA4 Realtime check (last 30 minutes) using run_realtime_report:
 1. Total activeUsers, screenPageViews, and eventCount broken down by deviceCategory and top 10 cities.
 2. Top 15 unifiedScreenName pages and eventName counts to verify page_view and key events are firing.
-3. Group activeUsers by minutesAgo so I can see whether traffic over the last 30 minutes is rising, flat, or spiking in a single burst.</code></pre></div></div>
+3. Group activeUsers by minutesAgo so I can see whether traffic over the last 30 minutes is rising, flat, or spiking in a single burst.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why does <code>sessionDefaultChannelGroup</code> fail inside <code>run_realtime_report</code>?</h3>
+<p>GA4 attribution modeling runs asynchronously after session timeout; Realtime intentionally omits session channel fields to return sub-minute event streams.</p>
+<h3>How can I tell a genuine Product Hunt or social spike from a scraper surge in Realtime?</h3>
+<p>Check <code>city</code> and <code>minutesAgo</code>: real launches spread across consumer cities and 15–30 minutes, while bots cluster inside one cloud city (<code>Ashburn</code>, <code>Boardman</code>, <code>Council Bluffs</code>) inside a 1–2 minute window.</p></div>
     </main>
   </div>
 </div>

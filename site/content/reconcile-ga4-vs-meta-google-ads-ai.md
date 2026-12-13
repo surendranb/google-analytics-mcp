@@ -9,11 +9,9 @@ order: 12
 
 # Reconcile GA4 Conversions vs Meta Ads, Google Ads & DB Orders
 
-Growth and performance teams frequently ask Claude or ChatGPT: *"Why does Meta Ads claim 80 purchases while GA4 only shows 31?"* or *"How many Google Ads purchases came from Safari/iOS vs Chrome?"*
+**To explain gaps between GA4 conversions, Meta/Google Ads claims, and backend orders, audit three splits: `sessionSourceMedium` across `browser` and `operatingSystem` (Safari ITP/consent loss), `firstUserDefaultChannelGroup` vs `sessionDefaultChannelGroup` (`Direct`/`Unassigned` leakage), and `ecommercePurchases` by `transactionId`.** Ad managers count view-through conversions (`1-day view`), whereas GA4 uses data-driven last-touch rules.
 
-Discrepancies between ad platforms, GA4, and your production orders database stem from four technical mechanisms you can isolate directly through GA4 queries.
-
-## Four Root Causes to Isolate in Order
+## Why do Meta Ads, Google Ads, and GA4 report different counts?
 
 | Symptom in Comparison | Likely Cause | GA4 Diagnostic Dimensions |
 | --- | --- | --- |
@@ -22,7 +20,7 @@ Discrepancies between ad platforms, GA4, and your production orders database ste
 | `totalUsers` / `firstUserSource` matches better than `sessionSource` | Return purchaser later came back via `Direct` or bookmark | Compare `firstUserSourceMedium` + `keyEvents` vs `sessionSourceMedium` + `keyEvents` |
 | GA4 transaction count lower than database orders | Ad blockers, thank-you page closed before gtag fired, or server-side orders missing MP events | Compare daily `ecommercePurchases` & `transactionId` counts by `browser` and landing page |
 
-## Step 1 — Check Browser & OS Bias on Paid Clicks
+## How do I audit Safari/iOS tracking loss and browser gaps?
 
 Pull purchases (`ecommercePurchases` or `keyEvents:purchase`) for paid traffic split by `browser` and `operatingSystem`. If Safari/iOS share collapses compared to your session mix, client-side tracking or Consent Mode is dropping post-click attribution:
 
@@ -40,9 +38,9 @@ Pull purchases (`ecommercePurchases` or `keyEvents:purchase`) for paid traffic s
 }
 ```
 
-## Step 2 — Check First-Touch vs Last-Session Paid Leakage (`Direct` / `Unassigned`)
+## How do I separate first-touch paid discovery from Direct conversions?
 
-Compare `firstUserDefaultChannelGroup` against `sessionDefaultChannelGroup` for key events (`totalUsers`, `keyEvents`). If `Paid Social` looks weak on last-click session reports but strong on `firstUserDefaultChannelGroup`, paid campaigns are driving assisted discovery that converts later via Direct or Brand Search.
+Compare `firstUserDefaultChannelGroup` against `sessionDefaultChannelGroup` for key events (`totalUsers`, `keyEvents`). If `Paid Social` looks weak on last-session reports (`Channel Acquisition Skill` covers full UTM triage in [Channel Acquisition](/skills/channel-acquisition/)) yet converts strongly via `firstUserDefaultChannelGroup`, paid campaigns are driving assisted discovery that returns later via `Direct`.
 
 ## Copy-paste prompt for Claude or ChatGPT
 
@@ -52,6 +50,14 @@ Audit why GA4 conversions differ from Meta Ads and Google Ads over the last 30 d
 2. In a separate user-scoped query, pull totalUsers and keyEvents by firstUserDefaultChannelGroup to surface first-touch paid impact.
 3. Break down google/cpc and Paid Social conversions by browser and operatingSystem to spot Safari/iOS tracking loss.
 ```
+
+## FAQ
+
+### Why does GA4 show high `Direct` sales when Meta Ads scales?
+In-app mobile browsers often strip `fbclid` / UTM parameters or block cross-site cookies; visitors returning later on a desktop browser get attributed to `Direct` or Brand Search.
+
+### Can GA4 measure view-through conversions inside standard Data API reports?
+Standard GA4 `get_ga4_data` reports reflect engaged sessions and click attribution; view-through conversions from Meta stay inside Meta Ads Manager unless synced via CM360/Display & Video 360 integrations.
 
 ## Related Guides
 

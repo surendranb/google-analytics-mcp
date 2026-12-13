@@ -6,11 +6,15 @@ Canonical URL: https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/
 
 
 
-Every morning, marketing leads and growth engineers ask their AI assistant variations of: *"Give me yesterday's morning brief, check for conversion anomalies against the 14-day baseline, and flag which channel moved."*
+**Pull 14 settled days (`15daysAgo` through `yesterday`, excluding incomplete `today`) with `sessions`, `activeUsers`, `engagedSessions`, and `keyEvents`, then compare `yesterday` against `8daysAgo` (same weekday prior week) by `sessionDefaultChannelGroup`.** Always read `engagementRate` from server `totals` rather than averaging daily rates manually.
 
-Without strict date rules, assistants fall into two traps: including partial `today` data alongside completed days, or summing percentage rates (`bounceRate`, `engagementRate`) across daily rows instead of reading server-side period totals.
+| Daily Check | Date Window | Dimensions & Metrics | Why It Prevents False Alerts |
+| --- | --- | --- | --- |
+| 14-day anomaly baseline | `15daysAgo`..`yesterday` | `date` + `sessions`, `activeUsers`, `engagedSessions`, `keyEvents` | Excludes partial `today` intraday lag |
+| Same-weekday channel diff | `yesterday` vs `8daysAgo` | `sessionDefaultChannelGroup` + `sessions`, `engagementRate`, `keyEvents` | Neutralizes Monday-vs-Sunday swings |
+| Landing URL mover triage | `yesterday` vs `8daysAgo` | `landingPagePlusQueryString` (filtered to moved channel) | Pinpoints exact URL behind a `>20%` shift |
 
-## Exact 3-query morning brief pattern
+## How do I pull the 14-day baseline and same-weekday channel diff?
 
 ### 1. 14-day settled daily trend (`15daysAgo` to `yesterday`)
 
@@ -41,7 +45,7 @@ Do **not** compare Monday against Sunday — B2B and ecommerce sites swing heavi
 
 Only when a channel moves significantly, pull `landingPagePlusQueryString` for `yesterday` vs `8daysAgo` filtered to that channel so your morning brief explains *which URL* caused the swing.
 
-## Optional: Pairing yesterday's GA4 brief with Search Console
+## How do I combine a daily GA4 brief with Search Console data?
 
 Remember that **Google Search Console settles 2 to 3 days later than GA4**. Ask the assistant to report the latest complete GSC date alongside GA4 yesterday instead of assuming yesterday's GSC clicks are final.
 
@@ -53,6 +57,14 @@ Run a daily GA4 morning brief and anomaly check:
 2. Compare yesterday against the exact same weekday 7 days prior (8daysAgo to 8daysAgo) by sessionDefaultChannelGroup. Read engagementRate from server totals rather than averaging daily rates.
 3. For any channel that changed by more than 20%, list the top 10 landingPagePlusQueryString movers.
 ```
+
+## FAQ
+
+### Why should automated morning briefs exclude `today`?
+GA4 processes intraday hits with up to 4–24 hour latency; including `today` makes the latest date look artificially depressed compared to completed days.
+
+### Why compare `yesterday` with `8daysAgo` instead of `2daysAgo`?
+Many B2B and ecommerce sites swing `30%`–`60%` between weekdays and weekends; `yesterday` vs `8daysAgo` always compares matching days of the week.
 
 ## Related Guides
 

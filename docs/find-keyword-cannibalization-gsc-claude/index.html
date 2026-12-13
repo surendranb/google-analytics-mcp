@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Find GSC Keyword Cannibalization with Claude &amp; ChatGPT</title>
 <meta name="description" content="Use Claude or ChatGPT with Search Console MCP to find queries split across multiple URLs, identify position dilution, and pick one canonical winner.">
 <link rel="canonical" href="https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Find GSC Keyword Cannibalization with Claude & ChatGPT","description":"Use Claude or ChatGPT with Search Console MCP to find queries split across multiple URLs, identify position dilution, and pick one canonical winner.","url":"https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Find GSC Keyword Cannibalization with Claude & ChatGPT","description":"Use Claude or ChatGPT with Search Console MCP to find queries split across multiple URLs, identify position dilution, and pick one canonical winner.","url":"https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/","headline":"Find GSC Keyword Cannibalization with Claude & ChatGPT","mainEntityOfPage":"https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I merge two pages ranking #2 and #4 for different modifiers?","acceptedAnswer":{"@type":"Answer","text":"Keep both URLs separate when each satisfies distinct search intent (for example setup instructions vs troubleshooting); consolidate only when pages duplicate the same core question."}},{"@type":"Question","name":"How many days of Search Console data reveal real keyword cannibalization?","acceptedAnswer":{"@type":"Answer","text":"Use 28 to 90 settled days (impressions >= 15) so daily ranking fluctuations do not look like permanent splits."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,11 +56,11 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Find GSC Keyword Cannibalization with Claude &amp; ChatGPT</h1>
-<p>Keyword cannibalization happens when two or more URLs on your domain compete for the same search query, splitting impressions and clicks so neither page breaks into the top three.</p>
-<p>You do not need a paid SEO crawler to find it. With <a href="https://gsc.builditwithai.xyz"><code>google-search-console-mcp</code></a> (or a Search Console CSV export) in Claude or ChatGPT, one two-dimension query surfaces every split keyword on your property.</p>
+<p><strong>Pull a two-dimension <code>[&quot;query&quot;, &quot;page&quot;]</code> export from Google Search Console over <code>28–90</code> settled days (filtering <code>impressions &gt;= 20</code>) and isolate queries appearing on <code>2+</code> distinct URLs where a secondary URL steals <code>&gt;15%</code> of impressions.</strong> Cross-checking competing URLs against GA4 <code>engagementRate</code> and <code>keyEvents</code> identifies which page to keep canonical and which to consolidate via <code>301</code>.</p>
+<div class="tw"><table><thead><tr><th>Overlap Pattern</th><th>Signal in Search Console</th><th>Resolution</th></tr></thead><tbody><tr><td>Thin sibling covering identical topic</td><td>Two posts oscillate between positions <code>#9</code> and <code>#24</code></td><td>Merge sections into stronger URL and <code>301</code> redirect sibling</td></tr><tr><td>Trailing slash / protocol split</td><td><code>example.com/a</code> and <code>example.com/a/</code> both split clicks</td><td>Normalize canonical link tags and internal anchors</td></tr><tr><td>Homepage stealing subpage queries</td><td><code>/</code> takes impressions intended for dedicated subpage</td><td>Sharpen <code>&lt;title&gt;</code> and H1/anchor phrasing on dedicated URL</td></tr></tbody></table></div>
 <h2>Why single-dimension exports miss it</h2>
 <p>Looking at <strong>Queries</strong> alone hides which URL ranked. Looking at <strong>Pages</strong> alone hides which keywords overlapped. You need the <strong>query × page</strong> matrix over at least 28–90 settled days.</p>
-<h2>Step 1 — Pull the query × page matrix</h2>
+<h2>How do I pull the query × page overlap matrix?</h2>
 <p>Ask your agent to pull Search Analytics grouped by <code>[&quot;query&quot;, &quot;page&quot;]</code>:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;query&quot;, &quot;page&quot;]
 date_range: last 28 to 90 settled days
@@ -67,7 +68,7 @@ row_limit: 1000
 filter: impressions &gt;= 20</code></pre></div>
 <p>Look for queries appearing on <strong>2+ distinct URLs</strong> where:</p>
 <ul><li>Both URLs hold impressions &gt; 10% of the query's total</li><li>Positions bounce between two pages (e.g., <code>/setup/</code> at position 68 while <code>/</code> sits at position 11 for <code>&quot;ga4 mcp&quot;</code>)</li><li>A blog post outranks your intended product or landing page</li></ul>
-<h2>Step 2 — Check whether the split actually hurts conversions in GA4</h2>
+<h2>How do I pick the winning URL using GA4 conversions?</h2>
 <p>Before merging or redirecting a competing URL, cross-check GA4 (<a href="/ga4-and-search-console-with-claude/">combined GA4 + GSC workflow</a>):</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;landingPage&quot;]
 metrics: [&quot;sessions&quot;, &quot;engagementRate&quot;, &quot;keyEvents&quot;]
@@ -80,7 +81,12 @@ dimension_filter: Organic Search + landingPage IN [competing URLs]</code></pre><
 3. Exclude trailing-slash or http/https duplicates (flag those separately as canonical hygiene).
 4. For each cannibalized query, show each URL's clicks, impressions, CTR, and average position, and recommend which URL should be the canonical target and what to merge or 301-redirect.</code></pre></div>
 <h2>Resolution rules</h2>
-<ol><li><strong>Same intent, thin sibling:</strong> Merge the useful sections into the stronger URL and <code>301</code> redirect the weaker sibling.</li><li><strong>Different intents colliding on one head term:</strong> Sharpen <code>&lt;title&gt;</code>, <code>&lt;h1&gt;</code>, and internal anchor text on the secondary page so it targets its specific modifier (<code>&quot;for Claude&quot;</code>, <code>&quot;403 error&quot;</code>, <code>&quot;filter JSON&quot;</code>) instead of the bare head term.</li><li><strong>Homepage vs. subpage collision:</strong> Check internal links first—if your homepage repeats the subpage's exact phrase five times, Google often ranks the homepage instead.</li></ol></div>
+<ol><li><strong>Same intent, thin sibling:</strong> Merge the useful sections into the stronger URL and <code>301</code> redirect the weaker sibling.</li><li><strong>Different intents colliding on one head term:</strong> Sharpen <code>&lt;title&gt;</code>, <code>&lt;h1&gt;</code>, and internal anchor text on the secondary page so it targets its specific modifier (<code>&quot;for Claude&quot;</code>, <code>&quot;403 error&quot;</code>, <code>&quot;filter JSON&quot;</code>) instead of the bare head term.</li><li><strong>Homepage vs. subpage collision:</strong> Check internal links first—if your homepage repeats the subpage's exact phrase five times, Google often ranks the homepage instead.</li></ol>
+<h2>FAQ</h2>
+<h3>Should I merge two pages ranking #2 and #4 for different modifiers?</h3>
+<p>Keep both URLs separate when each satisfies distinct search intent (for example setup instructions vs troubleshooting); consolidate only when pages duplicate the same core question.</p>
+<h3>How many days of Search Console data reveal real keyword cannibalization?</h3>
+<p>Use <code>28</code> to <code>90</code> settled days (<code>impressions &gt;= 15</code>) so daily ranking fluctuations do not look like permanent splits.</p></div>
     </main>
   </div>
 </div>

@@ -9,17 +9,21 @@ order: 16
 
 # Analyze GA4 Day-of-Week, Hourly & Mobile App Versions
 
-Telemetry shows two specialized time and release patterns that analysts query repeatedly:
-1. **Day-of-week & hourly timing** (*"Day of week distribution"*, *"hourly traffic pattern"*) — vital for B2B products whose traffic drops 60% on weekends and news/developer sites checking regional timezones.
-2. **Mobile app releases & crashes** (*"active users by app version"*, *"check whether `app_exception` events spike on Android 2.10.x"*).
+**Query `dayOfWeek` (`0 = Sunday` through `6 = Saturday`) plus `dayOfWeekName` over exact multiples of 7 days (`28daysAgo` to `yesterday`), query `hour` (`00`–`23`) in property local time, and use `appVersion` + `operatingSystem` with `eventName` (`screen_view`, `app_exception`) to inspect mobile releases.** Equal weekday counts prevent Monday or weekend weighting bias in [Claude](/ga4-mcp-for-claude/) summaries.
 
-## Exact Dimensions & Indexing Rules
+| Use Case | Exact Dimensions | Metrics & Window Rule | Watchout / Formatting |
+| --- | --- | --- | --- |
+| B2B weekday vs weekend split | `dayOfWeek`, `dayOfWeekName` | `sessions`, `keyEvents` (`28daysAgo`..`yesterday`) | Pick multiples of `7` days; `0` = Sunday |
+| Hourly traffic peak | `hour` | `sessions`, `activeUsers` (`14daysAgo`..`yesterday`) | Uses property Admin timezone, not UTC |
+| App release & crash tracking | `appVersion`, `operatingSystem` | `activeUsers`, `eventCount` filtered to `app_exception` | Pair with `date` to spot delayed crash uploads |
+
+## How do I map GA4 `dayOfWeek` numbers and property timezones?
 
 - **`dayOfWeek` returns `"0"` through `"6"`**: GA4 numbers days as `0 = Sunday`, `1 = Monday`, ..., `6 = Saturday` (or pair `dayOfWeekName` if available in your property schema so AI never mislabels `0` as Monday).
 - **`hour` uses `"00"` through `"23"`** in the property's configured timezone (`Admin > Property Details`), **not** UTC unless your property is set to UTC.
 - **App rollouts**: use `appVersion`, `operatingSystem`, and `operatingSystemWithVersion` with `activeUsers`, `screenPageViews`, and filtered `eventCount` (such as `app_exception` or `first_open`).
 
-## 1. Day-of-Week Traffic Distribution (28 complete days = 4 full weeks)
+## How do I pull 28-day weekday curves and app build error counts?
 
 Always pull an exact multiple of 7 days (e.g., `28daysAgo` to `yesterday`) so every weekday gets equal representation (4 Mondays, 4 Tuesdays, etc.):
 
@@ -58,6 +62,14 @@ Analyze temporal patterns and version splits in my GA4 property:
 1. Over an exact 28-day window ending yesterday, pull sessions, engagedSessions, and keyEvents by dayOfWeekName and hour so I can see peak hours and weekend drop-off.
 2. If mobile app data exists (check metadata for appVersion), list activeUsers and app_exception counts across appVersion and operatingSystem for the last 14 days.
 ```
+
+## FAQ
+
+### Does GA4 `hour` report in UTC or my local timezone?
+GA4 `hour` (`"00"` to `"23"`) reports strictly in the timezone configured under **Admin > Property Settings > Reporting time zone**.
+
+### Why must day-of-week pulls use 7, 14, or 28 completed days?
+An uneven window like 10 days contains two of some weekdays and one of others, skewing total sessions toward the extra days.
 
 ## Related Guides
 

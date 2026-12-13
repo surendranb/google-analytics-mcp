@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>GA4 pageviews vs screenPageViews in Data API</title>
 <meta name="description" content="Replace deprecated pageviews with screenPageViews in GA4 Data API reports, and group URLs accurately using Claude or ChatGPT.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GA4 pageviews vs screenPageViews in Data API","description":"Replace deprecated pageviews with screenPageViews in GA4 Data API reports, and group URLs accurately using Claude or ChatGPT.","url":"https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"GA4 pageviews vs screenPageViews in Data API","description":"Replace deprecated pageviews with screenPageViews in GA4 Data API reports, and group URLs accurately using Claude or ChatGPT.","url":"https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/","headline":"GA4 pageviews vs screenPageViews in Data API","mainEntityOfPage":"https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does GA4 return a 400 error for uniquePageviews?","acceptedAnswer":{"@type":"Answer","text":"GA4 removed the Universal Analytics uniquePageviews metric completely; query activeUsers or sessions grouped by pagePath to measure distinct reach per page."}},{"@type":"Question","name":"How do I filter screenPageViews to a single section like /docs/?","acceptedAnswer":{"@type":"Answer","text":"Apply a dimension_filter on pagePath using stringFilter (\"matchType\": \"BEGINS_WITH\", \"value\": \"/docs/\"). See dimension_filter JSON Examples."}},{"@type":"Question","name":"What if the same slug appears on multiple subdomains?","acceptedAnswer":{"@type":"Answer","text":"Include hostName alongside pagePath so / on docs.example.com and / on example.com stay separate."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,11 +56,10 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>GA4 <code>pageviews</code> vs <code>screenPageViews</code></h1>
-<p>In Universal Analytics, the metric was <code>ga:pageviews</code> and the dimension was <code>ga:pagePath</code>. In Google Analytics 4, both web pageviews and mobile screen views live inside one unified metric: <code>screenPageViews</code>. Querying <code>pageviews</code>, <code>pageViews</code>, or <code>uniquePageviews</code> against the GA4 Data API returns a 400 validation error.</p>
-<div class="tw"><table><thead><tr><th>Deprecated / Guessed Field</th><th>GA4 Data API Replacement</th><th>Notes</th></tr></thead><tbody><tr><td><code>pageviews</code> / <code>pageViews</code></td><td><code>screenPageViews</code></td><td>Total web pageviews and app screen views</td></tr><tr><td><code>uniquePageviews</code></td><td><code>sessions</code> or <code>activeUsers</code> per <code>pagePath</code></td><td>No built-in <code>uniquePageviews</code> metric exists in GA4</td></tr><tr><td><code>pageviewsPerSession</code></td><td><code>screenPageViewsPerSession</code></td><td>Ratio of <code>screenPageViews</code> to <code>sessions</code></td></tr><tr><td><code>pageUrl</code></td><td><code>pagePath</code> or <code>pagePathPlusQueryString</code></td><td>Strip or keep UTM/query parameters deliberately</td></tr></tbody></table></div>
-<h2>Choosing Between <code>pagePath</code>, <code>pagePathPlusQueryString</code>, and <code>landingPage</code></h2>
-<p>Asking Claude or ChatGPT for &quot;top pages&quot; can produce misleading splits if you pick the wrong URL dimension:</p>
-<ol><li><strong><code>pagePath</code></strong>: strips <code>?query=params</code>, grouping clean canonical paths across <code>screenPageViews</code> and <code>activeUsers</code>. Best for content performance audits.</li><li><strong><code>pagePathPlusQueryString</code></strong>: preserves <code>?utm_source=...</code> or <code>?page=2</code>, useful for debugging search parameters or pagination, but fragments counts for the same article.</li><li><strong><code>landingPagePlusQueryString</code></strong>: session-scoped entry URL. Never mix <code>landingPagePlusQueryString</code> with event-only page metrics that conflict with session scope.</li></ol>
+<p><strong>Replace <code>pageviews</code>, <code>pageViews</code>, and <code>uniquePageviews</code> with <code>screenPageViews</code> in the GA4 Data API v1beta.</strong> Universal Analytics split web <code>ga:pageviews</code> from app screens, whereas GA4 unifies both into <code>screenPageViews</code> and drops <code>uniquePageviews</code> completely (use <code>sessions</code> or <code>activeUsers</code> alongside <code>pagePath</code> instead).</p>
+<div class="tw"><table><thead><tr><th>Legacy / Guessed Name</th><th>Valid GA4 Data API Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td><code>pageviews</code> / <code>pageViews</code></td><td><code>screenPageViews</code></td><td>Metric</td><td>Combines web page views and app screen views</td></tr><tr><td><code>uniquePageviews</code></td><td><code>sessions</code> or <code>activeUsers</code> per <code>pagePath</code></td><td>Metric</td><td>No <code>uniquePageviews</code> metric exists in GA4</td></tr><tr><td><code>pageviewsPerSession</code></td><td><code>screenPageViewsPerSession</code></td><td>Metric</td><td>Computed ratio per session</td></tr><tr><td><code>pageUrl</code></td><td><code>pagePath</code> or <code>pagePathPlusQueryString</code></td><td>Dimension</td><td>Choose <code>pagePath</code> to strip UTM/query splits</td></tr></tbody></table></div>
+<h2>Should I group URLs by <code>pagePath</code>, <code>pagePathPlusQueryString</code>, or <code>landingPage</code>?</h2>
+<p>Pick <strong><code>pagePath</code></strong> for content audits because it strips <code>?utm_*</code> parameters and collapses duplicate URL rows into one canonical slug. Use <strong><code>pagePathPlusQueryString</code></strong> when debugging paginated or internal search URLs, and <strong><code>landingPagePlusQueryString</code></strong> when pairing session-scoped entry metrics like <code>sessions</code> and <code>engagementRate</code>.</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;metrics&quot;: [&quot;screenPageViews&quot;, &quot;activeUsers&quot;, &quot;engagementRate&quot;, &quot;averageSessionDuration&quot;],
   &quot;dimensions&quot;: [&quot;pagePath&quot;, &quot;pageTitle&quot;],
@@ -72,13 +72,16 @@ gtag('config', 'G-RX65PWDDEQ');
   &quot;order_bys&quot;: [{&quot;metric&quot;: {&quot;metricName&quot;: &quot;screenPageViews&quot;}, &quot;desc&quot;: true}],
   &quot;limit&quot;: 25
 }</code></pre></div>
-<h2>Working Claude &amp; ChatGPT Prompt</h2>
-<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Using screenPageViews, activeUsers, and engagementRate grouped by pagePath
-(excluding query parameters), list the top 25 URLs over the last 30 days
-compared to the previous 30 days. Highlight pages where screenPageViews
-dropped by more than 20%.</code></pre></div>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Pull screenPageViews, activeUsers, and engagementRate grouped by pagePath (stripped of query strings) for the last 30 days vs the previous 30 days, and list the top 25 URLs plus any article down more than 20%.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why does GA4 return a 400 error for <code>uniquePageviews</code>?</h3>
+<p>GA4 removed the Universal Analytics <code>uniquePageviews</code> metric completely; query <code>activeUsers</code> or <code>sessions</code> grouped by <code>pagePath</code> to measure distinct reach per page.</p>
+<h3>How do I filter <code>screenPageViews</code> to a single section like <code>/docs/</code>?</h3>
+<p>Apply a <code>dimension_filter</code> on <code>pagePath</code> using <code>stringFilter</code> (<code>&quot;matchType&quot;: &quot;BEGINS_WITH&quot;</code>, <code>&quot;value&quot;: &quot;/docs/&quot;</code>). See <a href="/ga4-dimension-filter-json-examples/"><code>dimension_filter</code> JSON Examples</a>.</p>
+<h3>What if the same slug appears on multiple subdomains?</h3>
+<p>Include <code>hostName</code> alongside <code>pagePath</code> so <code>/</code> on <code>docs.example.com</code> and <code>/</code> on <code>example.com</code> stay separate.</p>
 <h2>Related Guides</h2>
-<ul><li>Learn all valid path filters in <a href="/ga4-dimension-filter-json-examples/"><code>dimension_filter</code> JSON Examples</a>.</li><li>Pair pageviews with Search Console impressions: <a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a>.</li><li>Full Universal Analytics mapping: <a href="/skills/ua-to-ga4/">UA to GA4 Migration Guide</a>.</li></ul></div>
+<ul><li>Pair page drops with SEO clicks: <a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li>Full legacy field translator: <a href="/skills/ua-to-ga4/">UA to GA4 Migration Map</a></li><li>All URL filters: <a href="/ga4-dimension-filter-json-examples/"><code>dimension_filter</code> JSON Examples</a></li></ul></div>
     </main>
   </div>
 </div>

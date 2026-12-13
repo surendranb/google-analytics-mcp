@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Compare Multiple GA4 &amp; GSC Sites in One Prompt</title>
 <meta name="description" content="Pull portfolio rollups across multiple GA4 properties and Search Console sites in Claude or ChatGPT with matched dates and consistent metrics.">
 <link rel="canonical" href="https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Compare Multiple GA4 & GSC Sites in One Prompt","description":"Pull portfolio rollups across multiple GA4 properties and Search Console sites in Claude or ChatGPT with matched dates and consistent metrics.","url":"https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Compare Multiple GA4 & GSC Sites in One Prompt","description":"Pull portfolio rollups across multiple GA4 properties and Search Console sites in Claude or ChatGPT with matched dates and consistent metrics.","url":"https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/","headline":"Compare Multiple GA4 & GSC Sites in One Prompt","mainEntityOfPage":"https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can google-analytics-mcp switch properties in one session without restarting?","acceptedAnswer":{"@type":"Answer","text":"Verify list_properties output and pass explicit numeric property identifiers where supported, or configure separate named server entries (ga4-site-a, ga4-site-b) inside Claude / Cursor MCP config."}},{"@type":"Question","name":"Why prefer sc-domain: properties over https:// URL-prefix properties in GSC rollups?","acceptedAnswer":{"@type":"Answer","text":"Domain properties aggregate www, apex, HTTP, and HTTPS traffic under one view instead of fragmenting URL metrics across protocols."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,11 +56,10 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Compare Multiple GA4 Properties &amp; Search Console Sites</h1>
-<p>Agencies, holding companies, and indie builders running multiple products regularly ask AI assistants for a <strong>portfolio snapshot</strong>: <em>&quot;Aggregate portfolio traffic across all our properties&quot;</em>, <em>&quot;Compare accessory demand across our client sites&quot;</em>, or <em>&quot;Build a comparative summary table for every domain.&quot;</em></p>
-<p>Because GA4 defaults <code>get_ga4_data</code> to a single configured <code>GA4_PROPERTY_ID</code> unless overridden per tool call, portfolio rollups require explicit discovery and normalized columns.</p>
-<h2>Step 1 — Discover All Properties and Sites First</h2>
+<p><strong>Call <code>list_properties</code> (GA4) and <code>list_sites</code> (GSC) before querying metrics, standardize dates (<code>28daysAgo</code>..<code>yesterday</code> for GA4 vs settled <code>28d</code> ending 3 days ago for GSC), and explicitly name the Key Event metric per site (<code>keyEvents:sign_up</code> or <code>ecommercePurchases</code>) so property configurations remain apples-to-apples.</strong> Read overall rates from server <code>totals</code> across every site row.</p>
+<h2>How do I enumerate every GA4 property and GSC site automatically?</h2>
 <ul><li>In <strong><code>google-analytics-mcp</code></strong>: call <code>list_properties</code> to get every property ID and display name your service account or OAuth login can access. Then pass <code>property_id</code> explicitly on each <code>get_ga4_data</code> call (available when querying multi-property setups) or run per configured property.</li><li>In <strong><code>google-search-console-mcp</code></strong>: call <code>list_sites</code> (<code>sc-domain:</code> vs <code>https://</code> URL-prefix properties — prefer <code>sc-domain:</code> when available so HTTP/HTTPS and <code>www</code>/apex stay unified).</li></ul>
-<h2>Step 2 — Standardize Windows &amp; Definitions Across Properties</h2>
+<h2>How do I keep portfolio dates and key events comparable across domains?</h2>
 <p>Two common bugs break multi-site comparison tables:</p>
 <ol><li><strong>Unmatched date windows</strong>: comparing GA4 (<code>through yesterday</code>) alongside GSC (<code>settled 3 days back</code>) on mixed sites without labeling the exact date span per column.</li><li><strong>Different key events per property</strong>: one site marks <code>scroll</code> as a key event while another only marks <code>purchase</code>. Always query a specific key event (<code>keyEvents:sign_up</code>) or list <code>eventName</code> definitions per property before comparing conversion rates.</li></ol>
 <h2>Portfolio Rollup Table Format</h2>
@@ -70,6 +70,11 @@ gtag('config', 'G-RX65PWDDEQ');
 2. For each GA4 property, pull sessions, activeUsers, engagedSessions, engagementRate, and organic sessions for 28daysAgo through yesterday using server totals only.
 3. For each matching GSC site, pull clicks, impressions, average CTR, and average position over the latest 28 settled days, and note the exact settled end date.
 4. Output one combined comparison table sorted by total sessions, flagging properties where engagementRate or organic clicks changed &gt;15% vs the prior 28 days.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Can <code>google-analytics-mcp</code> switch properties in one session without restarting?</h3>
+<p>Verify <code>list_properties</code> output and pass explicit numeric property identifiers where supported, or configure separate named server entries (<code>ga4-site-a</code>, <code>ga4-site-b</code>) inside <a href="/ga4-mcp-for-claude/">Claude</a> / Cursor MCP config.</p>
+<h3>Why prefer <code>sc-domain:</code> properties over <code>https://</code> URL-prefix properties in GSC rollups?</h3>
+<p>Domain properties aggregate <code>www</code>, apex, HTTP, and HTTPS traffic under one view instead of fragmenting URL metrics across protocols.</p>
 <h2>Related Guides</h2>
 <ul><li>Checking which domain a single GA4 ID tracks: <a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a>.</li><li>Setting up multi-property IAM access cleanly: <a href="/iam/">IAM Permissions Guide</a>.</li><li>Daily single-site digest: <a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomaly Check</a>.</li></ul></div>
     </main>

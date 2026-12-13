@@ -32,13 +32,14 @@ export const TOP_NAV = [
   { label: "GitHub", href: "https://github.com/surendranb/google-analytics-mcp", gh: true },
 ];
 
-export function page({ slug, title, description, body, sidebar = null, active = "", full = false, type = "TechArticle" }) {
+export function page({ slug, title, description, body, sidebar = null, active = "", full = false, type = "TechArticle", faq = [] }) {
   const canonical = slug === "/" ? `${SITE}/` : `${SITE}${slug}`;
   if (description && description.length > 158) {
     const cut = description.slice(0, 155);
     description = cut.slice(0, cut.lastIndexOf(" ")).replace(/[,.;:]$/, "") + "…";
   }
   const h = esc(slug);
+  const author = { "@type": "Person", name: "Surendran Balachandran", url: "https://builditwithai.xyz" };
   const node = {
     "@context": "https://schema.org",
     "@type": type,
@@ -55,15 +56,43 @@ export function page({ slug, title, description, body, sidebar = null, active = 
           sameAs: SAME_AS,
           publisher: { "@id": ORG_ID },
         }
-      : { isPartOf: { "@type": "WebSite", name: "GA4 MCP", url: SITE }, dateModified: UPDATED }),
+      : {
+          headline: title,
+          mainEntityOfPage: canonical,
+          inLanguage: "en",
+          author,
+          publisher: { "@id": ORG_ID },
+          isPartOf: { "@type": "WebSite", name: "GA4 MCP", url: SITE },
+          dateModified: UPDATED,
+        }),
   };
-  const ld = JSON.stringify(type === "SoftwareApplication" ? [node, ORGANIZATION] : node);
+  const faqNode = faq.length
+    ? {
+        "@type": "FAQPage",
+        mainEntity: faq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      }
+    : null;
+  const graphNodes = type === "SoftwareApplication"
+    ? [node, ORGANIZATION]
+    : faqNode
+      ? [{ ...node, "@context": undefined }, { ...ORGANIZATION }, { ...faqNode }]
+      : node;
+  const ld = JSON.stringify(
+    Array.isArray(graphNodes) && !graphNodes[0]["@context"]
+      ? { "@context": "https://schema.org", "@graph": graphNodes }
+      : graphNodes
+  );
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">

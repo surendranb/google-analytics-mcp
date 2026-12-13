@@ -6,16 +6,14 @@ Canonical URL: https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/
 
 
 
-Agencies, holding companies, and indie builders running multiple products regularly ask AI assistants for a **portfolio snapshot**: *"Aggregate portfolio traffic across all our properties"*, *"Compare accessory demand across our client sites"*, or *"Build a comparative summary table for every domain."*
+**Call `list_properties` (GA4) and `list_sites` (GSC) before querying metrics, standardize dates (`28daysAgo`..`yesterday` for GA4 vs settled `28d` ending 3 days ago for GSC), and explicitly name the Key Event metric per site (`keyEvents:sign_up` or `ecommercePurchases`) so property configurations remain apples-to-apples.** Read overall rates from server `totals` across every site row.
 
-Because GA4 defaults `get_ga4_data` to a single configured `GA4_PROPERTY_ID` unless overridden per tool call, portfolio rollups require explicit discovery and normalized columns.
-
-## Step 1 — Discover All Properties and Sites First
+## How do I enumerate every GA4 property and GSC site automatically?
 
 - In **`google-analytics-mcp`**: call `list_properties` to get every property ID and display name your service account or OAuth login can access. Then pass `property_id` explicitly on each `get_ga4_data` call (available when querying multi-property setups) or run per configured property.
 - In **`google-search-console-mcp`**: call `list_sites` (`sc-domain:` vs `https://` URL-prefix properties — prefer `sc-domain:` when available so HTTP/HTTPS and `www`/apex stay unified).
 
-## Step 2 — Standardize Windows & Definitions Across Properties
+## How do I keep portfolio dates and key events comparable across domains?
 
 Two common bugs break multi-site comparison tables:
 1. **Unmatched date windows**: comparing GA4 (`through yesterday`) alongside GSC (`settled 3 days back`) on mixed sites without labeling the exact date span per column.
@@ -37,6 +35,14 @@ Create a unified portfolio snapshot across all accessible GA4 properties and Sea
 3. For each matching GSC site, pull clicks, impressions, average CTR, and average position over the latest 28 settled days, and note the exact settled end date.
 4. Output one combined comparison table sorted by total sessions, flagging properties where engagementRate or organic clicks changed >15% vs the prior 28 days.
 ```
+
+## FAQ
+
+### Can `google-analytics-mcp` switch properties in one session without restarting?
+Verify `list_properties` output and pass explicit numeric property identifiers where supported, or configure separate named server entries (`ga4-site-a`, `ga4-site-b`) inside [Claude](/ga4-mcp-for-claude/) / Cursor MCP config.
+
+### Why prefer `sc-domain:` properties over `https://` URL-prefix properties in GSC rollups?
+Domain properties aggregate `www`, apex, HTTP, and HTTPS traffic under one view instead of fragmenting URL metrics across protocols.
 
 ## Related Guides
 

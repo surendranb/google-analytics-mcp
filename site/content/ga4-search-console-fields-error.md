@@ -9,20 +9,13 @@ order: 7
 
 # Fix GA4 `organicGoogleSearch*` 400 Errors
 
-One subtle GA4 Data API quirk trips up both humans and AI assistants: `get_metadata` advertises these four Search Console metrics on **every** GA4 property, even when Google Search Console is not linked:
+**The GA4 Data API advertises `organicGoogleSearchClicks`, `organicGoogleSearchImpressions`, `organicGoogleSearchClickThroughRate`, and `organicGoogleSearchAveragePosition` on every property in metadata, yet queries fail with `400 Bad Request` unless Search Console is linked in GA4 Admin AND only `landingPagePlusQueryString`, `country`, `deviceCategory`, or `date` dimensions are used.** Keyword queries (`query`) never exist inside the GA4 Data API and must come from Google Search Console directly.
 
-- `organicGoogleSearchClicks`
-- `organicGoogleSearchImpressions`
-- `organicGoogleSearchClickThroughRate`
-- `organicGoogleSearchAveragePosition`
+## Why do `organicGoogleSearch*` queries trigger 400 errors?
 
-When Claude or ChatGPT calls `get_ga4_data` with any of those fields on an unlinked property — or pairs them with an incompatible dimension — the Data API returns `400 Bad Request`.
-
-## Why It Happens
-
-1. **Search Console is not linked in GA4 Admin**: Check **Admin > Product links > Search Console links**. Without a link, querying any `organicGoogleSearch*` metric fails with 400 even though `get_metadata` lists it.
-2. **Incompatible dimensions paired with `organicGoogleSearch*`**: Even on linked properties, GA4 only allows Search Console metrics with `landingPagePlusQueryString`, `country`, `deviceCategory`, and `date`. Pairing them with `pagePath`, `sessionSource`, or `sessionDefaultChannelGroup` fails immediately.
-3. **Querying keywords inside GA4**: The GA4 Data API never exposes Google Search query strings (`query`). Keyword-level clicks, impressions, and positions live strictly in the **Google Search Console Search Analytics API**.
+1. **Search Console is unlinked in GA4 Admin**: Check **Admin > Product links > Search Console links**; unlinked properties reject every `organicGoogleSearch*` metric despite appearing in `get_metadata`.
+2. **Incompatible dimensions paired with `organicGoogleSearch*`**: Pairing those 4 metrics with `pagePath`, `sessionSource`, or `sessionDefaultChannelGroup` triggers `400 incompatible` even on linked properties.
+3. **Querying search keywords inside GA4**: Search queries only exist in the Google Search Console Search Analytics API (`google-search-console-mcp`).
 
 ## Working Fix Depending on Your Setup
 
@@ -46,6 +39,17 @@ When Claude or ChatGPT calls `get_ga4_data` with any of those fields on an unlin
   }
 }
 ```
+
+## FAQ
+
+### Why does `get_metadata` list `organicGoogleSearchClicks` when my property is unlinked?
+Google's global GA4 schema definition returns those four fields statically across properties; the Data API enforces the active Search Console link check only at query execution time.
+
+### Which dimensions work alongside `organicGoogleSearch*` on linked properties?
+Only `date`, `country`, `deviceCategory`, and `landingPagePlusQueryString` are valid with Search Console metrics inside GA4.
+
+### How can Claude inspect exact Search Console keywords alongside GA4 key events?
+Run a Search Console MCP server alongside your GA4 MCP server in the same client so the agent joins URLs across both tools cleanly; see [GA4 & Search Console with Claude](/ga4-and-search-console-with-claude/).
 
 ## Related Guides
 

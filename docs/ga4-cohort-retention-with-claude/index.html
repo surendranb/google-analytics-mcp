@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Analyze Repeat Users &amp; Retention in GA4 with Claude</title>
 <meta name="description" content="Measure DAU/WAU/MAU stickiness, new vs returning users, and repeat engagement in GA4 using Claude or ChatGPT without hitting Data API cohort limits.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-cohort-retention-with-claude/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Analyze Repeat Users & Retention in GA4 with Claude","description":"Measure DAU/WAU/MAU stickiness, new vs returning users, and repeat engagement in GA4 using Claude or ChatGPT without hitting Data API cohort limits.","url":"https://ga4mcp.com/ga4-cohort-retention-with-claude/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Analyze Repeat Users & Retention in GA4 with Claude","description":"Measure DAU/WAU/MAU stickiness, new vs returning users, and repeat engagement in GA4 using Claude or ChatGPT without hitting Data API cohort limits.","url":"https://ga4mcp.com/ga4-cohort-retention-with-claude/","headline":"Analyze Repeat Users & Retention in GA4 with Claude","mainEntityOfPage":"https://ga4mcp.com/ga4-cohort-retention-with-claude/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can any GA4 MCP server run the Cohort Exploration report from the GA4 UI?","acceptedAnswer":{"@type":"Answer","text":"No — Google limits Cohort Exploration grids to the GA4 web interface (Explore -> Cohort exploration) and raw BigQuery exports; Data API v1beta exposes rolling active1DayUsers, active7DayUsers, and active28DayUsers instead."}},{"@type":"Question","name":"Why should sessions / activeUsers be queried without a date dimension?","acceptedAnswer":{"@type":"Answer","text":"Leaving out date lets GA4 compute exact deduplicated activeUsers across the entire 30-day span so repeat visitors count once in the denominator."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,9 +56,9 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Analyze Repeat Users &amp; Retention in GA4 with Claude</h1>
-<p>The Google Analytics 4 Data API (<code>v1beta</code>) does <strong>not</strong> expose an automated <code>runCohortReport</code> endpoint for classic weekly cohort grids (see <a href="/skills/ga4-limitations/">GA4 API Limits</a>). Asking an AI agent for <em>&quot;a weekly retention cohort table&quot;</em> directly will either fail or force the model to fabricate retention math.</p>
-<p>Instead, ask Claude or ChatGPT to pull the exact <strong>repeat-user and rolling active-user signals</strong> the GA4 Data API <em>does</em> support accurately.</p>
-<h2>Three retention signals the GA4 API serves reliably</h2>
+<p><strong>Because GA4 Data API <code>v1beta</code> has no <code>runCohortReport</code> endpoint, compute retention from three API-native signals: rolling stickiness (<code>active1DayUsers / active28DayUsers</code> and <code>active7DayUsers / active28DayUsers</code>), <code>newVsReturning</code> conversion splits, and fixed-window <code>sessions / activeUsers</code>.</strong> Never sum daily <code>activeUsers</code> rows across days, since summing double-counts returning visitors.</p>
+<div class="tw"><table><thead><tr><th>Retention Metric</th><th>Dimensions</th><th>Healthy Signal</th><th>API Constraint</th></tr></thead><tbody><tr><td>DAU / MAU (<code>active1DayUsers / active28DayUsers</code>)</td><td><code>date</code> (<code>60</code> days)</td><td>Rising trend after feature ships</td><td>Pre-computed rolling unique users</td></tr><tr><td>WAU / MAU (<code>active7DayUsers / active28DayUsers</code>)</td><td><code>date</code> (<code>60</code> days)</td><td><code>&gt;0.35</code> for recurring utilities</td><td>Read directly from API rows</td></tr><tr><td>Repeat Share (<code>newVsReturning</code>)</td><td><code>newVsReturning</code>, <code>sessionDefaultChannelGroup</code></td><td>Higher <code>engagementRate</code> on <code>returning</code></td><td>Check <code>keyEvents</code> per segment</td></tr><tr><td>Visit Frequency (<code>sessions / activeUsers</code>)</td><td><code>landingPage</code> or <code>channel</code> (no <code>date</code>)</td><td><code>&gt;1.4</code> indicates repeat utility</td><td>Single fixed range prevents overlap</td></tr></tbody></table></div>
+<h2>Which retention metrics does the GA4 Data API support accurately?</h2>
 <h3>1. Stickiness ratio (<code>DAU / MAU</code> and <code>WAU / MAU</code>)</h3>
 <p>GA4 computes deduped rolling active user windows server-side:</p>
 <ul><li><code>active1DayUsers</code> (DAU)</li><li><code>active7DayUsers</code> (WAU)</li><li><code>active28DayUsers</code> (MAU)</li></ul>
@@ -78,7 +79,12 @@ date_range: last 30 days</code></pre></div>
 1. Pull daily active1DayUsers, active7DayUsers, and active28DayUsers and calculate weekly DAU/MAU and WAU/MAU stickiness trends.
 2. Break down the last 30 days by newVsReturning with activeUsers, sessions, engagementRate, and keyEvents.
 3. Cross-tab newVsReturning by sessionDefaultChannelGroup to show which acquisition channels produce returning visitors.
-If I need a true signup-date cohort matrix, remind me to open GA4 UI -&gt; Explore -&gt; Cohort exploration.</code></pre></div></div>
+If I need a true signup-date cohort matrix, remind me to open GA4 UI -&gt; Explore -&gt; Cohort exploration.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Can any GA4 MCP server run the Cohort Exploration report from the GA4 UI?</h3>
+<p>No — Google limits Cohort Exploration grids to the GA4 web interface (<code>Explore -&gt; Cohort exploration</code>) and raw BigQuery exports; Data API v1beta exposes rolling <code>active1DayUsers</code>, <code>active7DayUsers</code>, and <code>active28DayUsers</code> instead.</p>
+<h3>Why should <code>sessions / activeUsers</code> be queried without a <code>date</code> dimension?</h3>
+<p>Leaving out <code>date</code> lets GA4 compute exact deduplicated <code>activeUsers</code> across the entire 30-day span so repeat visitors count once in the denominator.</p></div>
     </main>
   </div>
 </div>

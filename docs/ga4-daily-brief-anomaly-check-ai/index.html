@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Run Daily GA4 Briefs &amp; Anomaly Checks in AI</title>
 <meta name="description" content="Automate a daily GA4 + Search Console morning brief and 14-day traffic anomaly baseline in Claude or ChatGPT without rate math errors.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Run Daily GA4 Briefs & Anomaly Checks in AI","description":"Automate a daily GA4 + Search Console morning brief and 14-day traffic anomaly baseline in Claude or ChatGPT without rate math errors.","url":"https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Run Daily GA4 Briefs & Anomaly Checks in AI","description":"Automate a daily GA4 + Search Console morning brief and 14-day traffic anomaly baseline in Claude or ChatGPT without rate math errors.","url":"https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/","headline":"Run Daily GA4 Briefs & Anomaly Checks in AI","mainEntityOfPage":"https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why should automated morning briefs exclude today?","acceptedAnswer":{"@type":"Answer","text":"GA4 processes intraday hits with up to 4–24 hour latency; including today makes the latest date look artificially depressed compared to completed days."}},{"@type":"Question","name":"Why compare yesterday with 8daysAgo instead of 2daysAgo?","acceptedAnswer":{"@type":"Answer","text":"Many B2B and ecommerce sites swing 30%–60% between weekdays and weekends; yesterday vs 8daysAgo always compares matching days of the week."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,9 +56,9 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Run a Daily GA4 Brief &amp; 14-Day Anomaly Check</h1>
-<p>Every morning, marketing leads and growth engineers ask their AI assistant variations of: <em>&quot;Give me yesterday's morning brief, check for conversion anomalies against the 14-day baseline, and flag which channel moved.&quot;</em></p>
-<p>Without strict date rules, assistants fall into two traps: including partial <code>today</code> data alongside completed days, or summing percentage rates (<code>bounceRate</code>, <code>engagementRate</code>) across daily rows instead of reading server-side period totals.</p>
-<h2>Exact 3-query morning brief pattern</h2>
+<p><strong>Pull 14 settled days (<code>15daysAgo</code> through <code>yesterday</code>, excluding incomplete <code>today</code>) with <code>sessions</code>, <code>activeUsers</code>, <code>engagedSessions</code>, and <code>keyEvents</code>, then compare <code>yesterday</code> against <code>8daysAgo</code> (same weekday prior week) by <code>sessionDefaultChannelGroup</code>.</strong> Always read <code>engagementRate</code> from server <code>totals</code> rather than averaging daily rates manually.</p>
+<div class="tw"><table><thead><tr><th>Daily Check</th><th>Date Window</th><th>Dimensions &amp; Metrics</th><th>Why It Prevents False Alerts</th></tr></thead><tbody><tr><td>14-day anomaly baseline</td><td><code>15daysAgo</code>..<code>yesterday</code></td><td><code>date</code> + <code>sessions</code>, <code>activeUsers</code>, <code>engagedSessions</code>, <code>keyEvents</code></td><td>Excludes partial <code>today</code> intraday lag</td></tr><tr><td>Same-weekday channel diff</td><td><code>yesterday</code> vs <code>8daysAgo</code></td><td><code>sessionDefaultChannelGroup</code> + <code>sessions</code>, <code>engagementRate</code>, <code>keyEvents</code></td><td>Neutralizes Monday-vs-Sunday swings</td></tr><tr><td>Landing URL mover triage</td><td><code>yesterday</code> vs <code>8daysAgo</code></td><td><code>landingPagePlusQueryString</code> (filtered to moved channel)</td><td>Pinpoints exact URL behind a <code>&gt;20%</code> shift</td></tr></tbody></table></div>
+<h2>How do I pull the 14-day baseline and same-weekday channel diff?</h2>
 <h3>1. 14-day settled daily trend (<code>15daysAgo</code> to <code>yesterday</code>)</h3>
 <p>Exclude <code>today</code> because intraday GA4 events lag and bias comparisons downward. Fetch <code>15daysAgo</code> through <code>yesterday</code> so you always have 14 full days to spot weekday vs weekend spikes:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
@@ -75,13 +76,18 @@ gtag('config', 'G-RX65PWDDEQ');
 }</code></pre></div>
 <h3>3. Top moving landing pages (when a channel shifts &gt;20%)</h3>
 <p>Only when a channel moves significantly, pull <code>landingPagePlusQueryString</code> for <code>yesterday</code> vs <code>8daysAgo</code> filtered to that channel so your morning brief explains <em>which URL</em> caused the swing.</p>
-<h2>Optional: Pairing yesterday's GA4 brief with Search Console</h2>
+<h2>How do I combine a daily GA4 brief with Search Console data?</h2>
 <p>Remember that <strong>Google Search Console settles 2 to 3 days later than GA4</strong>. Ask the assistant to report the latest complete GSC date alongside GA4 yesterday instead of assuming yesterday's GSC clicks are final.</p>
 <h2>Copy-paste prompt for Claude or ChatGPT</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Run a daily GA4 morning brief and anomaly check:
 1. Pull daily sessions, activeUsers, engagedSessions, and keyEvents from 15daysAgo to yesterday (exclude today). Flag yesterday vs the 14-day mean and standard deviation.
 2. Compare yesterday against the exact same weekday 7 days prior (8daysAgo to 8daysAgo) by sessionDefaultChannelGroup. Read engagementRate from server totals rather than averaging daily rates.
 3. For any channel that changed by more than 20%, list the top 10 landingPagePlusQueryString movers.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why should automated morning briefs exclude <code>today</code>?</h3>
+<p>GA4 processes intraday hits with up to 4–24 hour latency; including <code>today</code> makes the latest date look artificially depressed compared to completed days.</p>
+<h3>Why compare <code>yesterday</code> with <code>8daysAgo</code> instead of <code>2daysAgo</code>?</h3>
+<p>Many B2B and ecommerce sites swing <code>30%</code>–<code>60%</code> between weekdays and weekends; <code>yesterday</code> vs <code>8daysAgo</code> always compares matching days of the week.</p>
 <h2>Related Guides</h2>
 <ul><li>Need full weekday/hour seasonality? Read <a href="/ga4-weekday-hourly-app-version-ai/">Analyze GA4 Weekday, Hourly &amp; App Data</a>.</li><li>Spotting bot surges in daily checks? See <a href="/skills/bot-traffic-detection/">Bot Traffic Detection Skill</a>.</li><li>Checking live traffic right after a deploy? Use <a href="/ga4-realtime-monitoring-with-ai/">Realtime Spike Checks</a>.</li></ul></div>
     </main>

@@ -381,6 +381,27 @@ if (existsSync(join(ROOT, "docs/assets/logo.png"))) { /* kept */ }
 
 const htmlEscape = (s) => esc(s);
 
+function extractFaq(rawMd) {
+  const m = rawMd.match(/(?:^|\n)##\s+FAQ\s*\n([\s\S]*?)(?:\n##\s+|$)/i);
+  if (!m) return [];
+  const block = m[1];
+  const items = [];
+  const qRe = /(?:^|\n)###\s+([^\n]+)\n+([\s\S]*?)(?=\n###\s+|$)/g;
+  let match;
+  while ((match = qRe.exec(block)) !== null) {
+    const q = match[1].trim().replace(/`([^`]+)`/g, "$1");
+    const a = match[2]
+      .replace(/```[\s\S]*?```/g, "")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (q && a) items.push({ q, a });
+  }
+  return items;
+}
+
 for (const p of pages) {
   const isFull = p.full || p.slug === "/";
   const body = expand(isFull ? p.html : `<div class="prose">${p.html}</div>`);
@@ -395,6 +416,7 @@ for (const p of pages) {
       full: isFull,
       active: p.slug.startsWith("/setup") ? "/setup/" : (p.slug.startsWith("/skills") || p.group === "playbooks" || p.group === "fields") ? "/skills/" : p.slug.startsWith("/ga4-mcp-for-") ? "/ga4-mcp-for-every-harness/" : p.slug.startsWith("/ga4-plugin") ? "/ga4-plugins/" : "",
       type: p.slug === "/" ? "SoftwareApplication" : "TechArticle",
+      faq: extractFaq(p.raw),
     })
   );
 
@@ -421,6 +443,7 @@ for (const s of skills) {
       body: `<div class="prose"><p class="eyebrow">Agent skill</p><h1>${esc(s.title)}</h1>${s.html}</div>`,
       sidebar: sidebarFor(sidebarGroups, s.slug),
       active: "/skills/",
+      faq: extractFaq(s.raw),
     })
   );
 
@@ -452,7 +475,38 @@ writeFileSync(
     .join("\n")}\n</urlset>\n`
 );
 
-writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync(
+  join(OUT, "robots.txt"),
+  `User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`
+);
 
 // Redirects: keep every URL the old site published, and the www + installer rules.
 const GONE = [
@@ -468,6 +522,12 @@ const redirects = [
 ];
 writeFileSync(join(OUT, "_redirects"), redirects.join("\n") + "\n");
 
+// Keep AI coding tools able to fetch markdown twins while telling Googlebot not to index duplicate .md/txt twins.
+const mdHeaders = `  Access-Control-Allow-Origin: *
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex, follow
+  Cache-Control: public, max-age=0, must-revalidate`;
+
 writeFileSync(
   join(OUT, "_headers"),
   `/*
@@ -476,23 +536,30 @@ writeFileSync(
   Referrer-Policy: strict-origin-when-cross-origin
 
 /*.md
-  Access-Control-Allow-Origin: *
-  Content-Type: text/markdown; charset=utf-8
-  Cache-Control: public, max-age=0, must-revalidate
+${mdHeaders}
+
+/*/*.md
+${mdHeaders}
+
+/*/*/*.md
+${mdHeaders}
 
 /llms.txt
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate
 
 /llms-full.txt
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate
 
 /data/*
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
+  X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/*

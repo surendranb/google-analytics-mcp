@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Combine GA4 &amp; Search Console in Claude or ChatGPT</title>
 <meta name="description" content="Query Google Analytics 4 and Google Search Console together in Claude or ChatGPT to separate tracking failures from ranking drops and spot CTR leaks.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-and-search-console-with-claude/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Combine GA4 & Search Console in Claude or ChatGPT","description":"Query Google Analytics 4 and Google Search Console together in Claude or ChatGPT to separate tracking failures from ranking drops and spot CTR leaks.","url":"https://ga4mcp.com/ga4-and-search-console-with-claude/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Combine GA4 & Search Console in Claude or ChatGPT","description":"Query Google Analytics 4 and Google Search Console together in Claude or ChatGPT to separate tracking failures from ranking drops and spot CTR leaks.","url":"https://ga4mcp.com/ga4-and-search-console-with-claude/","headline":"Combine GA4 & Search Console in Claude or ChatGPT","mainEntityOfPage":"https://ga4mcp.com/ga4-and-search-console-with-claude/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do Search Console clicks differ from GA4 Organic Search sessions?","acceptedAnswer":{"@type":"Answer","text":"Search Console counts Google Search click events immediately, while GA4 sessions depend on client-side JS execution, consent acceptance, and session timeout boundaries; expect a 5%–20% difference even on healthy sites."}},{"@type":"Question","name":"Why can I not pull exact search keywords directly from GA4 Data API?","acceptedAnswer":{"@type":"Answer","text":"Google keeps query strings inside Google Search Console; the GA4 Data API exposes landingPagePlusQueryString and coarse organicGoogleSearchClicks, never raw keyword query rows."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,28 +56,32 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Combine GA4 &amp; Search Console in Claude or ChatGPT</h1>
-<p>Google Analytics 4 tells you what visitors do after landing. Google Search Console tells you how often pages appeared in Google Search and which queries won clicks. Keeping them in separate tabs leaves half of every traffic diagnosis unverified.</p>
-<p>Connect both <a href="https://ga4mcp.com/setup/"><code>google-analytics-mcp</code></a> (or Google's official <code>analytics-mcp</code>) and <a href="https://gsc.builditwithai.xyz"><code>google-search-console-mcp</code></a> inside Claude, ChatGPT, or Cursor so the agent cross-checks both sources in one turn.</p>
-<h2>When to run the combined workflow</h2>
+<p><strong>Connect <a href="/setup/"><code>google-analytics-mcp</code></a> (or Google's official <code>analytics-mcp</code>) alongside <a href="https://gsc.builditwithai.xyz"><code>google-search-console-mcp</code></a> to query both APIs across matched 28-day settled windows (anchoring GSC <code>2–3</code> days prior to <code>yesterday</code>).</strong> Cross-checking <code>clicks</code> and <code>position</code> against <code>sessions</code>, <code>engagementRate</code>, and <code>keyEvents</code> immediately distinguishes broken tags from Google ranking drops and low-converting traffic.</p>
+<h2>When should I combine GA4 and Search Console queries?</h2>
 <ul><li>Organic traffic dropped in GA4 and you need to know whether the tag broke or Google rankings moved</li><li>Search Console impressions jumped while GA4 sessions stayed flat</li><li>You want to prioritize SEO fixes on pages that actually convert in GA4 (<code>keyEvents</code>) instead of chasing vanity clicks</li></ul>
-<h2>Step 1 — Separate tracking breaks from ranking drops</h2>
+<h2>How do I separate tracking failures from ranking drops?</h2>
 <p>Run two parallel checks for the same 28-day window (ending <code>yesterday</code> in GA4 and the latest settled GSC date, typically 2–3 days back):</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>1. Search Console: query `compare_performance` (or daily totals) for `clicks`, `impressions`, `ctr`, and `position` by `date` and `page`.
 2. GA4: query `get_ga4_data` with dimensions `[&quot;date&quot;, &quot;landingPage&quot;]` and metrics `[&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;keyEvents&quot;]` filtered to `sessionDefaultChannelGroup == &quot;Organic Search&quot;`.</code></pre></div>
 <div class="tw"><table><thead><tr><th>What GSC shows</th><th>What GA4 Organic shows</th><th>Root cause</th></tr></thead><tbody><tr><td>Clicks flat or rising</td><td>Sessions fell to ~0 overnight</td><td>Tracking snippet, GTM, or Consent Mode broke (<a href="/skills/traffic-diagnosis/">Traffic diagnosis</a>)</td></tr><tr><td>Clicks fell alongside rank</td><td>Sessions fell proportionally</td><td>Real Google ranking or SERP shift</td></tr><tr><td>Impressions surged, CTR fell</td><td>Sessions flat</td><td>New deep URLs entered on pages 3–5, diluting averages</td></tr><tr><td>Clicks steady</td><td>Engaged sessions &amp; <code>keyEvents</code> fell</td><td>Landing-page UX regression or wrong intent traffic</td></tr></tbody></table></div>
-<h2>Step 2 — Find pages with high GSC clicks and weak GA4 conversion</h2>
+<h2>How do I find high-click SEO pages that fail to convert?</h2>
 <p>Join top landing URLs across both tools so you stop optimizing low-value posts:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Prompt for Claude or ChatGPT:
 &quot;Pull my top 25 pages by clicks from Search Console over the last 28 settled days, along with impressions, CTR, and position.
 Then pull GA4 sessions, engagementRate, and keyEvents by landingPage for Organic Search over the exact same dates.
 Join them by URL path and flag pages with strong search clicks but engagementRate below 40% or zero keyEvents.&quot;</code></pre></div>
-<h2>Step 3 — Find pages that convert in GA4 but sit on page 2 of Google</h2>
+<h2>How do I spot page-2 rankings that convert well in GA4?</h2>
 <p>Flip the direction: ask the agent to sort by GA4 <code>keyEvents</code> per organic session first, then pull Search Console positions <code>8–20</code> for those exact URLs. Moving a high-converting page from position 12 to position 4 produces immediate revenue or installs without publishing anything new.</p>
 <h2>Copy-paste prompt for Claude or ChatGPT</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Connect to my GA4 and Search Console MCP servers for the last 28 settled days vs the prior 28 days:
 1. In Search Console, list the top 15 pages by absolute click change and top 15 by impression change.
 2. In GA4, filter to Organic Search and pull sessions, engagedSessions, engagementRate, and keyEvents for those same landingPage paths.
-3. Classify every major mover as: (a) tracking gap, (b) ranking shift, (c) CTR/title problem, or (d) post-click engagement problem.</code></pre></div></div>
+3. Classify every major mover as: (a) tracking gap, (b) ranking shift, (c) CTR/title problem, or (d) post-click engagement problem.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why do Search Console clicks differ from GA4 Organic Search sessions?</h3>
+<p>Search Console counts Google Search click events immediately, while GA4 sessions depend on client-side JS execution, consent acceptance, and session timeout boundaries; expect a <code>5%</code>–<code>20%</code> difference even on healthy sites.</p>
+<h3>Why can I not pull exact search keywords directly from GA4 Data API?</h3>
+<p>Google keeps query strings inside Google Search Console; the GA4 Data API exposes <code>landingPagePlusQueryString</code> and coarse <code>organicGoogleSearchClicks</code>, never raw keyword <code>query</code> rows.</p></div>
     </main>
   </div>
 </div>

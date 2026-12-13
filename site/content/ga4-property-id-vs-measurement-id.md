@@ -9,9 +9,9 @@ order: 9
 
 # GA4 Property ID vs. Measurement ID (Fix 400 / InitError)
 
-Passing a `G-XXXXXXXXXX` Measurement ID into `GA4_PROPERTY_ID` is the single most frequent setup mistake when connecting an AI client or Data API script to Google Analytics 4.
+**The GA4 Data API v1beta and all GA4 MCP servers require your 9-digit numeric Property ID (`123456789`), while `G-XXXXXXXXXX` Measurement IDs and 10-digit Stream IDs trigger `InitError` or `400 Invalid property ID`.** Find the digits in **Admin > Property > Property details** (top-right corner) or run `list_properties` in [Claude](/ga4-mcp-for-claude/) once credentials are active.
 
-## Exact error symptoms
+## Which error messages indicate a wrong GA4 ID?
 
 ```text
 InitError: GA4_PROPERTY_ID must be a numeric Property ID (e.g. 123456789), not a Measurement ID (G-...).
@@ -58,3 +58,14 @@ Call list_accounts and list_properties so I can pick the right numeric GA4 Prope
 ```
 
 In `google-analytics-mcp`, discovery tools (`list_accounts`, `list_properties`, `setup_ga4_access`) work even before `GA4_PROPERTY_ID` is set, so your agent can list every property your service account or `gcloud` login can access.
+
+## FAQ
+
+### Should `GA4_PROPERTY_ID` include the `properties/` prefix?
+Set digits only (e.g. `"555043732"`) inside `GA4_PROPERTY_ID`; the MCP server prepends `properties/` when calling the Data API.
+
+### Why did copying the numeric Stream ID cause a `403 Permission Denied`?
+Each web stream has its own 10-digit Stream ID under Data Streams, which is distinct from the parent Property ID under Property Details.
+
+### Where can I test my Property ID in Claude Code or Desktop?
+Check our [Claude MCP setup guide](/ga4-mcp-for-claude/) or call `setup_ga4_access` interactively to select from discovered properties.

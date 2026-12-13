@@ -9,9 +9,9 @@ order: 15
 
 # Query Scroll Depth, Internal Site Search & Click Events in GA4
 
-Many users ask Claude or ChatGPT for *"scroll 90% completion by landing page"*, *"internal site search demand for our docs"*, or *"outbound affiliate link clicks."* These queries often return **zero rows** unless you distinguish Enhanced Measurement events from custom-registered parameters.
+**Enhanced Measurement fires `scroll` (at 90% depth), `view_search_results` (`searchTerm`), `click` (outbound links), and `file_download` automatically, whereas sub-threshold parameters like `percent_scrolled` or custom button clicks return `0 rows` unless registered as `customEvent:` custom dimensions.** Verify active `eventName` names first before filtering custom click events in [Claude](/ga4-mcp-for-claude/) or ChatGPT.
 
-## Why Behavioral Queries Return `0 Rows`
+## Why do Enhanced Measurement & click queries return 0 rows?
 
 | Event Name | What GA4 Fires by Default | Why Parameter Queries Fail (`0 Rows`) |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Many users ask Claude or ChatGPT for *"scroll 90% completion by landing page"*, 
 
 Before filtering on a custom event name (such as `affiliate_click` or `scroll_50`) or parameter (`customEvent:link_text`), run `get_property_schema` or pull all `eventName` counts first so you do not query a nonexistent spelling.
 
-## Working JSON Examples
+## How do I pull scroll completion rate and site search queries?
 
 ### Scroll depth rate by page (`scroll` vs `page_view`)
 
@@ -69,6 +69,14 @@ Audit Enhanced Measurement behavior in my GA4 property over the last 30 days:
 2. Compare page_view vs scroll event users across my top 20 pagePath URLs to compute 90% scroll completion rate.
 3. Pull top 30 searchTerm values for view_search_results and top outbound fileName downloads for file_download. If any event returns zero rows, check eventName inventory before retrying.
 ```
+
+## FAQ
+
+### Can I query 50% scroll depth out of the box in GA4?
+Built-in Enhanced Measurement only fires `scroll` once at `90%`; tracking `25%`, `50%`, or `75%` requires custom GTM scroll triggers plus registered custom definitions.
+
+### Why is `searchTerm` empty on `view_search_results`?
+Confirm under **GA4 Admin > Data Streams > Enhanced measurement > Site search** that your site's query parameter (such as `q`, `s`, or `query`) is listed cleanly.
 
 ## Related Guides
 

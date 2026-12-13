@@ -6,9 +6,9 @@ Canonical URL: https://ga4mcp.com/verify-ga4-property-hostnames-claude/
 
 
 
-Across MCP telemetry logs, one of the very first questions users ask after wiring up an assistant is: *"Identify which website this GA4 property tracks."* Teams with staging sites, regional subdomains, or multiple brand properties regularly discover they pointed Claude or ChatGPT at the wrong `GA4_PROPERTY_ID` or mixed production traffic with preview hosts.
+**Run `list_properties` to confirm the numeric `GA4_PROPERTY_ID` and display name, then query `sessions`, `activeUsers`, and `screenPageViews` grouped by `hostName` and `streamName` over the last 28 days.** This catches staging domains (`localhost`, `staging.*`, `.pages.dev`) polluting production reports or wrong properties wired to [Claude](/ga4-mcp-for-claude/) and ChatGPT.
 
-## Step 1 — List accessible properties first
+## How do I list all GA4 properties my MCP credentials can access?
 
 When using [`google-analytics-mcp`](/setup/), ask the assistant to call `list_properties` before pulling metrics so you confirm both the numeric property ID and the display name:
 
@@ -16,7 +16,7 @@ When using [`google-analytics-mcp`](/setup/), ask the assistant to call `list_pr
 Call list_properties to list every GA4 property ID and display name these credentials can read, then tell me which numeric property ID is active.
 ```
 
-## Step 2 — Query `hostName` and `streamName`
+## How do I spot staging domains or multiple websites via `hostName`?
 
 Even when a property has a clear display name, staging domains (`localhost`, `staging.*`, Vercel preview URLs) or secondary microsites often leak data into the same Measurement ID (`G-XXXXXXXXXX`). Run this check across the last 28 days:
 
@@ -45,6 +45,14 @@ Verify which website and hosts my current GA4 property tracks:
 2. Query sessions, activeUsers, and screenPageViews grouped by hostName and streamName for the last 28 days.
 3. Highlight any staging, localhost, or unexpected third-party hostnames appearing in the data.
 ```
+
+## FAQ
+
+### Why do GA4 reports show traffic to `/` when I track two domains?
+If a cross-domain or rollup GA4 property shares one Measurement ID, `pagePath` collapses `/` across all hosts unless you include `hostName` in `dimensions`.
+
+### Can I exclude staging preview hosts permanently inside prompts?
+Yes — pass a `notExpression` `dimension_filter` on `hostName` (`CONTAINS: "localhost"` or `".pages.dev"`), or configure internal traffic exclusions in GA4 Admin.
 
 ## Related Guides
 

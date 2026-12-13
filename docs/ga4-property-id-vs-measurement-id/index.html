@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)</title>
 <meta name="description" content="Why G-XXXXXXXXXX fails in the GA4 Data API and MCP configs. Find your 9-digit numeric GA4 Property ID in Admin or via list_properties.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-property-id-vs-measurement-id/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)","description":"Why G-XXXXXXXXXX fails in the GA4 Data API and MCP configs. Find your 9-digit numeric GA4 Property ID in Admin or via list_properties.","url":"https://ga4mcp.com/ga4-property-id-vs-measurement-id/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)","description":"Why G-XXXXXXXXXX fails in the GA4 Data API and MCP configs. Find your 9-digit numeric GA4 Property ID in Admin or via list_properties.","url":"https://ga4mcp.com/ga4-property-id-vs-measurement-id/","headline":"GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)","mainEntityOfPage":"https://ga4mcp.com/ga4-property-id-vs-measurement-id/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should GA4_PROPERTY_ID include the properties/ prefix?","acceptedAnswer":{"@type":"Answer","text":"Set digits only (e.g. \"555043732\") inside GA4_PROPERTY_ID; the MCP server prepends properties/ when calling the Data API."}},{"@type":"Question","name":"Why did copying the numeric Stream ID cause a 403 Permission Denied?","acceptedAnswer":{"@type":"Answer","text":"Each web stream has its own 10-digit Stream ID under Data Streams, which is distinct from the parent Property ID under Property Details."}},{"@type":"Question","name":"Where can I test my Property ID in Claude Code or Desktop?","acceptedAnswer":{"@type":"Answer","text":"Check our Claude MCP setup guide or call setup_ga4_access interactively to select from discovered properties."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,8 +56,8 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>GA4 Property ID vs. Measurement ID (Fix 400 / InitError)</h1>
-<p>Passing a <code>G-XXXXXXXXXX</code> Measurement ID into <code>GA4_PROPERTY_ID</code> is the single most frequent setup mistake when connecting an AI client or Data API script to Google Analytics 4.</p>
-<h2>Exact error symptoms</h2>
+<p><strong>The GA4 Data API v1beta and all GA4 MCP servers require your 9-digit numeric Property ID (<code>123456789</code>), while <code>G-XXXXXXXXXX</code> Measurement IDs and 10-digit Stream IDs trigger <code>InitError</code> or <code>400 Invalid property ID</code>.</strong> Find the digits in <strong>Admin &gt; Property &gt; Property details</strong> (top-right corner) or run <code>list_properties</code> in <a href="/ga4-mcp-for-claude/">Claude</a> once credentials are active.</p>
+<h2>Which error messages indicate a wrong GA4 ID?</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>InitError: GA4_PROPERTY_ID must be a numeric Property ID (e.g. 123456789), not a Measurement ID (G-...).</code></pre></div>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>400 Invalid property ID: &quot;G-RX65PWDDEQ&quot;. Property ID must be numeric.</code></pre></div>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>403 The caller does not have permission (when a Stream ID or wrong numeric ID was pasted)</code></pre></div>
@@ -72,7 +73,14 @@ gtag('config', 'G-RX65PWDDEQ');
 <h2>Discover all Property IDs automatically in Claude or ChatGPT</h2>
 <p>If your credentials are already valid, ask your MCP client:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Call list_accounts and list_properties so I can pick the right numeric GA4 Property ID.</code></pre></div>
-<p>In <code>google-analytics-mcp</code>, discovery tools (<code>list_accounts</code>, <code>list_properties</code>, <code>setup_ga4_access</code>) work even before <code>GA4_PROPERTY_ID</code> is set, so your agent can list every property your service account or <code>gcloud</code> login can access.</p></div>
+<p>In <code>google-analytics-mcp</code>, discovery tools (<code>list_accounts</code>, <code>list_properties</code>, <code>setup_ga4_access</code>) work even before <code>GA4_PROPERTY_ID</code> is set, so your agent can list every property your service account or <code>gcloud</code> login can access.</p>
+<h2>FAQ</h2>
+<h3>Should <code>GA4_PROPERTY_ID</code> include the <code>properties/</code> prefix?</h3>
+<p>Set digits only (e.g. <code>&quot;555043732&quot;</code>) inside <code>GA4_PROPERTY_ID</code>; the MCP server prepends <code>properties/</code> when calling the Data API.</p>
+<h3>Why did copying the numeric Stream ID cause a <code>403 Permission Denied</code>?</h3>
+<p>Each web stream has its own 10-digit Stream ID under Data Streams, which is distinct from the parent Property ID under Property Details.</p>
+<h3>Where can I test my Property ID in Claude Code or Desktop?</h3>
+<p>Check our <a href="/ga4-mcp-for-claude/">Claude MCP setup guide</a> or call <code>setup_ga4_access</code> interactively to select from discovered properties.</p></div>
     </main>
   </div>
 </div>

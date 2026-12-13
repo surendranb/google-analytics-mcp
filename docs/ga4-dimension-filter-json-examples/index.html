@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>GA4 dimension_filter JSON Examples for Claude</title>
 <meta name="description" content="Copy-paste GA4 Data API dimension_filter JSON patterns for contains, regex, andGroup, orGroup, and notExpression in Claude or ChatGPT.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-dimension-filter-json-examples/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GA4 dimension_filter JSON Examples for Claude","description":"Copy-paste GA4 Data API dimension_filter JSON patterns for contains, regex, andGroup, orGroup, and notExpression in Claude or ChatGPT.","url":"https://ga4mcp.com/ga4-dimension-filter-json-examples/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"GA4 dimension_filter JSON Examples for Claude","description":"Copy-paste GA4 Data API dimension_filter JSON patterns for contains, regex, andGroup, orGroup, and notExpression in Claude or ChatGPT.","url":"https://ga4mcp.com/ga4-dimension-filter-json-examples/","headline":"GA4 dimension_filter JSON Examples for Claude","mainEntityOfPage":"https://ga4mcp.com/ga4-dimension-filter-json-examples/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What matchType options does GA4 stringFilter accept?","acceptedAnswer":{"@type":"Answer","text":"EXACT, BEGINS_WITH, ENDS_WITH, CONTAINS, FULL_REGEXP, and PARTIAL_REGEXP (optional \"caseSensitive\": false)."}},{"@type":"Question","name":"Can dimension_filter filter a dimension that is absent from dimensions?","acceptedAnswer":{"@type":"Answer","text":"Yes — dimension_filter filters on any compatible GA4 dimension without returning that dimension column in the output table."}},{"@type":"Question","name":"How do I match several referral domains cleanly without orGroup?","acceptedAnswer":{"@type":"Answer","text":"Use inListFilter with a \"values\": [...] array inside \"filter\", keeping requests shorter and faster to parse."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,10 +56,9 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>GA4 <code>dimension_filter</code> JSON Examples</h1>
-<p>Writing <code>dimension_filter</code> JSON is the #1 source of schema validation errors when LLMs call GA4 MCP servers. Models frequently invent non-existent top-level keys like <code>and_filter</code>, <code>or_filter</code>, <code>operator: &quot;EQUALS&quot;</code>, or omit the nested <code>filter</code> wrapper.</p>
-<p>The GA4 Data API uses <code>FilterExpression</code> with exact camelCase keys:</p>
-<ul><li>Single condition: <code>{&quot;filter&quot;: {&quot;fieldName&quot;: &quot;...&quot;, ...}}</code></li><li>Combine ALL conditions: <code>{&quot;andGroup&quot;: {&quot;expressions&quot;: [...]}}</code></li><li>Match ANY condition: <code>{&quot;orGroup&quot;: {&quot;expressions&quot;: [...]}}</code></li><li>Negate a condition: <code>{&quot;notExpression&quot;: {&quot;filter&quot;: {...}}}</code></li></ul>
-<h2>1. Exact Match (<code>EXACT</code>)</h2>
+<p><strong>GA4 Data API <code>dimension_filter</code> requires camelCase <code>FilterExpression</code> JSON objects (<code>filter</code>, <code>andGroup</code>, <code>orGroup</code>, <code>notExpression</code>, and <code>fieldName</code>).</strong> Passing invented keys like <code>and_filter</code>, <code>or_filter</code>, <code>field</code>, or SQL expressions causes a 400 validation failure on MCP servers. Always wrap leaf matchers inside <code>&quot;filter&quot;: {&quot;fieldName&quot;: &quot;...&quot;}</code> and group multiple conditions inside <code>&quot;expressions&quot;: [...]</code>.</p>
+<div class="tw"><table><thead><tr><th>Invalid Model Guess</th><th>Valid GA4 FilterExpression Key</th><th>Purpose</th></tr></thead><tbody><tr><td><code>field</code> / <code>dimension</code></td><td><code>fieldName</code></td><td>Names the exact dimension being filtered</td></tr><tr><td><code>and_filter</code> / <code>and</code></td><td><code>andGroup: {&quot;expressions&quot;: [...]}</code></td><td>Matches rows satisfying all nested rules</td></tr><tr><td><code>or_filter</code> / <code>or</code></td><td><code>orGroup: {&quot;expressions&quot;: [...]}</code></td><td>Matches rows satisfying any nested rule</td></tr><tr><td><code>not_filter</code></td><td><code>notExpression: {&quot;filter&quot;: {...}}</code></td><td>Excludes matching values such as <code>(not set)</code></td></tr><tr><td><code>operator: &quot;EQUALS&quot;</code></td><td><code>stringFilter: {&quot;matchType&quot;: &quot;EXACT&quot;, &quot;value&quot;: &quot;...&quot;}</code></td><td>Exact or pattern string match</td></tr></tbody></table></div>
+<h2>How do I structure each <code>FilterExpression</code> pattern?</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;filter&quot;: {
     &quot;fieldName&quot;: &quot;country&quot;,
@@ -132,6 +132,13 @@ gtag('config', 'G-RX65PWDDEQ');
     ]
   }
 }</code></pre></div>
+<h2>FAQ</h2>
+<h3>What <code>matchType</code> options does GA4 <code>stringFilter</code> accept?</h3>
+<p><code>EXACT</code>, <code>BEGINS_WITH</code>, <code>ENDS_WITH</code>, <code>CONTAINS</code>, <code>FULL_REGEXP</code>, and <code>PARTIAL_REGEXP</code> (optional <code>&quot;caseSensitive&quot;: false</code>).</p>
+<h3>Can <code>dimension_filter</code> filter a dimension that is absent from <code>dimensions</code>?</h3>
+<p>Yes — <code>dimension_filter</code> filters on any compatible GA4 dimension without returning that dimension column in the output table.</p>
+<h3>How do I match several referral domains cleanly without <code>orGroup</code>?</h3>
+<p>Use <code>inListFilter</code> with a <code>&quot;values&quot;: [...]</code> array inside <code>&quot;filter&quot;</code>, keeping requests shorter and faster to parse.</p>
 <h2>Related Guides</h2>
 <ul><li>Filtering AI referral domains like ChatGPT and Perplexity? Read <a href="/compare-chatgpt-vs-google-search-ga4/">Compare ChatGPT vs Google Search in GA4</a>.</li><li>Need metric filters (<code>metric_filter</code>) as well? Check <a href="/skills/filter-structures/">GA4 Filter Structures Skill</a>.</li></ul></div>
     </main>

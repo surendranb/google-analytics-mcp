@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Analyze GA4 Weekday, Hourly &amp; App Data in AI</title>
 <meta name="description" content="Query dayOfWeek, hour, appVersion, and crash-related event spikes in GA4 using Claude or ChatGPT to isolate B2B cycles and mobile rollouts.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Analyze GA4 Weekday, Hourly & App Data in AI","description":"Query dayOfWeek, hour, appVersion, and crash-related event spikes in GA4 using Claude or ChatGPT to isolate B2B cycles and mobile rollouts.","url":"https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Analyze GA4 Weekday, Hourly & App Data in AI","description":"Query dayOfWeek, hour, appVersion, and crash-related event spikes in GA4 using Claude or ChatGPT to isolate B2B cycles and mobile rollouts.","url":"https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/","headline":"Analyze GA4 Weekday, Hourly & App Data in AI","mainEntityOfPage":"https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does GA4 hour report in UTC or my local timezone?","acceptedAnswer":{"@type":"Answer","text":"GA4 hour (\"00\" to \"23\") reports strictly in the timezone configured under Admin > Property Settings > Reporting time zone."}},{"@type":"Question","name":"Why must day-of-week pulls use 7, 14, or 28 completed days?","acceptedAnswer":{"@type":"Answer","text":"An uneven window like 10 days contains two of some weekdays and one of others, skewing total sessions toward the extra days."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,11 +56,11 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Analyze GA4 Day-of-Week, Hourly &amp; Mobile App Versions</h1>
-<p>Telemetry shows two specialized time and release patterns that analysts query repeatedly:</p>
-<ol><li><strong>Day-of-week &amp; hourly timing</strong> (<em>&quot;Day of week distribution&quot;</em>, <em>&quot;hourly traffic pattern&quot;</em>) — vital for B2B products whose traffic drops 60% on weekends and news/developer sites checking regional timezones.</li><li><strong>Mobile app releases &amp; crashes</strong> (<em>&quot;active users by app version&quot;</em>, <em>&quot;check whether <code>app_exception</code> events spike on Android 2.10.x&quot;</em>).</li></ol>
-<h2>Exact Dimensions &amp; Indexing Rules</h2>
+<p><strong>Query <code>dayOfWeek</code> (<code>0 = Sunday</code> through <code>6 = Saturday</code>) plus <code>dayOfWeekName</code> over exact multiples of 7 days (<code>28daysAgo</code> to <code>yesterday</code>), query <code>hour</code> (<code>00</code>–<code>23</code>) in property local time, and use <code>appVersion</code> + <code>operatingSystem</code> with <code>eventName</code> (<code>screen_view</code>, <code>app_exception</code>) to inspect mobile releases.</strong> Equal weekday counts prevent Monday or weekend weighting bias in <a href="/ga4-mcp-for-claude/">Claude</a> summaries.</p>
+<div class="tw"><table><thead><tr><th>Use Case</th><th>Exact Dimensions</th><th>Metrics &amp; Window Rule</th><th>Watchout / Formatting</th></tr></thead><tbody><tr><td>B2B weekday vs weekend split</td><td><code>dayOfWeek</code>, <code>dayOfWeekName</code></td><td><code>sessions</code>, <code>keyEvents</code> (<code>28daysAgo</code>..<code>yesterday</code>)</td><td>Pick multiples of <code>7</code> days; <code>0</code> = Sunday</td></tr><tr><td>Hourly traffic peak</td><td><code>hour</code></td><td><code>sessions</code>, <code>activeUsers</code> (<code>14daysAgo</code>..<code>yesterday</code>)</td><td>Uses property Admin timezone, not UTC</td></tr><tr><td>App release &amp; crash tracking</td><td><code>appVersion</code>, <code>operatingSystem</code></td><td><code>activeUsers</code>, <code>eventCount</code> filtered to <code>app_exception</code></td><td>Pair with <code>date</code> to spot delayed crash uploads</td></tr></tbody></table></div>
+<h2>How do I map GA4 <code>dayOfWeek</code> numbers and property timezones?</h2>
 <ul><li><strong><code>dayOfWeek</code> returns <code>&quot;0&quot;</code> through <code>&quot;6&quot;</code></strong>: GA4 numbers days as <code>0 = Sunday</code>, <code>1 = Monday</code>, ..., <code>6 = Saturday</code> (or pair <code>dayOfWeekName</code> if available in your property schema so AI never mislabels <code>0</code> as Monday).</li><li><strong><code>hour</code> uses <code>&quot;00&quot;</code> through <code>&quot;23&quot;</code></strong> in the property's configured timezone (<code>Admin &gt; Property Details</code>), <strong>not</strong> UTC unless your property is set to UTC.</li><li><strong>App rollouts</strong>: use <code>appVersion</code>, <code>operatingSystem</code>, and <code>operatingSystemWithVersion</code> with <code>activeUsers</code>, <code>screenPageViews</code>, and filtered <code>eventCount</code> (such as <code>app_exception</code> or <code>first_open</code>).</li></ul>
-<h2>1. Day-of-Week Traffic Distribution (28 complete days = 4 full weeks)</h2>
+<h2>How do I pull 28-day weekday curves and app build error counts?</h2>
 <p>Always pull an exact multiple of 7 days (e.g., <code>28daysAgo</code> to <code>yesterday</code>) so every weekday gets equal representation (4 Mondays, 4 Tuesdays, etc.):</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;dimensions&quot;: [&quot;dayOfWeek&quot;, &quot;dayOfWeekName&quot;],
@@ -85,6 +86,11 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Analyze temporal patterns and version splits in my GA4 property:
 1. Over an exact 28-day window ending yesterday, pull sessions, engagedSessions, and keyEvents by dayOfWeekName and hour so I can see peak hours and weekend drop-off.
 2. If mobile app data exists (check metadata for appVersion), list activeUsers and app_exception counts across appVersion and operatingSystem for the last 14 days.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Does GA4 <code>hour</code> report in UTC or my local timezone?</h3>
+<p>GA4 <code>hour</code> (<code>&quot;00&quot;</code> to <code>&quot;23&quot;</code>) reports strictly in the timezone configured under <strong>Admin &gt; Property Settings &gt; Reporting time zone</strong>.</p>
+<h3>Why must day-of-week pulls use 7, 14, or 28 completed days?</h3>
+<p>An uneven window like 10 days contains two of some weekdays and one of others, skewing total sessions toward the extra days.</p>
 <h2>Related Guides</h2>
 <ul><li>Using matched weekdays in morning reports: <a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomaly Check</a>.</li><li>Checking release before/after shifts: <a href="/measure-release-title-change-ga4-gsc-ai/">Measure Release &amp; Title Changes</a>.</li><li>Country and device segmentation: <a href="/skills/geo-device-segmentation/">Geo &amp; Device Skill</a>.</li></ul></div>
     </main>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Audit GSC Brand vs Non-Brand &amp; FAQ Queries in AI</title>
 <meta name="description" content="Split branded vs generic SEO clicks, extract FAQ topic queries per URL, and handle Search Console 3-day data lag in Claude or ChatGPT.">
 <link rel="canonical" href="https://ga4mcp.com/gsc-brand-vs-nonbrand-faq-keywords-claude/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Audit GSC Brand vs Non-Brand & FAQ Queries in AI","description":"Split branded vs generic SEO clicks, extract FAQ topic queries per URL, and handle Search Console 3-day data lag in Claude or ChatGPT.","url":"https://ga4mcp.com/gsc-brand-vs-nonbrand-faq-keywords-claude/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Audit GSC Brand vs Non-Brand & FAQ Queries in AI","description":"Split branded vs generic SEO clicks, extract FAQ topic queries per URL, and handle Search Console 3-day data lag in Claude or ChatGPT.","url":"https://ga4mcp.com/gsc-brand-vs-nonbrand-faq-keywords-claude/","headline":"Audit GSC Brand vs Non-Brand & FAQ Queries in AI","mainEntityOfPage":"https://ga4mcp.com/gsc-brand-vs-nonbrand-faq-keywords-claude/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many days does Google Search Console lag behind GA4?","acceptedAnswer":{"@type":"Answer","text":"Search Console clicks and impressions typically settle 48 to 72 hours behind real time, whereas GA4 settles complete prior days by yesterday."}},{"@type":"Question","name":"Why isolate Brand vs Non-Brand clicks?","acceptedAnswer":{"@type":"Answer","text":"Brand traffic moves with offline/PR/social awareness, while Non-Brand clicks measure true SEO competitiveness on category and how-to intent queries."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,20 +56,25 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Audit Brand vs Non-Brand Queries, FAQ Topics &amp; GSC Lag</h1>
-<p>Look inside real Search Console MCP logs and three patterns dominate SEO teams' daily usage:</p>
-<ol><li><strong>Freshness checks</strong> (<em>&quot;check whether Nov 1 data is published&quot;</em>, <em>&quot;latest available day&quot;</em>) — Search Console data settles 2 to 3 days behind GA4.</li><li><strong>Secondary keywords &amp; FAQ mining</strong> (<em>&quot;top queries per page for secondary keywords and FAQ topics&quot;</em>).</li><li><strong>Brand vs non-brand split</strong> (<em>&quot;Search Console organic clicks to homepage (brand proxy)&quot;</em> vs non-brand product/article growth).</li></ol>
-<h2>Handle Search Console's 2–3 Day Data Lag Automatically</h2>
+<p><strong>Anchor every Search Console prompt to the latest settled date (<code>2–3</code> days behind GA4 <code>yesterday</code>), split branded vs generic search traffic via regex exclusion on your brand terms, and mine position <code>6–20</code> question queries (<code>how</code>, <code>what</code>, <code>why</code>, <code>vs</code>) per page for FAQ and H2 gaps.</strong> Discovering settled dates first prevents agents from looping on unpublished yesterday dates.</p>
+<div class="tw"><table><thead><tr><th>GSC Workflow</th><th>Query / Filter Rule</th><th>Target Window</th><th>Actionable Output</th></tr></thead><tbody><tr><td>Freshness check</td><td><code>dimensions: [&quot;date&quot;]</code> over last 10 days</td><td>Newest non-zero settled day</td><td>Avoids incomplete-day skew &amp; polling errors</td></tr><tr><td>Brand vs Non-Brand</td><td>Regex `(brand\</td><td>brand name)` vs negated regex</td><td><code>28</code> settled days WoW / MoM</td><td>Separates brand demand from organic discovery</td></tr><tr><td>Secondary &amp; FAQ mining</td><td><code>page</code> + <code>query</code> filter (<code>position</code> <code>6–20</code>)</td><td><code>28</code>–<code>90</code> settled days</td><td>Feeds missing H2s &amp; <code>FAQPage</code> sections</td></tr></tbody></table></div>
+<h2>How do I prevent agents from polling unpublished Search Console days?</h2>
 <p>Never hardcode <code>yesterday</code> in GSC prompts or compare partial recent days against settled earlier weeks:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Prompt instruction:
 &quot;First query Search Console daily totals (date dimension) for the last 10 days to find the newest date with full impressions/clicks (usually 2 to 3 days ago). Use that latest settled date as the end date for all period comparisons.&quot;</code></pre></div>
-<h2>Split Brand vs Non-Brand Queries cleanly</h2>
+<h2>How do I split Brand vs Non-Brand Search Console queries?</h2>
 <p>In Search Console MCP, use query regex or string exclusion filters matching your brand name and common misspellings:</p>
 <ul><li><strong>Branded bucket:</strong> queries matching <code>(yourbrand|your brand|yourdomain)</code>.</li><li><strong>Non-branded bucket:</strong> exclude the brand regex (<code>notContains</code> / <code>excludingRegex</code>), revealing true net-new discovery demand.</li></ul>
-<h2>Extract Secondary Keywords &amp; FAQ Candidates per Page</h2>
+<h2>How do I extract secondary keywords and FAQ candidates per URL?</h2>
 <p>Ask Claude or ChatGPT to inspect individual URLs with rising impressions (<code>position 6–20</code>) and pull question-style queries (<code>how</code>, <code>what</code>, <code>why</code>, <code>vs</code>, <code>error</code>, <code>can you</code>, <code>fix</code>):</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Using my Search Console MCP server up to the latest settled date:
 1. Separate the last 28 settled days into Brand vs Non-Brand query buckets using regex on our brand name. Compare clicks, impressions, CTR, and position vs the prior 28 days.
 2. For my top 10 non-brand landing pages, pull the top 25 queries per URL that do not appear verbatim in the current page H1/title, and group question/comparison queries into FAQ and H2 suggestions.</code></pre></div>
+<h2>FAQ</h2>
+<h3>How many days does Google Search Console lag behind GA4?</h3>
+<p>Search Console clicks and impressions typically settle <code>48</code> to <code>72</code> hours behind real time, whereas GA4 settles complete prior days by <code>yesterday</code>.</p>
+<h3>Why isolate Brand vs Non-Brand clicks?</h3>
+<p>Brand traffic moves with offline/PR/social awareness, while Non-Brand clicks measure true SEO competitiveness on category and how-to intent queries.</p>
 <h2>Related Guides</h2>
 <ul><li>Combining GSC non-brand pages with GA4 conversions: <a href="/ga4-and-search-console-with-claude/">GA4 + Search Console Workflow</a>.</li><li>Fixing multiple URLs competing for one non-brand keyword: <a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization Audit</a>.</li><li>Why GSC metrics 400 inside GA4 Data API: <a href="/ga4-search-console-fields-error/">Fix <code>organicGoogleSearch</code> 400 Error</a>.</li></ul></div>
     </main>

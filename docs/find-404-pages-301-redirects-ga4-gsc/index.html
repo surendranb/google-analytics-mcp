@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Find GA4 404 Pages &amp; Pick 301 Redirects with AI</title>
 <meta name="description" content="Discover broken 404 URLs in GA4 and match retired pages to the best 301 redirect targets using historical Google Search Console queries in Claude.">
 <link rel="canonical" href="https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Find GA4 404 Pages & Pick 301 Redirects with AI","description":"Discover broken 404 URLs in GA4 and match retired pages to the best 301 redirect targets using historical Google Search Console queries in Claude.","url":"https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Find GA4 404 Pages & Pick 301 Redirects with AI","description":"Discover broken 404 URLs in GA4 and match retired pages to the best 301 redirect targets using historical Google Search Console queries in Claude.","url":"https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/","headline":"Find GA4 404 Pages & Pick 301 Redirects with AI","mainEntityOfPage":"https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does GA4 lack an HTTP statusCode dimension?","acceptedAnswer":{"@type":"Answer","text":"GA4 measures client-side JS page loads rather than raw server HTTP responses; your 404 template's <title> tag (\"Page not found\" or \"404\") serves as the reliable GA4 dimension signal."}},{"@type":"Question","name":"Should every 404 URL get a 301 redirect to the homepage?","acceptedAnswer":{"@type":"Answer","text":"Redirecting unrelated retired URLs to / acts like a soft-404 in Google; match retired pages to the closest topical sibling via historical GSC queries or serve 410 when no equivalent exists."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,10 +56,9 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Find Broken 404 URLs &amp; Pick 301 Redirect Targets</h1>
-<p>Two real maintenance workflows appear repeatedly in GA4 and Search Console logs:</p>
-<ul><li><em>&quot;Find which 404 landing pages received visits yesterday or after our URL slug migration.&quot;</em></li><li><em>&quot;Pull historical Search Console queries for retired URLs so we pick the closest 301 destination.&quot;</em></li></ul>
-<p>Pairing GA4 traffic data with historical Search Console query intent solves both without manually crawling thousands of legacy links.</p>
-<h2>Step 1 — Surface 404 URLs in GA4</h2>
+<p><strong>Filter GA4 <code>pageTitle</code> containing <code>&quot;404&quot;</code> or <code>&quot;Not Found&quot;</code> with dimensions <code>[&quot;pagePathPlusQueryString&quot;, &quot;pageTitle&quot;, &quot;pageReferrer&quot;]</code> to find broken hits, then export 6–12 months of Google Search Console queries for retired URLs to match each dead slug to its highest-intent canonical <code>301</code> target.</strong> GA4 never logs raw HTTP status codes natively, so pairing <code>pageTitle</code> detection with GSC query history covers both discovery and mapping.</p>
+<div class="tw"><table><thead><tr><th>Workflow Step</th><th>Data Source</th><th>Exact Fields Used</th><th>Decision Output</th></tr></thead><tbody><tr><td>Live 404 hit discovery</td><td>GA4 Data API</td><td><code>pagePathPlusQueryString</code>, <code>pageTitle</code>, <code>pageReferrer</code> + <code>screenPageViews</code></td><td>Prioritize highest-traffic broken URLs &amp; referrer links</td></tr><tr><td>Historical SEO demand</td><td>Search Console</td><td><code>page</code> filter + top <code>query</code> clicks/impressions (<code>6–12m</code>)</td><td>Map retired URLs to matching live canonical topic</td></tr><tr><td>Post-redirect check</td><td>GA4 + GSC</td><td>Same <code>pagePath</code> 404 filter over 14d post-deploy</td><td>Confirm <code>screenPageViews</code> on 404 title drop near zero</td></tr></tbody></table></div>
+<h2>How do I surface 404 landing pages inside GA4?</h2>
 <p>GA4 does not track HTTP status codes automatically, so your <code>pageTitle</code> (e.g., <code>&quot;Page not found&quot;</code>, <code>&quot;404&quot;</code>, <code>&quot;Not Found&quot;</code>) identifies dead URLs while <code>pagePathPlusQueryString</code> and <code>pageReferrer</code> show where visitors came from:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;dimensions&quot;: [&quot;pagePathPlusQueryString&quot;, &quot;pageTitle&quot;, &quot;pageReferrer&quot;],
@@ -74,12 +74,17 @@ gtag('config', 'G-RX65PWDDEQ');
   &quot;limit&quot;: 50
 }</code></pre></div>
 <p>Check <code>pageTitle</code> values on a known dead URL first (<code>not found</code>, <code>error</code>, or your localized equivalent) so your <code>CONTAINS</code> filter catches every hit.</p>
-<h2>Step 2 — Recover Retired URLs via Search Console History</h2>
+<h2>How do I choose 301 redirect targets using Search Console history?</h2>
 <p>When migrating URLs or consolidating old categories, pass the retired URL path into Google Search Console across the previous <strong>6–12 months</strong>:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>In Google Search Console for the last 6 months, filter page matching our retired URL list:
 1. Pull total clicks, impressions, and top 10 queries per retired URL.
 2. Pull top 50 currently active pages and their top 5 ranking queries.
 3. Map each retired URL to the closest live canonical page sharing its top query intent, and flag empty/low-demand URLs safe for 410 or homepage fallback.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why does GA4 lack an HTTP <code>statusCode</code> dimension?</h3>
+<p>GA4 measures client-side JS page loads rather than raw server HTTP responses; your 404 template's <code>&lt;title&gt;</code> tag (<code>&quot;Page not found&quot;</code> or <code>&quot;404&quot;</code>) serves as the reliable GA4 dimension signal.</p>
+<h3>Should every 404 URL get a 301 redirect to the homepage?</h3>
+<p>Redirecting unrelated retired URLs to <code>/</code> acts like a soft-404 in Google; match retired pages to the closest topical sibling via historical GSC queries or serve <code>410</code> when no equivalent exists.</p>
 <h2>Related Guides</h2>
 <ul><li>Grouping URLs cleanly without UTM splits: <a href="/ga4-pageviews-vs-screenpageviews/"><code>pageviews</code> vs <code>screenPageViews</code></a>.</li><li>Checking keyword overlap between live sibling pages: <a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization Audit</a>.</li><li>Evaluating traffic impact after adding 301s: <a href="/measure-release-title-change-ga4-gsc-ai/">Measure Release &amp; Title Changes</a>.</li></ul></div>
     </main>

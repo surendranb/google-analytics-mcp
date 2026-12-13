@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Audit Content Decay in GA4 &amp; GSC Using Claude or ChatGPT</title>
 <meta name="description" content="Spot pages losing search clicks and engagement over time by comparing 90-day Search Console and GA4 windows inside Claude or ChatGPT.">
 <link rel="canonical" href="https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Audit Content Decay in GA4 & GSC Using Claude or ChatGPT","description":"Spot pages losing search clicks and engagement over time by comparing 90-day Search Console and GA4 windows inside Claude or ChatGPT.","url":"https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Audit Content Decay in GA4 & GSC Using Claude or ChatGPT","description":"Spot pages losing search clicks and engagement over time by comparing 90-day Search Console and GA4 windows inside Claude or ChatGPT.","url":"https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/","headline":"Audit Content Decay in GA4 & GSC Using Claude or ChatGPT","mainEntityOfPage":"https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why use 90-day windows instead of 7-day comparisons for content decay?","acceptedAnswer":{"@type":"Answer","text":"7-day checks confuse weekday variance and holiday dips with decay; trailing 90 days vs prior 90 days isolates true multi-month ranking and CTR erosion."}},{"@type":"Question","name":"What should I update first when position stayed flat (#3) but CTR dropped?","acceptedAnswer":{"@type":"Answer","text":"Refresh <title>, H2 structure, opening Answer Capsule, and tabular benchmarks for the current year before rewriting the entire post."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,26 +56,30 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Audit Content Decay in GA4 &amp; GSC Using Claude or ChatGPT</h1>
-<p>Content decay is a gradual slide in search clicks and organic sessions on pages that used to perform—caused by newer competitors, outdated screenshots or API versions, or shifting SERP layouts. Short 7-day comparisons miss it because the drop happens slowly across months.</p>
-<p>Use Claude or ChatGPT connected to Search Console MCP and GA4 MCP to compare <strong>trailing 90 days vs. prior 90 days</strong> across every landing page.</p>
-<h2>Step 1 — Pull 90-day vs. prior-90-day Search Console deltas</h2>
+<p><strong>Compare trailing <code>90</code> settled days against the prior <code>90</code> days in Search Console (<code>[&quot;page&quot;]</code> and <code>[&quot;query&quot;, &quot;page&quot;]</code>) alongside GA4 Organic Search <code>engagementRate</code> and <code>keyEvents</code>.</strong> Sorting decaying pages (<code>&gt;= 100</code> prior impressions, <code>&gt;= 25%</code> click drop) by historical conversions prioritizes refreshes that recover revenue rather than vanity clicks.</p>
+<h2>How do I spot decaying URLs across 90-day windows?</h2>
 <p>Ask your agent to compare two equal 90-day windows by <code>page</code> (ending on the latest settled GSC date):</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Current window:  last 90 settled days
 Prior window:    the 90 days immediately preceding it
 Dimensions:      [&quot;page&quot;]
 Metrics:         clicks, impressions, ctr, position</code></pre></div>
 <p>Filter to pages with at least <code>50</code> prior impressions and sort by <strong>click loss</strong> (<code>current_clicks - prior_clicks</code>) ascending.</p>
-<h2>Step 2 — Diagnose why each decaying page slipped</h2>
+<h2>How do I separate CTR decay from rank loss?</h2>
 <p>For the top 10–15 decaying pages, pull <strong>query × page</strong> in Search Console to separate two different problems:</p>
 <div class="tw"><table><thead><tr><th>Symptom in GSC</th><th>Meaning</th><th>Action</th></tr></thead><tbody><tr><td>Position stayed flat (e.g., #4 → #4), CTR fell</td><td>SERP competition, AI Overviews, or stale year/version in <code>&lt;title&gt;</code></td><td>Refresh title/description, add current examples, and re-verify claims</td></tr><tr><td>Position slipped (e.g., #4 → #11), impressions steady</td><td>Competitors published fresher or deeper guides</td><td>Expand with missing sub-questions, schema/tables, and internal links</td></tr><tr><td>Impressions collapsed across all queries</td><td>Demand shifted or a newer page cannibalized it</td><td>Check <a href="/find-keyword-cannibalization-gsc-claude/">keyword cannibalization</a> and seasonality</td></tr></tbody></table></div>
-<h2>Step 3 — Verify post-click quality in GA4</h2>
+<h2>How do I rank decaying pages by GA4 conversion value?</h2>
 <p>Pull GA4 <code>engagementRate</code>, <code>userEngagementDuration</code>, and <code>keyEvents</code> by <code>landingPage</code> for Organic Search across the same two 90-day windows (see <a href="/skills/content-performance/">content performance</a>). Prioritize refreshing pages that <strong>still convert well per session</strong> when visitors land.</p>
 <h2>Copy-paste prompt for Claude or ChatGPT</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Audit my site for content decay across Search Console and GA4 comparing the last 90 settled days to the prior 90 days:
 1. In Search Console, find all pages with at least 100 prior-period impressions where clicks dropped by 25% or more.
 2. For each decaying page, pull its top 5 queries in both periods to show whether rank fell or CTR fell at the same rank.
 3. In GA4, pull Organic Search sessions, engagementRate, and keyEvents for those exact landingPage paths in both windows.
-4. Rank the pages by expected recovery impact (prior conversions x click loss) and tell me the exact fix per page.</code></pre></div></div>
+4. Rank the pages by expected recovery impact (prior conversions x click loss) and tell me the exact fix per page.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why use 90-day windows instead of 7-day comparisons for content decay?</h3>
+<p>7-day checks confuse weekday variance and holiday dips with decay; trailing 90 days vs prior 90 days isolates true multi-month ranking and CTR erosion.</p>
+<h3>What should I update first when position stayed flat (#3) but CTR dropped?</h3>
+<p>Refresh <code>&lt;title&gt;</code>, H2 structure, opening Answer Capsule, and tabular benchmarks for the current year before rewriting the entire post.</p></div>
     </main>
   </div>
 </div>

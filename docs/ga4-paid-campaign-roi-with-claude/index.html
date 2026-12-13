@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>Audit GA4 Paid Campaigns &amp; UTM ROI with Claude or ChatGPT</title>
 <meta name="description" content="Audit UTM campaigns, paid search, and Unassigned traffic leaks in GA4 using Claude or ChatGPT. Exact campaign dimensions, keyEvents, and ROAS checks.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Audit GA4 Paid Campaigns & UTM ROI with Claude or ChatGPT","description":"Audit UTM campaigns, paid search, and Unassigned traffic leaks in GA4 using Claude or ChatGPT. Exact campaign dimensions, keyEvents, and ROAS checks.","url":"https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Audit GA4 Paid Campaigns & UTM ROI with Claude or ChatGPT","description":"Audit UTM campaigns, paid search, and Unassigned traffic leaks in GA4 using Claude or ChatGPT. Exact campaign dimensions, keyEvents, and ROAS checks.","url":"https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/","headline":"Audit GA4 Paid Campaigns & UTM ROI with Claude or ChatGPT","mainEntityOfPage":"https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do utm_medium=CPC or utm_medium=facebook_ads end up in Unassigned?","acceptedAnswer":{"@type":"Answer","text":"GA4 Default Channel Grouping rules are case-sensitive (cpc works; CPC fails) and only recognize strict utm_medium tokens like cpc, ppc, paid, paidsearch, and paidsocial."}},{"@type":"Question","name":"Does GA4 store Meta Ads or Google Ads cost by default without linking?","acceptedAnswer":{"@type":"Answer","text":"Purchase revenue and keyEvents live in standard GA4 reports, while ad cost (advertiserAdCost) requires linking Google Ads or uploading manual cost data imports in GA4 Admin."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,9 +56,9 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>Audit GA4 Paid Campaigns &amp; UTM ROI with Claude or ChatGPT</h1>
-<p>Paid campaign data in Google Analytics 4 breaks in two common ways: malformed <code>utm_medium</code> values dump paid clicks into <code>Unassigned</code>, and teams compare campaigns on clicks rather than <code>keyEvents</code> and <code>purchaseRevenue</code>.</p>
-<p>Use Claude or ChatGPT with <code>google-analytics-mcp</code> (or Google's official <code>analytics-mcp</code>) to audit every campaign, landing page, and broken UTM tag in minutes.</p>
-<h2>Step 1 — Score active paid campaigns by key events &amp; revenue</h2>
+<p><strong>Query <code>sessionCampaignName</code>, <code>sessionSource</code>, <code>sessionMedium</code>, and <code>sessionManualAdContent</code> alongside <code>sessions</code>, <code>engagementRate</code>, <code>keyEvents</code>, and <code>purchaseRevenue</code>, then filter <code>sessionDefaultChannelGroup == &quot;Unassigned&quot;</code> to isolate capitalized or non-standard <code>utm_medium</code> tags.</strong> Fixing <code>utm_medium</code> to lowercase <code>cpc</code>, <code>ppc</code>, or <code>paidsocial</code> restores misclassified spend immediately for <a href="/skills/channel-acquisition/">Channel Acquisition</a> audits.</p>
+<div class="tw"><table><thead><tr><th>UTM / Channel Audit Check</th><th>Dimensions</th><th>Filter / Threshold</th><th>Action When Flagged</th></tr></thead><tbody><tr><td>Campaign ROAS &amp; ROI</td><td><code>sessionCampaignName</code>, <code>sessionSource</code>, <code>sessionMedium</code></td><td>Paid channels (<code>&gt;100</code> sessions)</td><td>Pause zero-key-event spend or fix landing UX</td></tr><tr><td>Unassigned UTM leak</td><td><code>sessionSource</code>, <code>sessionMedium</code>, <code>sessionCampaignName</code></td><td><code>sessionDefaultChannelGroup == &quot;Unassigned&quot;</code></td><td>Lowercase <code>utm_medium</code> (<code>cpc</code>, <code>paidsocial</code>)</td></tr><tr><td>Ad creative mismatch</td><td><code>sessionManualAdContent</code>, <code>landingPage</code></td><td><code>bounceRate &gt; 65%</code></td><td>Align ad headline with landing offer</td></tr></tbody></table></div>
+<h2>How do I score active paid campaigns by <code>keyEvents</code> &amp; revenue?</h2>
 <p>Query session-scoped campaign dimensions (<code>sessionCampaignName</code>, <code>sessionSource</code>, <code>sessionMedium</code>, <code>sessionManualAdContent</code>) with conversion metrics:</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionCampaignName&quot;, &quot;sessionSource&quot;, &quot;sessionMedium&quot;]
 metrics: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;engagementRate&quot;, &quot;keyEvents&quot;, &quot;purchaseRevenue&quot;]
@@ -72,7 +73,7 @@ dimension_filter: {
 date_range: last 30 days
 order_by: sessions DESC</code></pre></div>
 <p>Flag campaigns spending budget with <strong>below-median <code>engagementRate</code></strong> or <strong><code>0</code> <code>keyEvents</code></strong> over at least <code>100</code> sessions.</p>
-<h2>Step 2 — Catch paid clicks leaking into <code>Unassigned</code></h2>
+<h2>How do I catch paid clicks leaking into <code>Unassigned</code>?</h2>
 <p>GA4 only classifies traffic into <code>Paid Search</code> or <code>Paid Social</code> when <code>utm_medium</code> matches Google's exact lowercase channel rules (<code>cpc</code>, <code>ppc</code>, <code>paid</code>, <code>paidsearch</code>, <code>paidsocial</code>). Capitalized or custom tags (<code>utm_medium=CPC</code>, <code>utm_medium=facebook_ads</code>) fall into <strong><code>Unassigned</code></strong>.</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionSource&quot;, &quot;sessionMedium&quot;, &quot;sessionCampaignName&quot;]
 metrics: [&quot;sessions&quot;, &quot;keyEvents&quot;]
@@ -83,13 +84,18 @@ dimension_filter: {
   }
 }
 date_range: last 30 days</code></pre></div>
-<h2>Step 3 — Audit creative &amp; landing-page mismatches (<code>utm_content</code>)</h2>
+<h2>How do I spot weak ad creatives or landing-page mismatches?</h2>
 <p>Pull <code>sessionCampaignName</code> × <code>sessionManualAdContent</code> × <code>landingPage</code> with <code>bounceRate</code> and <code>keyEvents</code>. When one ad creative sends visitors to a slow or mismatched page, <code>bounceRate</code> spikes while <code>keyEvents</code> drop.</p>
 <h2>Copy-paste prompt for Claude or ChatGPT</h2>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Audit our paid marketing and UTM hygiene in GA4 for the last 30 days vs the prior 30 days:
 1. Pull sessions, engagementRate, keyEvents, keyEventRate, and purchaseRevenue across all Paid channel groups by sessionCampaignName and sessionSource.
 2. Check sessionDefaultChannelGroup == &quot;Unassigned&quot; and list any sessionSource / sessionMedium pairs that appear to be mis-tagged paid or social UTMs.
-3. For our top 5 paid campaigns by spend/sessions, list landingPage and sessionManualAdContent to flag any creative or URL with bounceRate above 65%.</code></pre></div></div>
+3. For our top 5 paid campaigns by spend/sessions, list landingPage and sessionManualAdContent to flag any creative or URL with bounceRate above 65%.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why do <code>utm_medium=CPC</code> or <code>utm_medium=facebook_ads</code> end up in <code>Unassigned</code>?</h3>
+<p>GA4 Default Channel Grouping rules are case-sensitive (<code>cpc</code> works; <code>CPC</code> fails) and only recognize strict <code>utm_medium</code> tokens like <code>cpc</code>, <code>ppc</code>, <code>paid</code>, <code>paidsearch</code>, and <code>paidsocial</code>.</p>
+<h3>Does GA4 store Meta Ads or Google Ads cost by default without linking?</h3>
+<p>Purchase revenue and <code>keyEvents</code> live in standard GA4 reports, while ad cost (<code>advertiserAdCost</code>) requires linking Google Ads or uploading manual cost data imports in GA4 Admin.</p></div>
     </main>
   </div>
 </div>

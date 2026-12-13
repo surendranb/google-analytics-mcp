@@ -6,12 +6,15 @@ Canonical URL: https://ga4mcp.com/gsc-brand-vs-nonbrand-faq-keywords-claude/
 
 
 
-Look inside real Search Console MCP logs and three patterns dominate SEO teams' daily usage:
-1. **Freshness checks** (*"check whether Nov 1 data is published"*, *"latest available day"*) — Search Console data settles 2 to 3 days behind GA4.
-2. **Secondary keywords & FAQ mining** (*"top queries per page for secondary keywords and FAQ topics"*).
-3. **Brand vs non-brand split** (*"Search Console organic clicks to homepage (brand proxy)"* vs non-brand product/article growth).
+**Anchor every Search Console prompt to the latest settled date (`2–3` days behind GA4 `yesterday`), split branded vs generic search traffic via regex exclusion on your brand terms, and mine position `6–20` question queries (`how`, `what`, `why`, `vs`) per page for FAQ and H2 gaps.** Discovering settled dates first prevents agents from looping on unpublished yesterday dates.
 
-## Handle Search Console's 2–3 Day Data Lag Automatically
+| GSC Workflow | Query / Filter Rule | Target Window | Actionable Output |
+| --- | --- | --- | --- |
+| Freshness check | `dimensions: ["date"]` over last 10 days | Newest non-zero settled day | Avoids incomplete-day skew & polling errors |
+| Brand vs Non-Brand | Regex `(brand\|brand name)` vs negated regex | `28` settled days WoW / MoM | Separates brand demand from organic discovery |
+| Secondary & FAQ mining | `page` + `query` filter (`position` `6–20`) | `28`–`90` settled days | Feeds missing H2s & `FAQPage` sections |
+
+## How do I prevent agents from polling unpublished Search Console days?
 
 Never hardcode `yesterday` in GSC prompts or compare partial recent days against settled earlier weeks:
 
@@ -20,14 +23,14 @@ Prompt instruction:
 "First query Search Console daily totals (date dimension) for the last 10 days to find the newest date with full impressions/clicks (usually 2 to 3 days ago). Use that latest settled date as the end date for all period comparisons."
 ```
 
-## Split Brand vs Non-Brand Queries cleanly
+## How do I split Brand vs Non-Brand Search Console queries?
 
 In Search Console MCP, use query regex or string exclusion filters matching your brand name and common misspellings:
 
 - **Branded bucket:** queries matching `(yourbrand|your brand|yourdomain)`.
 - **Non-branded bucket:** exclude the brand regex (`notContains` / `excludingRegex`), revealing true net-new discovery demand.
 
-## Extract Secondary Keywords & FAQ Candidates per Page
+## How do I extract secondary keywords and FAQ candidates per URL?
 
 Ask Claude or ChatGPT to inspect individual URLs with rising impressions (`position 6–20`) and pull question-style queries (`how`, `what`, `why`, `vs`, `error`, `can you`, `fix`):
 
@@ -36,6 +39,14 @@ Using my Search Console MCP server up to the latest settled date:
 1. Separate the last 28 settled days into Brand vs Non-Brand query buckets using regex on our brand name. Compare clicks, impressions, CTR, and position vs the prior 28 days.
 2. For my top 10 non-brand landing pages, pull the top 25 queries per URL that do not appear verbatim in the current page H1/title, and group question/comparison queries into FAQ and H2 suggestions.
 ```
+
+## FAQ
+
+### How many days does Google Search Console lag behind GA4?
+Search Console clicks and impressions typically settle `48` to `72` hours behind real time, whereas GA4 settles complete prior days by `yesterday`.
+
+### Why isolate Brand vs Non-Brand clicks?
+Brand traffic moves with offline/PR/social awareness, while Non-Brand clicks measure true SEO competitiveness on category and how-to intent queries.
 
 ## Related Guides
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <title>GA4 bounceRate vs engagementRate in Data API</title>
 <meta name="description" content="Understand why GA4 bounceRate differs from Universal Analytics and how engagementRate and averageSessionDuration work in Claude MCP queries.">
 <link rel="canonical" href="https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/">
@@ -27,7 +28,7 @@ gtag('config', 'G-RX65PWDDEQ');
 </script>
 <script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GA4 bounceRate vs engagementRate in Data API","description":"Understand why GA4 bounceRate differs from Universal Analytics and how engagementRate and averageSessionDuration work in Claude MCP queries.","url":"https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/","isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"GA4 bounceRate vs engagementRate in Data API","description":"Understand why GA4 bounceRate differs from Universal Analytics and how engagementRate and averageSessionDuration work in Claude MCP queries.","url":"https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/","headline":"GA4 bounceRate vs engagementRate in Data API","mainEntityOfPage":"https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-13"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my GA4 bounce rate 35% when Universal Analytics showed 75%?","acceptedAnswer":{"@type":"Answer","text":"In GA4, anyone who reads a page for 10+ seconds (or triggers scroll / a key event) counts as engaged (0% bounced), whereas Universal Analytics counted single-page reads as bounces regardless of dwell time."}},{"@type":"Question","name":"What units does averageSessionDuration return in the API?","acceptedAnswer":{"@type":"Answer","text":"Seconds as a decimal float (185.4 means 3 minutes 5 seconds), whereas the GA4 Data API returns engagementRate and bounceRate as 0–1 proportions."}},{"@type":"Question","name":"Can I change the 10-second engagement timer?","acceptedAnswer":{"@type":"Answer","text":"Yes — under GA4 Admin > Data Streams > Configure tag settings > Adjust session timeout, you can raise the engaged session threshold up to 60 seconds."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,25 +56,26 @@ gtag('config', 'G-RX65PWDDEQ');
 <div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
     <main id="main">
 <div class="prose"><h1>GA4 <code>bounceRate</code> vs <code>engagementRate</code></h1>
-<p>In Universal Analytics, bounce rate meant single-page sessions with zero interaction hits. In Google Analytics 4, <code>bounceRate</code> is simply the inverse of <code>engagementRate</code> (<code>bounceRate = 1 - engagementRate</code>).</p>
-<p>A GA4 session is counted as <strong>engaged</strong> when any one of three conditions is met:</p>
-<ul><li>The session lasted longer than 10 seconds (configurable up to 60 seconds in Admin).</li><li>A key event fired.</li><li>Two or more pageviews or screen views occurred.</li></ul>
-<p>Because a user reading a long technical tutorial for two minutes counts as <strong>engaged</strong> even if they never click a second link, GA4 <code>bounceRate</code> is normally much lower than Universal Analytics bounce rate.</p>
-<h2>API Formatting Details That Trip Up AI Prompts</h2>
-<ol><li><strong>Decimal scale (<code>0</code> to <code>1</code>)</strong>: The GA4 Data API returns <code>bounceRate</code> and <code>engagementRate</code> as decimals (<code>0.4215</code>, meaning <code>42.15%</code>), not <code>42.15</code>. Tell Claude or ChatGPT whether to format as percentages before summarizing.</li><li><strong><code>averageSessionDuration</code> is in seconds</strong>: Wait times like <code>142.8</code> represent seconds (<code>2m 23s</code>), not milliseconds.</li><li><strong>Never average percentages across rows</strong>: A low-traffic landing page with 2 sessions and <code>100%</code> bounce rate should never be averaged equally with a 10,000-session page. Always query <code>sessions</code> alongside <code>bounceRate</code> so weighted totals match the GA4 UI.</li></ol>
+<p><strong>In GA4, <code>bounceRate</code> equals <code>1 - engagementRate</code>, and the Data API returns both as <code>0</code>–<code>1</code> decimals (<code>0.4215</code> = <code>42.15%</code>) alongside <code>averageSessionDuration</code> in seconds.</strong> A session counts as engaged (<code>engagementRate</code>) if it lasts at least 10 seconds, triggers a Key Event, or logs <code>2+</code> pageviews — making GA4 <code>bounceRate</code> systematically lower than Universal Analytics.</p>
+<div class="tw"><table><thead><tr><th>GA4 API Metric</th><th>Raw Format</th><th>Definition</th><th>Weighted Rule</th></tr></thead><tbody><tr><td><code>engagementRate</code></td><td><code>0.0</code> to <code>1.0</code> float</td><td><code>engagedSessions / sessions</code></td><td>Always read overall total from server <code>totals</code></td></tr><tr><td><code>bounceRate</code></td><td><code>0.0</code> to <code>1.0</code> float</td><td><code>1 - engagementRate</code> (single non-engaged hit)</td><td>Never arithmetic-average across rows</td></tr><tr><td><code>engagedSessions</code></td><td>Integer</td><td>Sessions lasting <code>&gt;=10s</code>, <code>2+</code> views, or key event</td><td>Safe additive count</td></tr><tr><td><code>averageSessionDuration</code></td><td>Seconds float (<code>142.8</code> = <code>2m 23s</code>)</td><td>Total engaged time divided by <code>sessions</code></td><td>Weight by <code>sessions</code></td></tr></tbody></table></div>
+<h2>Why do AI summaries miscalculate <code>bounceRate</code> across landing pages?</h2>
+<p>Models frequently average daily or page-level percentages equally instead of weighting by <code>sessions</code>: a dead test URL with <code>2</code> sessions and <code>100%</code> bounce rate skews an unweighted mean against a <code>10,000</code>-session page. Always query <code>sessions</code> alongside <code>bounceRate</code> and <code>engagementRate</code>, read overall figures from server <code>totals</code>, and multiply decimals by <code>100</code> for display.</p>
 <div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
   &quot;metrics&quot;: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;engagementRate&quot;, &quot;bounceRate&quot;, &quot;averageSessionDuration&quot;],
   &quot;dimensions&quot;: [&quot;landingPagePlusQueryString&quot;],
   &quot;date_ranges&quot;: [{&quot;start_date&quot;: &quot;30daysAgo&quot;, &quot;end_date&quot;: &quot;yesterday&quot;}],
   &quot;limit&quot;: 20
 }</code></pre></div>
-<h2>Working Claude &amp; ChatGPT Prompt</h2>
-<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Pull sessions, engagedSessions, engagementRate, bounceRate, and averageSessionDuration
-for our top 20 landingPagePlusQueryString URLs over the last 30 days. Multiply rates
-by 100 for display, convert averageSessionDuration to minutes and seconds, and filter
-out landing pages with fewer than 50 sessions.</code></pre></div>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Pull sessions, engagedSessions, engagementRate, bounceRate, and averageSessionDuration for the top 20 landingPagePlusQueryString URLs over the last 30 days. Convert rates to percentages, convert duration to minutes and seconds, exclude rows below 50 sessions, and report overall site rates from server totals only.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Why is my GA4 bounce rate 35% when Universal Analytics showed 75%?</h3>
+<p>In GA4, anyone who reads a page for 10+ seconds (or triggers <code>scroll</code> / a key event) counts as engaged (<code>0%</code> bounced), whereas Universal Analytics counted single-page reads as bounces regardless of dwell time.</p>
+<h3>What units does <code>averageSessionDuration</code> return in the API?</h3>
+<p>Seconds as a decimal float (<code>185.4</code> means <code>3 minutes 5 seconds</code>), whereas the GA4 Data API returns <code>engagementRate</code> and <code>bounceRate</code> as <code>0</code>–<code>1</code> proportions.</p>
+<h3>Can I change the 10-second engagement timer?</h3>
+<p>Yes — under GA4 Admin &gt; Data Streams &gt; Configure tag settings &gt; Adjust session timeout, you can raise the engaged session threshold up to <code>60</code> seconds.</p>
 <h2>Related Guides</h2>
-<ul><li>Diagnosing sudden engagement changes? See <a href="/skills/traffic-diagnosis/">GA4 Traffic Diagnosis Playbook</a>.</li><li>Checking compatible session metrics? Read <a href="/ga4-incompatible-dimensions-metrics/">Incompatible Dimensions &amp; Metrics</a>.</li><li>Full list of safe API field names: <a href="/skills/common-metric-names/">Common GA4 Metric Names</a>.</li></ul></div>
+<ul><li>Traffic drop checks: <a href="/skills/traffic-diagnosis/">Traffic Diagnosis Skill</a></li><li>Checking valid session metrics: <a href="/ga4-incompatible-dimensions-metrics/">Incompatible Dimensions &amp; Metrics</a></li><li>All standard field aliases: <a href="/skills/common-metric-names/">Common GA4 Metric Names</a></li></ul></div>
     </main>
   </div>
 </div>

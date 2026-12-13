@@ -9,11 +9,9 @@ order: 13
 
 # Measure SEO Title Edits, Page Redesigns & Releases in GA4 & GSC
 
-One of the highest-signal patterns in telemetry logs is before/after evaluation: *"Compare Search Console CTR before and after the October title update"* or *"Compare homepage calculator engagement before and after our November release."*
+**Compare equal-length day ranges starting on the same weekday before and after deployment (for example 14 days Wed–Tue prior vs 14 days Wed–Tue after), respecting Search Console's 2–3 day settlement delay.** Query Search Console for `clicks`, `impressions`, `ctr`, and `position` on the target URL while pulling GA4 `engagementRate` and `keyEvents` via `landingPagePlusQueryString`.
 
-Comparing uneven day counts (e.g., 12 days after launch vs 30 days before) or ignoring Search Console's 2–3 day settlement delay corrupts the verdict. Here is the clean two-window protocol.
-
-## Step 1 — Enforce Equal-Length Matched-Weekday Windows
+## How do I set matched pre/post evaluation windows?
 
 Pick exact matching day counts starting on the **same day of the week** on both sides of the change date, excluding deployment day if the rollout went out mid-day.
 
@@ -21,7 +19,7 @@ Pick exact matching day counts starting on the **same day of the week** on both 
   - **After window:** `2026-11-05` to `2026-11-18` (Wed–Tue, 14 days)
   - **Before window:** `2026-10-22` to `2026-11-04` (Wed–Tue, 14 days)
 
-## Step 2 — Run Parallel GA4 + Search Console Checks
+## Which metrics should I compare in GA4 and Search Console?
 
 | What changed | Query in Search Console | Query in GA4 |
 | --- | --- | --- |
@@ -51,6 +49,14 @@ Evaluate the impact of our change shipped on [YYYY-MM-DD]:
 2. In Search Console (for the target URL), compare clicks, impressions, average CTR, and average position before vs after, plus top query movers.
 3. In GA4, filter landingPagePlusQueryString to that URL and compare sessions, engagementRate, averageSessionDuration, and keyEvents split by deviceCategory (mobile vs desktop).
 ```
+
+## FAQ
+
+### Why should deployment day itself often be excluded from pre/post comparisons?
+Rolling out a title update or UX release mid-day splits that single calendar date across old and new code, muddying before/after diffs.
+
+### What if Search Console CTR fell while impressions rose after an SEO title edit?
+Check `position` distribution per query first; new lower-rank (`11–30`) keyword impressions raise volume while naturally pulling blended CTR down. See [GSC CTR & Rank Diagnosis](/gsc-ai-search-ctr-audit-claude/).
 
 ## Related Guides
 

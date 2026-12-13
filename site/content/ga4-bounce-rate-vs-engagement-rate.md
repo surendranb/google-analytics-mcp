@@ -9,20 +9,18 @@ order: 4
 
 # GA4 `bounceRate` vs `engagementRate`
 
-In Universal Analytics, bounce rate meant single-page sessions with zero interaction hits. In Google Analytics 4, `bounceRate` is simply the inverse of `engagementRate` (`bounceRate = 1 - engagementRate`).
+**In GA4, `bounceRate` equals `1 - engagementRate`, and the Data API returns both as `0`–`1` decimals (`0.4215` = `42.15%`) alongside `averageSessionDuration` in seconds.** A session counts as engaged (`engagementRate`) if it lasts at least 10 seconds, triggers a Key Event, or logs `2+` pageviews — making GA4 `bounceRate` systematically lower than Universal Analytics.
 
-A GA4 session is counted as **engaged** when any one of three conditions is met:
-- The session lasted longer than 10 seconds (configurable up to 60 seconds in Admin).
-- A key event fired.
-- Two or more pageviews or screen views occurred.
+| GA4 API Metric | Raw Format | Definition | Weighted Rule |
+| --- | --- | --- | --- |
+| `engagementRate` | `0.0` to `1.0` float | `engagedSessions / sessions` | Always read overall total from server `totals` |
+| `bounceRate` | `0.0` to `1.0` float | `1 - engagementRate` (single non-engaged hit) | Never arithmetic-average across rows |
+| `engagedSessions` | Integer | Sessions lasting `>=10s`, `2+` views, or key event | Safe additive count |
+| `averageSessionDuration` | Seconds float (`142.8` = `2m 23s`) | Total engaged time divided by `sessions` | Weight by `sessions` |
 
-Because a user reading a long technical tutorial for two minutes counts as **engaged** even if they never click a second link, GA4 `bounceRate` is normally much lower than Universal Analytics bounce rate.
+## Why do AI summaries miscalculate `bounceRate` across landing pages?
 
-## API Formatting Details That Trip Up AI Prompts
-
-1. **Decimal scale (`0` to `1`)**: The GA4 Data API returns `bounceRate` and `engagementRate` as decimals (`0.4215`, meaning `42.15%`), not `42.15`. Tell Claude or ChatGPT whether to format as percentages before summarizing.
-2. **`averageSessionDuration` is in seconds**: Wait times like `142.8` represent seconds (`2m 23s`), not milliseconds.
-3. **Never average percentages across rows**: A low-traffic landing page with 2 sessions and `100%` bounce rate should never be averaged equally with a 10,000-session page. Always query `sessions` alongside `bounceRate` so weighted totals match the GA4 UI.
+Models frequently average daily or page-level percentages equally instead of weighting by `sessions`: a dead test URL with `2` sessions and `100%` bounce rate skews an unweighted mean against a `10,000`-session page. Always query `sessions` alongside `bounceRate` and `engagementRate`, read overall figures from server `totals`, and multiply decimals by `100` for display.
 
 ```json
 {
@@ -33,17 +31,23 @@ Because a user reading a long technical tutorial for two minutes counts as **eng
 }
 ```
 
-## Working Claude & ChatGPT Prompt
-
 ```text
-Pull sessions, engagedSessions, engagementRate, bounceRate, and averageSessionDuration
-for our top 20 landingPagePlusQueryString URLs over the last 30 days. Multiply rates
-by 100 for display, convert averageSessionDuration to minutes and seconds, and filter
-out landing pages with fewer than 50 sessions.
+Pull sessions, engagedSessions, engagementRate, bounceRate, and averageSessionDuration for the top 20 landingPagePlusQueryString URLs over the last 30 days. Convert rates to percentages, convert duration to minutes and seconds, exclude rows below 50 sessions, and report overall site rates from server totals only.
 ```
+
+## FAQ
+
+### Why is my GA4 bounce rate 35% when Universal Analytics showed 75%?
+In GA4, anyone who reads a page for 10+ seconds (or triggers `scroll` / a key event) counts as engaged (`0%` bounced), whereas Universal Analytics counted single-page reads as bounces regardless of dwell time.
+
+### What units does `averageSessionDuration` return in the API?
+Seconds as a decimal float (`185.4` means `3 minutes 5 seconds`), whereas the GA4 Data API returns `engagementRate` and `bounceRate` as `0`–`1` proportions.
+
+### Can I change the 10-second engagement timer?
+Yes — under GA4 Admin > Data Streams > Configure tag settings > Adjust session timeout, you can raise the engaged session threshold up to `60` seconds.
 
 ## Related Guides
 
-- Diagnosing sudden engagement changes? See [GA4 Traffic Diagnosis Playbook](/skills/traffic-diagnosis/).
-- Checking compatible session metrics? Read [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/).
-- Full list of safe API field names: [Common GA4 Metric Names](/skills/common-metric-names/).
+- Traffic drop checks: [Traffic Diagnosis Skill](/skills/traffic-diagnosis/)
+- Checking valid session metrics: [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/)
+- All standard field aliases: [Common GA4 Metric Names](/skills/common-metric-names/)
