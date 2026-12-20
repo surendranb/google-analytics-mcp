@@ -25,3 +25,6 @@ To browse: call `search_skills("")` to see this index.
 | `channel-acquisition` | Session and user breakdown by traffic source, medium, and channel group | You want to know where users come from and which channels perform best |
 | `content-performance` | Which pages drive engagement, scroll depth, and return visits | You want to identify top content and find underperforming pages |
 | `geo-device-segmentation` | User behaviour split by country, city, device type, and OS | You want to understand regional or device-specific patterns |
+| `unassigned-traffic` ✨ | Why sessions are Unassigned or `(not set)` — missing session_start vs non-standard utm_medium | Unassigned is a large channel, or a campaign is missing from its channel |
+| `campaign-utm-analysis` ✨ | Results per campaign and a UTM naming audit using the `sessionManual*` fields | You need campaign, creative or keyword results, or one campaign shows as several names |
+| `ga4-health-check` ✨ | Ten read-only checks of a GA4 setup: hostnames, gaps, events, key events, self-referrals, duplicate purchases | You inherited a property, numbers disagree, or you need to trust the data before reporting |

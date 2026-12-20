@@ -219,6 +219,7 @@ const GROUPS = [
   { key: "start", title: "Start" },
   { key: "playbooks", title: "GA4 & GSC Playbooks" },
   { key: "skills", title: "Skills" },
+  { key: "knowledge", title: "GA4 Knowledge" },
   { key: "fields", title: "GA4 API Fields" },
   { key: "errors", title: "Errors & Auth" },
   { key: "clients", title: "Clients" },
@@ -233,6 +234,7 @@ const sidebarGroups = [
   { title: "Start", items: byGroup("start").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "GA4 & GSC Playbooks", items: byGroup("playbooks").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "Skills", items: [{ href: "/skills/", label: "All skills" }, ...skills.map((s) => ({ href: s.slug, label: s.title }))], onlyIn: "skills" },
+  { title: "GA4 Knowledge", items: byGroup("knowledge").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "GA4 API Fields", items: byGroup("fields").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "Errors & Auth", items: byGroup("errors").map((p) => ({ href: p.slug, label: p.nav })) },
   { title: "Clients", items: byGroup("clients").map((p) => ({ href: p.slug, label: p.nav })) },
@@ -244,8 +246,8 @@ const sidebarGroups = [
 
 const SKILL_GROUPS = [
   { title: "Set it up", keys: ["gcp-setup", "service-account-setup"] },
-  { title: "Diagnose a change", keys: ["traffic-diagnosis", "content-performance", "bot-traffic-detection", "geo-device-segmentation", "channel-acquisition"] },
-  { title: "Measure a channel", keys: ["ecommerce-analysis", "attribution-scope", "ai-referral-analysis", "custom-dimensions"] },
+  { title: "Diagnose a change", keys: ["traffic-diagnosis", "content-performance", "bot-traffic-detection", "geo-device-segmentation", "channel-acquisition", "unassigned-traffic", "ga4-health-check"] },
+  { title: "Measure a channel", keys: ["ecommerce-analysis", "attribution-scope", "ai-referral-analysis", "campaign-utm-analysis", "custom-dimensions"] },
   { title: "Get the query right", keys: ["common-metric-names", "filter-structures", "compatible-combinations", "date-ranges", "ga4-limitations", "ua-to-ga4"] },
 ];
 
@@ -300,7 +302,7 @@ function groupTableBlock(groupKey, headingLabel) {
 // Every page already links to every other through the sidebar, which tells a
 // crawler nothing about which pages belong together.
 function relatedBlock(p) {
-  if (!["playbooks", "fields", "errors", "clients", "plugins"].includes(p.group)) return "";
+  if (!["playbooks", "knowledge", "fields", "errors", "clients", "plugins"].includes(p.group)) return "";
   const group = byGroup(p.group);
   const i = group.findIndex((x) => x.slug === p.slug);
   if (i < 0 || group.length < 2) return "";
@@ -317,6 +319,7 @@ function expand(html) {
     .replaceAll("{{VERSION}}", VERSION)
     .replace("<!--SKILLS-->", skillsBlock())
     .replace("<!--PLAYBOOKS-->", groupTableBlock("playbooks", "Playbook"))
+    .replace("<!--KNOWLEDGE-->", groupTableBlock("knowledge", "Question"))
     .replace("<!--FIELDS-->", groupTableBlock("fields", "GA4 API Field / Trap"))
     .replace("<!--ERRORS-->", groupTableBlock("errors", "Error"))
     .replace("<!--CLIENTS-->", clientsBlock())
@@ -350,13 +353,13 @@ function homeMarkdownTwin() {
   const docPages = pages.filter((p) => p.slug !== "/");
   return `# GA4 MCP Server
 
-> GA4 MCP server that validates every field before the query runs. Twelve tools, seventeen analytical skills. MIT, local, read-only.
+> GA4 MCP server that validates every field before the query runs. Twelve tools, twenty analytical skills. MIT, local, read-only.
 
 Canonical URL: ${SITE}/
 Version: v${VERSION}
 Repository: https://github.com/surendranb/google-analytics-mcp
 
-Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 13 more clients. Twelve tools, seventeen analytical skills, and a schema check that validates every field name against your property before the query runs.
+Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 13 more clients. Twelve tools, twenty analytical skills, and a schema check that validates every field name against your property before the query runs.
 
 ## 1-Line Universal Install
 
@@ -445,7 +448,7 @@ for (const p of pages) {
       body,
       sidebar: isFull ? null : sidebarFor(sidebarGroups.filter((g) => !g.onlyIn || g.onlyIn === p.group), p.slug),
       full: isFull,
-      active: p.slug.startsWith("/setup") ? "/setup/" : (p.slug.startsWith("/skills") || p.group === "playbooks" || p.group === "fields") ? "/skills/" : p.slug.startsWith("/ga4-mcp-for-") ? "/ga4-mcp-for-every-harness/" : p.slug.startsWith("/ga4-plugin") ? "/ga4-plugins/" : "",
+      active: p.slug.startsWith("/setup") ? "/setup/" : (p.slug.startsWith("/skills") || p.group === "playbooks" || p.group === "knowledge" || p.group === "fields") ? "/skills/" : p.slug.startsWith("/ga4-mcp-for-") ? "/ga4-mcp-for-every-harness/" : p.slug.startsWith("/ga4-plugin") ? "/ga4-plugins/" : "",
       type: p.slug === "/" ? "SoftwareApplication" : "TechArticle",
       faq: extractFaq(p.raw),
       updated: p.updated,
