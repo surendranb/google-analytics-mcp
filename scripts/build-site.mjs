@@ -562,10 +562,10 @@ const redirects = [
 ];
 writeFileSync(join(OUT, "_redirects"), redirects.join("\n") + "\n");
 
-// Keep AI coding tools able to fetch markdown twins while telling Googlebot not to index duplicate .md/txt twins.
+// Nothing is hidden from any crawler or agent: markdown twins, llms.txt and data files carry no noindex.
+// The HTML page names itself as the canonical copy, which is enough for search engines.
 const mdHeaders = `  Access-Control-Allow-Origin: *
   Content-Type: text/markdown; charset=utf-8
-  X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate`;
 
 writeFileSync(
@@ -587,19 +587,16 @@ ${mdHeaders}
 /llms.txt
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
-  X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate
 
 /llms-full.txt
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
-  X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate
 
 /data/*
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
-  X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/*
