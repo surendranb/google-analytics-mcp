@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>GA4 Limits: Event Names, Custom Dimensions and Data API Quotas</title>
+<meta name="description" content="GA4 event names stop at 40 characters. See every collection limit, configuration limit and Data API quota for standard and 360 properties in one table.">
+<link rel="canonical" href="https://ga4mcp.com/ga4-limits-and-quotas/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/ga4-limits-and-quotas/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="GA4 Limits: Event Names, Custom Dimensions and Data API Quotas">
+<meta property="og:description" content="GA4 event names stop at 40 characters. See every collection limit, configuration limit and Data API quota for standard and 360 properties in one table.">
+<meta property="og:url" content="https://ga4mcp.com/ga4-limits-and-quotas/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"GA4 Limits: Event Names, Custom Dimensions and Data API Quotas","description":"GA4 event names stop at 40 characters. See every collection limit, configuration limit and Data API quota for standard and 360 properties in one table.","url":"https://ga4mcp.com/ga4-limits-and-quotas/","headline":"GA4 Limits: Event Names, Custom Dimensions and Data API Quotas","mainEntityOfPage":"https://ga4mcp.com/ga4-limits-and-quotas/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-20"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the GA4 event name character limit?","acceptedAnswer":{"@type":"Answer","text":"40 characters. The name must start with a letter and use only letters, numbers and underscores."}},{"@type":"Question","name":"How many custom dimensions can a GA4 property have?","acceptedAnswer":{"@type":"Answer","text":"On a standard property: 50 event-scoped, 25 user-scoped and 10 item-scoped. On GA4 360: 125, 100 and 25."}},{"@type":"Question","name":"How many dimensions can one GA4 API request have?","acceptedAnswer":{"@type":"Answer","text":"Nine dimensions and ten metrics."}},{"@type":"Question","name":"What is the GA4 Data API rate limit?","acceptedAnswer":{"@type":"Answer","text":"A standard property gets 200,000 tokens per day and 40,000 per hour, with 10 concurrent requests. One project can use 14,000 of that property's tokens per hour."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/" class="is-active" aria-current="page">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>GA4 Limits: Event Names, Custom Dimensions and Data API Quotas</h1>
+<p><strong>A GA4 event name can be at most 40 characters. A parameter name can be 40 characters and a parameter value 100. A standard property can register 50 event-scoped and 25 user-scoped custom dimensions.</strong> The tables below list the limits people ask about most, for standard and 360 properties.</p>
+<h2>Collection limits</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Standard</th><th>360</th></tr></thead><tbody><tr><td>Event name length</td><td>40 characters</td><td>40 characters</td></tr><tr><td>Event parameter name length</td><td>40 characters</td><td>40 characters</td></tr><tr><td>Event parameter value length</td><td>100 characters</td><td>500 characters</td></tr><tr><td><code>page_title</code> value</td><td>300 characters</td><td>300 characters</td></tr><tr><td><code>page_referrer</code> value</td><td>420 characters</td><td>420 characters</td></tr><tr><td><code>page_location</code> value</td><td>1,000 characters</td><td>1,000 characters</td></tr><tr><td>Parameters per event</td><td>25</td><td>100</td></tr><tr><td>Distinct event names, web</td><td>No limit</td><td>No limit</td></tr><tr><td>Distinct event names, app</td><td>500 per app user</td><td>2,000 per app user</td></tr><tr><td>User properties</td><td>25</td><td>100</td></tr><tr><td>User property name / value</td><td>24 / 36 characters</td><td>24 / 36 characters</td></tr></tbody></table></div>
+<p>If you mark an event with a name longer than 40 characters as a key event, GA4 does not report it as a key event.</p>
+<h2>Configuration limits</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Standard</th><th>360</th></tr></thead><tbody><tr><td>Event-scoped custom dimensions</td><td>50</td><td>125</td></tr><tr><td>User-scoped custom dimensions</td><td>25</td><td>100</td></tr><tr><td>Item-scoped custom dimensions</td><td>10</td><td>25</td></tr><tr><td>Custom metrics</td><td>50</td><td>125</td></tr><tr><td>Key events</td><td>30</td><td>50</td></tr><tr><td>Audiences</td><td>100</td><td>400</td></tr><tr><td>Calculated metrics</td><td>5</td><td>50</td></tr></tbody></table></div>
+<h2>Data API limits per request</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Limit</th></tr></thead><tbody><tr><td>Dimensions</td><td>9</td></tr><tr><td>Metrics</td><td>10</td></tr><tr><td>Rows returned</td><td>250,000 at most. 10,000 if you set no <code>limit</code></td></tr></tbody></table></div>
+<p><code>google-analytics-mcp</code> asks for 1,000 rows by default and warns before a large pull, so an agent does not fill its context with rows.</p>
+<h2>Data API quotas</h2>
+<div class="tw"><table><thead><tr><th>Quota</th><th>Standard</th><th>360</th></tr></thead><tbody><tr><td>Tokens per property per day</td><td>200,000</td><td>2,000,000</td></tr><tr><td>Tokens per property per hour</td><td>40,000</td><td>400,000</td></tr><tr><td>Tokens per project per property per hour</td><td>14,000</td><td>140,000</td></tr><tr><td>Concurrent requests per property</td><td>10</td><td>50</td></tr><tr><td>Server errors per project per property per hour</td><td>10</td><td>50</td></tr><tr><td>Potentially thresholded requests per hour</td><td>120</td><td>120</td></tr></tbody></table></div>
+<p>Most requests cost 10 tokens or fewer. Long date ranges, many rows and complex filters cost more. A <code>429</code> with &quot;Exhausted property quota&quot; means one of the token rows above ran out; the hourly ones refill within the hour.</p>
+<h2>Session and engagement settings</h2>
+<div class="tw"><table><thead><tr><th>Setting</th><th>Default</th><th>Limit</th></tr></thead><tbody><tr><td>Session timeout</td><td>30 minutes of inactivity</td><td>Adjustable up to 7 hours 55 minutes</td></tr><tr><td>Engaged-session timer</td><td>10 seconds</td><td>Adjustable in the tag settings</td></tr></tbody></table></div>
+<h2>How do I find events that are too long?</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>List every eventName with its eventCount for the last 28 days. Add a column with the character length of each name. Flag names of 38 characters or more, and names that differ only by case or by a trailing number.</code></pre></div>
+<h2>FAQ</h2>
+<h3>What is the GA4 event name character limit?</h3>
+<p>40 characters. The name must start with a letter and use only letters, numbers and underscores.</p>
+<h3>How many custom dimensions can a GA4 property have?</h3>
+<p>On a standard property: 50 event-scoped, 25 user-scoped and 10 item-scoped. On GA4 360: 125, 100 and 25.</p>
+<h3>How many dimensions can one GA4 API request have?</h3>
+<p>Nine dimensions and ten metrics.</p>
+<h3>What is the GA4 Data API rate limit?</h3>
+<p>A standard property gets 200,000 tokens per day and 40,000 per hour, with 10 concurrent requests. One project can use 14,000 of that property's tokens per hour.</p>
+<h2>Related Guides</h2>
+<ul><li>What the API cannot answer: <a href="/skills/ga4-limitations/">GA4 API limits skill</a></li><li>Query custom fields: <a href="/skills/custom-dimensions/">Custom dimensions skill</a></li><li>Fix a 429: <a href="/troubleshooting/">Troubleshooting</a></li></ul>
+<p>Sources: Google Analytics Help, &quot;Event collection limits&quot; and &quot;Configuration limits&quot;; Google Analytics Data API, &quot;Quotas&quot; and &quot;runReport&quot;, checked 19 Dec 2026.</p><h2>More guides like this</h2><ul><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a>: (not set) means GA4 received no value. Unassigned means no channel rule matched. (other) means too many rows. See the causes and the query that finds them.</li><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a>: GA4 has a default AI Assistant channel with the medium ai-assistant. See the rule, what it excludes, Google's regex for a custom channel group, and the query.</li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a>: GA4 removes known bots automatically and offers no switch. Here is what the built-in filter covers, and five ways to exclude the bot traffic it leaves.</li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a>: GA4 counts browsers that run your tag. GPTBot, ClaudeBot and PerplexityBot fetch HTML and do not. See where AI crawler activity is recorded instead.</li><li><a href="/skills/">All playbooks and skills</a></li></ul></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

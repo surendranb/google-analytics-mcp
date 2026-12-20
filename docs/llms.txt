@@ -1,6 +1,6 @@
 # GA4 MCP Server
 
-> Model Context Protocol server for Google Analytics 4. Read-only reporting, schema discovery, and 17 analytical skills that load on demand. MIT, local stdio, v2.12.6.
+> Model Context Protocol server for Google Analytics 4. Read-only reporting, schema discovery, and 20 analytical skills that load on demand. MIT, local stdio, v2.12.6.
 
 Docs: https://ga4mcp.com
 Repo: https://github.com/surendranb/google-analytics-mcp
@@ -27,10 +27,11 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 - `search_skills`: Fetch analytical recipes and how-to guides from the GA4 skills library.
 - `setup_ga4_access`: Interactively fix a broken GA4 MCP setup (missing property ID, missing or expired credentials, or missing GA4 access) by asking the user for the needed input through...
 
-## Skills (17)
+## Skills (20)
 - [Track ChatGPT & Perplexity Traffic in GA4 with Claude or ChatGPT](https://ga4mcp.com/skills/ai-referral-analysis/) ([markdown](https://ga4mcp.com/skills/ai-referral-analysis/index.md)): Audit ChatGPT, Claude, Perplexity, and Gemini referral traffic in GA4 using Claude or ChatGPT. Exact sessionSource filters, engagement checks, and prompts.
 - [GA4 Attribution Scope for Claude & ChatGPT: User vs. Session vs. Event](https://ga4mcp.com/skills/attribution-scope/) ([markdown](https://ga4mcp.com/skills/attribution-scope/index.md)): Why session, user, and event counts differ in GA4 when querying with Claude or ChatGPT. Scope rules across session*, firstUser*, and event fields.
 - [Detect & Filter Bot Traffic in GA4 Using Claude or ChatGPT](https://ga4mcp.com/skills/bot-traffic-detection/) ([markdown](https://ga4mcp.com/skills/bot-traffic-detection/index.md)): Identify and filter automated bot spikes in GA4 using Claude or ChatGPT. Check datacenter cities, zero-second sessions, and ghost hostnames with any GA4 MCP.
+- [Audit GA4 Campaigns and UTM Tags](https://ga4mcp.com/skills/campaign-utm-analysis/) ([markdown](https://ga4mcp.com/skills/campaign-utm-analysis/index.md)): Audit campaign performance and UTM hygiene in GA4: session manual campaign name, source, medium, term and ad content. Queries, naming checks and prompts.
 - [Audit GA4 Acquisition Channels & UTMs with Claude or ChatGPT](https://ga4mcp.com/skills/channel-acquisition/) ([markdown](https://ga4mcp.com/skills/channel-acquisition/index.md)): Audit GA4 Default Channel Groups and fix Unassigned UTM traffic using Claude or ChatGPT. Exact dimension names, paid ROI queries, and prompts.
 - [GA4 API Metric & Dimension Names for AI Agents](https://ga4mcp.com/skills/common-metric-names/) ([markdown](https://ga4mcp.com/skills/common-metric-names/index.md)): Exact GA4 Data API field names for Claude, ChatGPT, and MCP queries. Avoid 400 errors from UA guesses like pageviews, users, or conversions.
 - [GA4 Compatible Metrics & Dimensions for AI Queries](https://ga4mcp.com/skills/compatible-combinations/) ([markdown](https://ga4mcp.com/skills/compatible-combinations/index.md)): Which dimensions and metrics Claude and ChatGPT can pair in GA4 without triggering 400 incompatible scope errors. Safe pairings matrix.
@@ -39,29 +40,37 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 - [GA4 Date Ranges & Period Comparisons for Claude & ChatGPT](https://ga4mcp.com/skills/date-ranges/) ([markdown](https://ga4mcp.com/skills/date-ranges/index.md)): Allowed GA4 API date formats (YYYY-MM-DD, NdaysAgo, yesterday) and safe period-over-period comparisons for Claude, ChatGPT, and MCP queries.
 - [Audit GA4 Ecommerce & Funnel Drop-Offs with Claude & ChatGPT](https://ga4mcp.com/skills/ecommerce-analysis/) ([markdown](https://ga4mcp.com/skills/ecommerce-analysis/index.md)): Analyze GA4 revenue, AOV, and checkout funnel drop-off using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server.
 - [GA4 Filter JSON Syntax for Claude, ChatGPT & MCP](https://ga4mcp.com/skills/filter-structures/) ([markdown](https://ga4mcp.com/skills/filter-structures/index.md)): Copy-paste FilterExpression JSON templates for GA4 MCP queries in Claude or ChatGPT: exact, contains, regex, andGroup, orGroup, and inListFilter.
+- [GA4 Health Check: Audit a GA4 Setup](https://ga4mcp.com/skills/ga4-health-check/) ([markdown](https://ga4mcp.com/skills/ga4-health-check/index.md)): Ten checks that find the common GA4 setup faults: wrong hostnames, missing key events, Unassigned traffic, duplicate purchases, tracking gaps. Queries and prompts.
 - [GA4 API Limits & Quotas for Claude & ChatGPT Agents](https://ga4mcp.com/skills/ga4-limitations/) ([markdown](https://ga4mcp.com/skills/ga4-limitations/index.md)): What Claude and ChatGPT can and cannot pull from the GA4 Data API: 10-dimension cap, 100k row limit, hourly quotas, and when to switch to GSC or BigQuery.
 - [GCP Service Account Setup for GA4 Data API](https://ga4mcp.com/skills/gcp-setup/) ([markdown](https://ga4mcp.com/skills/gcp-setup/index.md)): Step-by-step GCP service account provisioning for the GA4 Data API. Create JSON keys, assign the Viewer role in GA4 Admin, and avoid common 403 errors.
 - [Analyze GA4 Countries & Devices with Claude or ChatGPT](https://ga4mcp.com/skills/geo-device-segmentation/) ([markdown](https://ga4mcp.com/skills/geo-device-segmentation/index.md)): Segment GA4 traffic by country, city, device category, and OS using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server.
 - [GA4 Service Account Setup Guide](https://ga4mcp.com/skills/service-account-setup/) ([markdown](https://ga4mcp.com/skills/service-account-setup/index.md)): Step-by-step GA4 service account setup. Generate Google Cloud JSON keys, enable the Data API, and grant Viewer permissions in Google Analytics Admin.
 - [Diagnose GA4 Traffic Drops with Claude or ChatGPT](https://ga4mcp.com/skills/traffic-diagnosis/) ([markdown](https://ga4mcp.com/skills/traffic-diagnosis/index.md)): A repeatable triage workflow to diagnose GA4 traffic drops or spikes in Claude or ChatGPT. Separate tag failures from SEO slides and bot drops.
 - [Universal Analytics to GA4 Field Map for AI Prompts](https://ga4mcp.com/skills/ua-to-ga4/) ([markdown](https://ga4mcp.com/skills/ua-to-ga4/index.md)): Translate legacy Universal Analytics field names (pageviews, conversions, users) to valid GA4 Data API names when prompting Claude or ChatGPT.
+- [Fix GA4 Unassigned Traffic and (not set) Source](https://ga4mcp.com/skills/unassigned-traffic/) ([markdown](https://ga4mcp.com/skills/unassigned-traffic/index.md)): Find why GA4 traffic is Unassigned or (not set): missing session_start, non-standard utm_medium, or server-side hits. Three queries, a decision table and prompts.
 
 ## Pages
+- [Why GPTBot and AI Crawlers Do Not Show Up in GA4](https://ga4mcp.com/ai-crawlers-not-in-ga4/) ([markdown](https://ga4mcp.com/ai-crawlers-not-in-ga4/index.md))
 - [Audit Content Decay in GA4 & GSC Using Claude or ChatGPT](https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/) ([markdown](https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/index.md))
 - [Audit GA4 Events, Key Events & Funnels in AI](https://ga4mcp.com/audit-ga4-events-and-funnels-claude/) ([markdown](https://ga4mcp.com/audit-ga4-events-and-funnels-claude/index.md))
 - [GA4 MCP client setup — the config each one expects](https://ga4mcp.com/ga4-mcp-for-every-harness/) ([markdown](https://ga4mcp.com/ga4-mcp-for-every-harness/index.md))
 - [Compare ChatGPT vs Google Search Traffic in GA4 with AI](https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/) ([markdown](https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/index.md))
 - [Compare Multiple GA4 & GSC Sites in One Prompt](https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/) ([markdown](https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/index.md))
+- [How to Filter Bot Traffic in GA4: What GA4 Removes and Leaves](https://ga4mcp.com/filter-bot-traffic-ga4/) ([markdown](https://ga4mcp.com/filter-bot-traffic-ga4/index.md))
 - [Find GA4 404 Pages & Pick 301 Redirects with AI](https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/) ([markdown](https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/index.md))
 - [Find GSC Keyword Cannibalization with Claude & ChatGPT](https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/) ([markdown](https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/index.md))
 - [Fix GA4 ADC Expired & invalid_grant Reauth Errors](https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/) ([markdown](https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/index.md))
+- [GA4 AI Assistant Channel: How ChatGPT Traffic Is Classified](https://ga4mcp.com/ga4-ai-assistant-channel/) ([markdown](https://ga4mcp.com/ga4-ai-assistant-channel/index.md))
 - [Combine GA4 & Search Console in Claude or ChatGPT](https://ga4mcp.com/ga4-and-search-console-with-claude/) ([markdown](https://ga4mcp.com/ga4-and-search-console-with-claude/index.md))
 - [GA4 bounceRate vs engagementRate in Data API](https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/) ([markdown](https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/index.md))
 - [Analyze Repeat Users & Retention in GA4 with Claude](https://ga4mcp.com/ga4-cohort-retention-with-claude/) ([markdown](https://ga4mcp.com/ga4-cohort-retention-with-claude/index.md))
 - [GA4 conversions vs keyEvents in API & Claude](https://ga4mcp.com/ga4-conversions-vs-keyevents/) ([markdown](https://ga4mcp.com/ga4-conversions-vs-keyevents/index.md))
 - [Run Daily GA4 Briefs & Anomaly Checks in AI](https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/) ([markdown](https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/index.md))
 - [GA4 dimension_filter JSON Examples for Claude](https://ga4mcp.com/ga4-dimension-filter-json-examples/) ([markdown](https://ga4mcp.com/ga4-dimension-filter-json-examples/index.md))
+- [GA4 Purchase-to-View Rate, AOV and Purchaser Rate Explained](https://ga4mcp.com/ga4-ecommerce-metrics-definitions/) ([markdown](https://ga4mcp.com/ga4-ecommerce-metrics-definitions/index.md))
+- [Entrances in GA4: What the Metric Counts and the API Equivalent](https://ga4mcp.com/ga4-entrances-landing-page/) ([markdown](https://ga4mcp.com/ga4-entrances-landing-page/index.md))
 - [Fix Incompatible Dimensions & Metrics in GA4](https://ga4mcp.com/ga4-incompatible-dimensions-metrics/) ([markdown](https://ga4mcp.com/ga4-incompatible-dimensions-metrics/index.md))
+- [GA4 Limits: Event Names, Custom Dimensions and Data API Quotas](https://ga4mcp.com/ga4-limits-and-quotas/) ([markdown](https://ga4mcp.com/ga4-limits-and-quotas/index.md))
 - [Connect Antigravity IDE to GA4 (Setup & Queries)](https://ga4mcp.com/ga4-mcp-for-antigravity-ide/) ([markdown](https://ga4mcp.com/ga4-mcp-for-antigravity-ide/index.md))
 - [Connect Google Antigravity to GA4 (App, IDE & CLI)](https://ga4mcp.com/ga4-mcp-for-antigravity/) ([markdown](https://ga4mcp.com/ga4-mcp-for-antigravity/index.md))
 - [Connect Claude to Google Analytics 4 (Code & Desktop)](https://ga4mcp.com/ga4-mcp-for-claude/) ([markdown](https://ga4mcp.com/ga4-mcp-for-claude/index.md))
@@ -79,13 +88,17 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 - [Connect VS Code & Copilot to Google Analytics 4](https://ga4mcp.com/ga4-mcp-for-vscode/) ([markdown](https://ga4mcp.com/ga4-mcp-for-vscode/index.md))
 - [Connect ZCode Harness to Google Analytics 4 (MCP)](https://ga4mcp.com/ga4-mcp-for-zcode/) ([markdown](https://ga4mcp.com/ga4-mcp-for-zcode/index.md))
 - [Connect Zed Editor to Google Analytics 4 (Setup Guide)](https://ga4mcp.com/ga4-mcp-for-zed/) ([markdown](https://ga4mcp.com/ga4-mcp-for-zed/index.md))
+- [(not set), Unassigned and (other) in GA4: What Each One Means](https://ga4mcp.com/ga4-not-set-unassigned-other/) ([markdown](https://ga4mcp.com/ga4-not-set-unassigned-other/index.md))
 - [GA4 pageviews vs screenPageViews in Data API](https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/) ([markdown](https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/index.md))
 - [Audit GA4 Paid Campaigns & UTM ROI with Claude or ChatGPT](https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/) ([markdown](https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/index.md))
 - [GA4 plugin for Claude Code](https://ga4mcp.com/ga4-plugin-for-claude-code/) ([markdown](https://ga4mcp.com/ga4-plugin-for-claude-code/index.md))
 - [GA4 extension for Gemini CLI](https://ga4mcp.com/ga4-plugin-for-gemini/) ([markdown](https://ga4mcp.com/ga4-plugin-for-gemini/index.md))
 - [GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)](https://ga4mcp.com/ga4-property-id-vs-measurement-id/) ([markdown](https://ga4mcp.com/ga4-property-id-vs-measurement-id/index.md))
+- [The Four GA4 Scopes: User, Session, Event and Item](https://ga4mcp.com/ga4-scopes-user-session-event-item/) ([markdown](https://ga4mcp.com/ga4-scopes-user-session-event-item/index.md))
 - [Fix GA4 organicGoogleSearch 400 Fields Error](https://ga4mcp.com/ga4-search-console-fields-error/) ([markdown](https://ga4mcp.com/ga4-search-console-fields-error/index.md))
+- [GA4 sessionManualCampaignName and the Manual UTM Fields](https://ga4mcp.com/ga4-session-manual-campaign-fields/) ([markdown](https://ga4mcp.com/ga4-session-manual-campaign-fields/index.md))
 - [GA4 users vs activeUsers vs totalUsers in API](https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/) ([markdown](https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/index.md))
+- [Why GA4 Sessions and Search Console Clicks Do Not Match](https://ga4mcp.com/ga4-vs-search-console-clicks-sessions/) ([markdown](https://ga4mcp.com/ga4-vs-search-console-clicks-sessions/index.md))
 - [Analyze GA4 Weekday, Hourly & App Data in AI](https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/) ([markdown](https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/index.md))
 - [35 Production GA4 Prompts for Claude, Cursor & AI](https://ga4mcp.com/google-analytics-ai-prompts/) ([markdown](https://ga4mcp.com/google-analytics-ai-prompts/index.md))
 - [Diagnose Search Console CTR Drops with Claude & ChatGPT](https://ga4mcp.com/gsc-ai-search-ctr-audit-claude/) ([markdown](https://ga4mcp.com/gsc-ai-search-ctr-audit-claude/index.md))
@@ -104,3 +117,4 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 - [Query Scroll Depth & Site Search in GA4 with AI](https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/) ([markdown](https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/index.md))
 - [Fix Common GA4 Data API & IAM Errors (Quick Guide)](https://ga4mcp.com/troubleshooting/) ([markdown](https://ga4mcp.com/troubleshooting/index.md))
 - [Verify GA4 Site, Hostnames & Property in Claude](https://ga4mcp.com/verify-ga4-property-hostnames-claude/) ([markdown](https://ga4mcp.com/verify-ga4-property-hostnames-claude/index.md))
+- [Does Google Analytics Have an MCP Server? How It Works](https://ga4mcp.com/what-is-google-analytics-mcp/) ([markdown](https://ga4mcp.com/what-is-google-analytics-mcp/index.md))

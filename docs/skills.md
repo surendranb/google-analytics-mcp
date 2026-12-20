@@ -19,9 +19,13 @@ They work whether you run **`google-analytics-mcp`**, Google's official **`analy
 
 <!--PLAYBOOKS-->
 
-## Sixteen Built-In Agent Skills
+## Twenty Built-In Agent Skills
 
 <!--SKILLS-->
+
+## GA4 Knowledge: Plain Answers to Common Questions
+
+<!--KNOWLEDGE-->
 
 ## GA4 API Field & Syntax References
 

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>(not set), Unassigned and (other) in GA4: What Each One Means</title>
+<meta name="description" content="(not set) means GA4 received no value. Unassigned means no channel rule matched. (other) means too many rows. See the causes and the query that finds them.">
+<link rel="canonical" href="https://ga4mcp.com/ga4-not-set-unassigned-other/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/ga4-not-set-unassigned-other/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="(not set), Unassigned and (other) in GA4: What Each One Means">
+<meta property="og:description" content="(not set) means GA4 received no value. Unassigned means no channel rule matched. (other) means too many rows. See the causes and the query that finds them.">
+<meta property="og:url" content="https://ga4mcp.com/ga4-not-set-unassigned-other/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"(not set), Unassigned and (other) in GA4: What Each One Means","description":"(not set) means GA4 received no value. Unassigned means no channel rule matched. (other) means too many rows. See the causes and the query that finds them.","url":"https://ga4mcp.com/ga4-not-set-unassigned-other/","headline":"(not set), Unassigned and (other) in GA4: What Each One Means","mainEntityOfPage":"https://ga4mcp.com/ga4-not-set-unassigned-other/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-20"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does (not set) mean in GA4?","acceptedAnswer":{"@type":"Answer","text":"It is a placeholder GA4 uses when it received no information for a dimension."}},{"@type":"Question","name":"Why is so much of my traffic Unassigned?","acceptedAnswer":{"@type":"Answer","text":"Either the sessions lack a session_start event, so source and medium are (not set), or your links use medium values that match none of GA4's channel rules."}},{"@type":"Question","name":"Is Unassigned the same as Direct?","acceptedAnswer":{"@type":"Answer","text":"No. Direct means GA4 knows the visit had no referrer and no campaign. Unassigned means GA4 has source and medium values, or none at all, that fit no channel rule."}},{"@type":"Question","name":"Can I remove the (other) row?","acceptedAnswer":{"@type":"Answer","text":"Not with a setting. Reduce the number of distinct values in the request and the row disappears."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/" class="is-active" aria-current="page">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>(not set), Unassigned and (other) in GA4</h1>
+<p><strong>These three labels mean three different things. <code>(not set)</code> means GA4 received no value for that dimension. <code>Unassigned</code> means no default channel rule matched the source and medium. <code>(other)</code> means the table had more rows than GA4 keeps, so the small ones were grouped.</strong> None of them is a traffic source.</p>
+<div class="tw"><table><thead><tr><th>Label</th><th>Meaning</th><th>Most common cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>(not set)</code> on source / medium</td><td>The session has no <code>session_start</code> event</td><td>The Google tag does not fire on the Initialization trigger, or consent mode defaults are set wrongly</td><td>Fire the configuration tag first. Check consent mode</td></tr><tr><td><code>(not set)</code> on landing page</td><td>The session has no <code>page_view</code> event</td><td>Events sent without a page view: server-side hits, or a session that began with another event</td><td>Make sure a <code>page_view</code> starts each web session</td></tr><tr><td><code>(not set)</code> on a custom dimension</td><td>No value was sent, or it was registered less than 24 hours ago</td><td>Parameter missing on some events</td><td>Send the parameter with every relevant event</td></tr><tr><td><code>(not set)</code> on <code>source</code> / <code>medium</code> (no prefix)</td><td>The event is not a key event</td><td>Working as designed</td><td>Use <code>sessionSource</code> and <code>sessionMedium</code></td></tr><tr><td><code>Unassigned</code> channel</td><td>No channel rule matched</td><td>A <code>utm_medium</code> value GA4 does not recognise, or source and medium are <code>(not set)</code></td><td>Use standard medium values</td></tr><tr><td><code>(other)</code> row</td><td>Row limit of the table exceeded</td><td>A dimension with very many values, such as a URL with parameters</td><td>Use a narrower dimension or a filter</td></tr></tbody></table></div>
+<h2>How are (not set) and Unassigned connected?</h2>
+<p>When the session source and medium are <code>(not set)</code>, no channel rule can match, so the session is reported as <code>Unassigned</code>. A large Unassigned share therefore has two different roots: missing session data, or UTM values that GA4 cannot classify. The query below separates them.</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;sessionSourceMedium&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;userEngagementDuration&quot;],
+  &quot;date_range_start&quot;: &quot;28daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;,
+  &quot;dimension_filter&quot;: {
+    &quot;filter&quot;: {
+      &quot;fieldName&quot;: &quot;sessionDefaultChannelGroup&quot;,
+      &quot;stringFilter&quot;: { &quot;matchType&quot;: &quot;EXACT&quot;, &quot;value&quot;: &quot;Unassigned&quot; }
+    }
+  }
+}</code></pre></div>
+<p>Read the result this way:</p>
+<ul><li>Rows with <code>(not set)</code> and near-zero engagement: sessions with no <code>session_start</code>. This is a tagging or consent problem.</li><li>Rows with a real source and an odd medium, such as <code>newsletter / Email-Campaign</code> or <code>partner / banner_300</code>: a UTM naming problem. GA4's rules expect medium values like <code>email</code>, <code>cpc</code>, <code>social</code>, <code>affiliate</code>, <code>referral</code>, <code>display</code>.</li></ul>
+<h2>What does (other) hide?</h2>
+<p>Nothing is lost from the totals. GA4 keeps the most common values and sums the rest into one row. Google's guidance is to treat any dimension with more than 500 values as high-cardinality. To see inside the row, ask a narrower question: filter to one section of the site, or use <code>pagePath</code> in place of a URL with its query string.</p>
+<h2>Is &quot;data not available&quot; the same thing?</h2>
+<p>No. A report with no data usually has one of three causes: the date range is before the tag was installed, a data threshold is hiding small groups, or the property ID is wrong. Data thresholds are set by GA4 to stop a reader from identifying individuals. You cannot adjust them. They appear mostly when a report includes demographics or search query information.</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Show sessions by sessionDefaultChannelGroup for the last 28 days with each channel's share of the total. Then list the sessionSourceMedium values inside Unassigned, and for each one tell me whether it looks like a missing session_start or a non-standard utm_medium.</code></pre></div>
+<h2>FAQ</h2>
+<h3>What does (not set) mean in GA4?</h3>
+<p>It is a placeholder GA4 uses when it received no information for a dimension.</p>
+<h3>Why is so much of my traffic Unassigned?</h3>
+<p>Either the sessions lack a <code>session_start</code> event, so source and medium are <code>(not set)</code>, or your links use medium values that match none of GA4's channel rules.</p>
+<h3>Is Unassigned the same as Direct?</h3>
+<p>No. Direct means GA4 knows the visit had no referrer and no campaign. Unassigned means GA4 has source and medium values, or none at all, that fit no channel rule.</p>
+<h3>Can I remove the (other) row?</h3>
+<p>Not with a setting. Reduce the number of distinct values in the request and the row disappears.</p>
+<h2>Related Guides</h2>
+<ul><li>Step-by-step diagnosis: <a href="/skills/unassigned-traffic/">Unassigned traffic skill</a></li><li>Audit UTM values: <a href="/skills/campaign-utm-analysis/">Campaign and UTM analysis skill</a></li><li>Check the tag setup: <a href="/skills/ga4-health-check/">GA4 health check skill</a></li></ul>
+<p>Sources: Google Analytics Help, &quot;(not set)&quot;, &quot;Default channel group&quot;, &quot;(other) row&quot; and &quot;Data thresholds&quot;, checked 19 Dec 2026.</p><h2>More guides like this</h2><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a>: GA4 has a default AI Assistant channel with the medium ai-assistant. See the rule, what it excludes, Google's regex for a custom channel group, and the query.</li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a>: GA4 removes known bots automatically and offers no switch. Here is what the built-in filter covers, and five ways to exclude the bot traffic it leaves.</li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a>: GA4 counts browsers that run your tag. GPTBot, ClaudeBot and PerplexityBot fetch HTML and do not. See where AI crawler activity is recorded instead.</li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a>: GA4 uses four scopes: user, session, event and item. See what each one counts, which fields belong to it, and which combinations the Data API rejects.</li><li><a href="/skills/">All playbooks and skills</a></li></ul></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

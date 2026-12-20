@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-20",
   "version": "2.12.6",
-  "count": 17,
+  "count": 20,
   "skills": [
     {
       "slug": "ai-referral-analysis",
@@ -20,6 +20,12 @@
       "title": "Detect & Filter Bot Traffic in GA4 Using Claude or ChatGPT",
       "description": "Identify and filter automated bot spikes in GA4 using Claude or ChatGPT. Check datacenter cities, zero-second sessions, and ghost hostnames with any GA4 MCP.",
       "url": "https://ga4mcp.com/skills/bot-traffic-detection/"
+    },
+    {
+      "slug": "campaign-utm-analysis",
+      "title": "Audit GA4 Campaigns and UTM Tags",
+      "description": "Audit campaign performance and UTM hygiene in GA4: session manual campaign name, source, medium, term and ad content. Queries, naming checks and prompts.",
+      "url": "https://ga4mcp.com/skills/campaign-utm-analysis/"
     },
     {
       "slug": "channel-acquisition",
@@ -70,6 +76,12 @@
       "url": "https://ga4mcp.com/skills/filter-structures/"
     },
     {
+      "slug": "ga4-health-check",
+      "title": "GA4 Health Check: Audit a GA4 Setup",
+      "description": "Ten checks that find the common GA4 setup faults: wrong hostnames, missing key events, Unassigned traffic, duplicate purchases, tracking gaps. Queries and prompts.",
+      "url": "https://ga4mcp.com/skills/ga4-health-check/"
+    },
+    {
       "slug": "ga4-limitations",
       "title": "GA4 API Limits & Quotas for Claude & ChatGPT Agents",
       "description": "What Claude and ChatGPT can and cannot pull from the GA4 Data API: 10-dimension cap, 100k row limit, hourly quotas, and when to switch to GSC or BigQuery.",
@@ -104,6 +116,12 @@
       "title": "Universal Analytics to GA4 Field Map for AI Prompts",
       "description": "Translate legacy Universal Analytics field names (pageviews, conversions, users) to valid GA4 Data API names when prompting Claude or ChatGPT.",
       "url": "https://ga4mcp.com/skills/ua-to-ga4/"
+    },
+    {
+      "slug": "unassigned-traffic",
+      "title": "Fix GA4 Unassigned Traffic and (not set) Source",
+      "description": "Find why GA4 traffic is Unassigned or (not set): missing session_start, non-standard utm_medium, or server-side hits. Three queries, a decision table and prompts.",
+      "url": "https://ga4mcp.com/skills/unassigned-traffic/"
     }
   ]
 }

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>Fix GA4 Unassigned Traffic and (not set) with Claude or ChatGPT</title>
+<meta name="description" content="Find why GA4 traffic is Unassigned or (not set): missing session_start, non-standard utm_medium, or server-side hits. Three queries, a decision table and…">
+<link rel="canonical" href="https://ga4mcp.com/skills/unassigned-traffic/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/skills/unassigned-traffic/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="Fix GA4 Unassigned Traffic and (not set) with Claude or ChatGPT">
+<meta property="og:description" content="Find why GA4 traffic is Unassigned or (not set): missing session_start, non-standard utm_medium, or server-side hits. Three queries, a decision table and…">
+<meta property="og:url" content="https://ga4mcp.com/skills/unassigned-traffic/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Fix GA4 Unassigned Traffic and (not set) with Claude or ChatGPT","description":"Find why GA4 traffic is Unassigned or (not set): missing session_start, non-standard utm_medium, or server-side hits. Three queries, a decision table and…","url":"https://ga4mcp.com/skills/unassigned-traffic/","headline":"Fix GA4 Unassigned Traffic and (not set) with Claude or ChatGPT","mainEntityOfPage":"https://ga4mcp.com/skills/unassigned-traffic/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-20"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my GA4 traffic Unassigned?","acceptedAnswer":{"@type":"Answer","text":"No default channel rule matched. Either source and medium are (not set) because the session has no session_start event, or the link uses a utm_medium value that GA4 does not recognise."}},{"@type":"Question","name":"How do I fix Unassigned traffic in GA4?","acceptedAnswer":{"@type":"Answer","text":"Make the Google tag fire before other events so each session has a session_start, and use standard utm_medium values on every tagged link. The fix applies to new data; past sessions keep their label."}},{"@type":"Question","name":"Is Unassigned the same as Direct?","acceptedAnswer":{"@type":"Answer","text":"No. Direct has no referrer and no campaign. Unassigned has values that fit no rule, or no values because the session start is missing. Background: (not set), Unassigned and (other) in GA4."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">Skills</p><ul><li><a href="/skills/">All skills</a></li><li><a href="/skills/ai-referral-analysis/">Track ChatGPT &amp; Perplexity Traffic in GA4 with Claude or ChatGPT</a></li><li><a href="/skills/attribution-scope/">GA4 Attribution Scope for Claude &amp; ChatGPT: User vs. Session vs. Event</a></li><li><a href="/skills/bot-traffic-detection/">Detect &amp; Filter Bot Traffic in GA4 Using Claude or ChatGPT</a></li><li><a href="/skills/campaign-utm-analysis/">Audit GA4 Campaigns and UTM Tags</a></li><li><a href="/skills/channel-acquisition/">Audit GA4 Acquisition Channels &amp; UTMs with Claude or ChatGPT</a></li><li><a href="/skills/common-metric-names/">GA4 API Metric &amp; Dimension Names for AI Agents</a></li><li><a href="/skills/compatible-combinations/">GA4 Compatible Metrics &amp; Dimensions for AI Queries</a></li><li><a href="/skills/content-performance/">Audit GA4 Content Performance with Claude &amp; ChatGPT</a></li><li><a href="/skills/custom-dimensions/">Query GA4 Custom Dimensions with Claude &amp; ChatGPT</a></li><li><a href="/skills/date-ranges/">GA4 Date Ranges &amp; Period Comparisons for Claude &amp; ChatGPT</a></li><li><a href="/skills/ecommerce-analysis/">Audit GA4 Ecommerce &amp; Funnel Drop-Offs with Claude &amp; ChatGPT</a></li><li><a href="/skills/filter-structures/">GA4 Filter JSON Syntax for Claude, ChatGPT &amp; MCP</a></li><li><a href="/skills/ga4-health-check/">GA4 Health Check: Audit a GA4 Setup</a></li><li><a href="/skills/ga4-limitations/">GA4 API Limits &amp; Quotas for Claude &amp; ChatGPT Agents</a></li><li><a href="/skills/gcp-setup/">GCP Service Account Setup for GA4 Data API</a></li><li><a href="/skills/geo-device-segmentation/">Analyze GA4 Countries &amp; Devices with Claude or ChatGPT</a></li><li><a href="/skills/service-account-setup/">GA4 Service Account Setup Guide</a></li><li><a href="/skills/traffic-diagnosis/">Diagnose GA4 Traffic Drops with Claude or ChatGPT</a></li><li><a href="/skills/ua-to-ga4/">Universal Analytics to GA4 Field Map for AI Prompts</a></li><li><a href="/skills/unassigned-traffic/" class="is-active" aria-current="page">Fix GA4 Unassigned Traffic and (not set) Source</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><p class="eyebrow">Agent skill</p><h1>Fix GA4 Unassigned Traffic and (not set) Source</h1><p><strong>Unassigned is the channel GA4 uses when no default channel rule matches a session's source and medium.</strong> It has two roots. Either the session has no source at all, because the <code>session_start</code> event is missing and source and medium are <code>(not set)</code>. Or the session has a source and a medium, and the medium is a value GA4's rules do not know. This skill separates the two and names the fix for each. It works with <code>google-analytics-mcp</code> and Google's official <code>analytics-mcp</code>.</p>
+<h2>When to use</h2>
+<ul><li>Unassigned is in the top five channels</li><li><code>(not set)</code> appears as a source, a medium, or a landing page</li><li>A campaign you ran is missing from Email, Paid Social, or Paid Search</li><li>Direct or Unassigned grew after a tag, consent, or checkout change</li></ul>
+<h2>Decision Table</h2>
+<div class="tw"><table><thead><tr><th>What the rows look like</th><th>Root cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>(not set)</code> source and medium, almost no engagement</td><td>Session has no <code>session_start</code>. The Google tag did not fire first, or consent mode defaults are wrong</td><td>Fire the configuration tag on the Initialization trigger. Review consent mode</td></tr><tr><td>Real source, unusual medium (<code>Email-Blast</code>, <code>banner</code>, <code>push</code>)</td><td><code>utm_medium</code> matches no channel rule</td><td>Use standard mediums: <code>email</code>, <code>cpc</code>, <code>social</code>, <code>paid_social</code>, <code>affiliate</code>, <code>referral</code>, <code>display</code></td></tr><tr><td>Real source, medium <code>(not set)</code></td><td>Link has <code>utm_source</code> and no <code>utm_medium</code></td><td>Add <code>utm_medium</code> to every tagged link</td></tr><tr><td><code>(not set)</code> landing page with events</td><td>Session started without a <code>page_view</code>: server-side or app events</td><td>Send a <code>page_view</code> first, or report these sessions separately</td></tr><tr><td>Unassigned began on one date</td><td>A release changed the tag, the consent banner, or a redirect that strips parameters</td><td>Compare the day before and after by <code>hostName</code> and <code>landingPage</code></td></tr></tbody></table></div>
+<hr>
+<h2>Step 1 — Size it</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionDefaultChannelGroup&quot;]
+metrics: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;keyEvents&quot;]
+date_range: last 28 days</code></pre></div>
+<p>Compute Unassigned as a share of total sessions from the response totals. A small share is normal. If it is one of your larger channels, continue.</p>
+<h2>Step 2 — Split it by source and medium</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionSourceMedium&quot;]
+metrics: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;userEngagementDuration&quot;]
+dimension_filter: sessionDefaultChannelGroup EXACT &quot;Unassigned&quot;
+date_range: last 28 days
+order_by: sessions DESC</code></pre></div>
+<p>Sort each row into the decision table. <code>(not set)</code> rows are a tagging problem. Rows with a real source are a naming problem.</p>
+<h2>Step 3 — Read the raw UTM values</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionManualSource&quot;, &quot;sessionManualMedium&quot;, &quot;sessionManualCampaignName&quot;]
+metrics: [&quot;sessions&quot;]
+dimension_filter: sessionDefaultChannelGroup EXACT &quot;Unassigned&quot;
+date_range: last 28 days</code></pre></div>
+<p>These fields hold exactly what was typed into the links. List each distinct <code>sessionManualMedium</code> and the standard value it should become.</p>
+<h2>Step 4 — Find when it started</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;date&quot;]
+metrics: [&quot;sessions&quot;]
+dimension_filter: sessionDefaultChannelGroup EXACT &quot;Unassigned&quot;
+date_range: last 90 days</code></pre></div>
+<p>A step change on one date points to a release. A constant level points to link naming.</p>
+<hr>
+<h2>What to Report</h2>
+<ul><li>Unassigned share of sessions, and the share that is <code>(not set)</code> against the share with a real source</li><li>A table of each non-standard medium, its sessions, and the value to use</li><li>The date the problem started, if there is one</li><li>The channel each group belongs to, so the reader can restate the channel totals</li></ul>
+<h2>Three Prompts to Ask Your AI Agent</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>1. &quot;What share of sessions was Unassigned in the last 28 days? List the sessionSourceMedium values inside it and say for each whether it is a missing session_start or a non-standard utm_medium.&quot;
+
+2. &quot;List every sessionManualMedium value from the last 90 days with its sessions. Mark the ones that match no GA4 default channel rule and suggest the standard value.&quot;
+
+3. &quot;Plot Unassigned sessions by date for the last 90 days. Tell me the date it changed, and compare hostName and landingPage for the week before and the week after.&quot;</code></pre></div>
+<h2>How to Check Manually in the GA4 Console</h2>
+<ol><li>Open <strong>Reports → Acquisition → Traffic acquisition</strong>.</li><li>Click the <strong>Unassigned</strong> row filter, or search the table for <code>Unassigned</code>.</li><li>Add the secondary dimension <strong>Session source / medium</strong>.</li><li>Read the rows against the decision table above.</li></ol>
+<h2>FAQ</h2>
+<h3>Why is my GA4 traffic Unassigned?</h3>
+<p>No default channel rule matched. Either source and medium are <code>(not set)</code> because the session has no <code>session_start</code> event, or the link uses a <code>utm_medium</code> value that GA4 does not recognise.</p>
+<h3>How do I fix Unassigned traffic in GA4?</h3>
+<p>Make the Google tag fire before other events so each session has a <code>session_start</code>, and use standard <code>utm_medium</code> values on every tagged link. The fix applies to new data; past sessions keep their label.</p>
+<h3>Is Unassigned the same as Direct?</h3>
+<p>No. Direct has no referrer and no campaign. Unassigned has values that fit no rule, or no values because the session start is missing.</p>
+<p>Background: <a href="/ga4-not-set-unassigned-other/">(not set), Unassigned and (other) in GA4</a>.</p></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

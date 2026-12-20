@@ -3,6 +3,69 @@ Version 2.12.6, updated 2026-12-20. https://ga4mcp.com
 
 
 
+# Why GPTBot and AI Crawlers Do Not Show Up in GA4
+URL: https://ga4mcp.com/ai-crawlers-not-in-ga4/
+
+
+# Why GPTBot and AI Crawlers Do Not Show Up in GA4
+
+**GA4 records an event only when a browser loads your page and runs the Google tag. AI crawlers such as GPTBot, ClaudeBot and PerplexityBot request the HTML and do not run JavaScript, so they never create a GA4 event.** AI activity reaches your site in two separate ways, and only one of them is visible in GA4.
+
+| What happens | Example user agents | Runs your GA4 tag? | Where you can see it |
+| --- | --- | --- | --- |
+| A crawler builds a search or training index | `GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended` | No | Server or CDN logs |
+| An assistant fetches a page to answer one user's question | `ChatGPT-User`, `Claude-User`, `Perplexity-User` | No | Server or CDN logs |
+| A person clicks a link inside an AI answer | A normal browser | Yes | GA4, in the [AI Assistant channel](/ga4-ai-assistant-channel/) |
+
+## So what does GA4 show for AI?
+
+Only the third row: human visits that arrive from an assistant. GA4 classifies them under the **AI Assistant** default channel when the referrer matches Google's list of assistants. The crawl and the live fetch are invisible to GA4 by design.
+
+This matters when you read the numbers. A page can be fetched by an assistant hundreds of times and receive only a few GA4 sessions, because most people read the answer and do not click.
+
+## Where do I measure crawler and fetch activity?
+
+Use the layer that sees every HTTP request:
+
+1. **CDN or server logs.** Group requests by user agent and by path. This is the complete record.
+2. **Your CDN's bot report.** Cloudflare, for example, lists requests per AI crawler for each zone.
+3. **Search Console.** It reports Googlebot crawling and Google's generative AI features. It does not report other companies' crawlers.
+
+Check the network owner as well as the name. A request that calls itself `Claude-SearchBot` and asks for `/.env` from a cloud hosting address is a scanner that copied the name.
+
+## Can I force crawlers into GA4?
+
+You can send server-side events with the Measurement Protocol, but think before you do. Crawler hits inside GA4 inflate users and sessions, break engagement rates, and mix two different things: reach among machines and visits by people. Keep crawler counts in logs, and keep GA4 for people.
+
+## How do I connect the two numbers?
+
+Put them side by side for the same pages and dates:
+
+```text
+For the last 28 days, list sessions by landingPagePlusQueryString where sessionDefaultChannelGroup is "AI Assistant". I will paste the AI crawler fetch counts per path from our CDN logs. Join the two lists by path and show fetches, sessions, and sessions per 100 fetches.
+```
+
+A page with many fetches and few sessions is being used as a source. A page with sessions and no fetches is being found another way.
+
+## FAQ
+
+### Why is GPTBot traffic not in my GA4 reports?
+GPTBot does not execute JavaScript, so the Google tag never fires. GA4 also excludes known bots automatically. Look in your server or CDN logs.
+
+### Does blocking GPTBot change my GA4 numbers?
+Not directly. Crawlers were never counted. Blocking can reduce how often assistants cite you, which can reduce the human visits that GA4 does count.
+
+### Is ChatGPT-User a bot or a person?
+It is a fetch made by ChatGPT on behalf of one person's request. It is not a browser, so it does not appear in GA4. If that person then clicks your link, the click appears as a normal session.
+
+## Related Guides
+
+- The channel GA4 uses for assistant clicks: [GA4 AI Assistant channel](/ga4-ai-assistant-channel/)
+- Measure the visits you can see: [AI referral analysis skill](/skills/ai-referral-analysis/)
+- Remove bots that do run your tag: [Filter bot traffic in GA4](/filter-bot-traffic-ga4/)
+
+
+
 # Audit Content Decay in GA4 & GSC Using Claude or ChatGPT
 URL: https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/
 
@@ -295,6 +358,91 @@ Domain properties aggregate `www`, apex, HTTP, and HTTPS traffic under one view 
 
 
 
+# How to Filter Bot Traffic in GA4: What GA4 Removes and Leaves
+URL: https://ga4mcp.com/filter-bot-traffic-ga4/
+
+
+# How to Filter Bot Traffic in GA4
+
+**GA4 excludes known bots and spiders automatically. You cannot turn that filter off, and you cannot see how much it removed.** It works from Google's own research and the IAB International Spiders and Bots List. Anything not on that list, such as a headless-browser scraper or a script that fires your measurement ID, stays in your reports until you remove it yourself.
+
+| Method | Removes | Permanent? | Where |
+| --- | --- | --- | --- |
+| Known-bot exclusion | Bots on the IAB list and Google's own list | Yes, before processing | Automatic. No setting |
+| Web hostname data filter | Hits sent from domains that are not yours | Yes | Admin > Data collection and modification > Data filters |
+| Internal traffic data filter | Your office, VPN, or test IP ranges | Yes | Same screen, plus an internal traffic rule on the data stream |
+| Developer traffic data filter | Debug-mode devices | Yes | Same screen |
+| Report or API filter | Any pattern you can describe with a dimension | No. The data stays; the report hides it | Report filter, Exploration segment, or `dimension_filter` in the Data API |
+| Block at the edge | Requests that never should load the page | Yes, the tag never fires | CDN or firewall rule |
+
+## What does the built-in filter miss?
+
+Three patterns are common:
+
+1. **Scrapers that run a real browser.** They load your tag like a person does. They show as sessions with almost no engagement time, often from one cloud datacenter city.
+2. **Ghost hits.** A script sends events to your measurement ID without visiting your site. The `hostName` value is wrong or `(not set)`.
+3. **Referral spam.** A source you never heard of sends sessions with zero engaged sessions.
+
+## How do data filters behave?
+
+Read this before you activate one, because the effect cannot be undone.
+
+- A data filter works from the moment you create it. It does not change historical data.
+- Once a filter is **Active**, excluded data is never processed. It is not in GA4 and not in BigQuery.
+- A filter has three states. **Testing**: GA4 tags matching data with the "Test data filter name" dimension and still keeps it. **Active**: GA4 drops matching data. **Inactive**: GA4 ignores the filter.
+- A filter can take 24 to 36 hours to apply.
+
+Start every filter in Testing. Check the tagged rows for a few days. Then activate it.
+
+## How do I exclude bots at query time instead?
+
+A query-time filter is safe because it removes nothing. Use it when you want a clean number today.
+
+```json
+{
+  "dimensions": ["sessionSourceMedium"],
+  "metrics": ["sessions", "engagedSessions", "userEngagementDuration"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "hostName",
+      "stringFilter": { "matchType": "EXACT", "value": "www.example.com" }
+    }
+  }
+}
+```
+
+Then drop the rows where `engagedSessions` is `0` and `sessions` is high. Report both numbers: the total and the total without those rows. A reader should see what you removed.
+
+```text
+Pull sessions, engagedSessions and userEngagementDuration by sessionSourceMedium and city for the last 28 days, limited to our own hostName. List every row with more than 50 sessions and zero engaged sessions. Give me total sessions with and without those rows.
+```
+
+## FAQ
+
+### Can I turn off GA4's bot filtering?
+No. Known bot traffic exclusion is automatic in every GA4 property. Google states that you cannot disable it or see how much traffic it excluded.
+
+### Does GA4 have a "bot filtering" checkbox like Universal Analytics?
+No. Universal Analytics had a view setting named "Exclude all hits from known bots and spiders". GA4 applies the same kind of exclusion to every property with no setting.
+
+### Will a data filter clean up last month's numbers?
+No. Data filters apply from creation forward. For past data, filter at query time with a hostname, source, or engagement condition.
+
+### Is it safe to delete every session with zero engagement?
+No. People bounce too. Look for a cluster: one source, one city, or one hostname with many sessions and no engagement. Remove the cluster, not every short visit.
+
+## Related Guides
+
+- Find the bots first: [Bot traffic detection skill](/skills/bot-traffic-detection/)
+- Check which hostnames send data: [Verify GA4 hostnames](/verify-ga4-property-hostnames-claude/)
+- Crawlers that never reach GA4: [Why GPTBot is not in GA4](/ai-crawlers-not-in-ga4/)
+
+Sources: Google Analytics Help, "Known bot-traffic exclusion" and "Data filters", checked 19 Dec 2026.
+
+
+
 # Find GA4 404 Pages & Pick 301 Redirects with AI
 URL: https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/
 
@@ -495,6 +643,92 @@ An old `GOOGLE_APPLICATION_CREDENTIALS` environment variable overrides your refr
 
 ### How often do `gcloud` ADC user tokens expire?
 Google Workspace admins typically enforce reauthentication every `24 hours` to `14 days`, which breaks background automation unless you switch to a GCP Service Account JSON key.
+
+
+
+# GA4 AI Assistant Channel: How ChatGPT Traffic Is Classified
+URL: https://ga4mcp.com/ga4-ai-assistant-channel/
+
+
+# GA4 AI Assistant Channel: How ChatGPT, Gemini and Perplexity Traffic Is Classified
+
+**GA4 has a default channel named "AI Assistant". When a visit's referrer matches Google's list of AI assistants, GA4 sets the medium to `ai-assistant`, sets the campaign to `(ai-assistant)`, and puts the session in that channel.** Google added it on 13 May 2026. Before that date the same visits sat in Referral.
+
+| Field | Value for an assistant visit | API name |
+| --- | --- | --- |
+| Channel group | `AI Assistant` | `sessionDefaultChannelGroup`, `sessionPrimaryChannelGroup` |
+| Medium | `ai-assistant` | `sessionMedium` |
+| Source | The assistant's domain, for example `chatgpt.com`, `gemini.google.com`, `perplexity.ai` | `sessionSource` |
+| Campaign | `(ai-assistant)` | `sessionCampaignName` |
+
+## What does the channel include and exclude?
+
+Google describes it as the channel for users who arrive "from sources like ChatGPT, Gemini, Deepseek, Copilot, or Grok". It **excludes Google's AI Overviews and AI Mode**. Clicks from those features are Google Search clicks and stay in Organic Search. Search Console reports them in its generative AI performance report.
+
+Google does not publish the full referrer list. Check which sources your own property received:
+
+```json
+{
+  "dimensions": ["sessionSource"],
+  "metrics": ["sessions", "engagedSessions", "keyEvents"],
+  "date_range_start": "90daysAgo",
+  "date_range_end": "yesterday",
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "sessionMedium",
+      "stringFilter": { "matchType": "EXACT", "value": "ai-assistant" }
+    }
+  }
+}
+```
+
+## How do I see assistant traffic before 13 May 2026?
+
+Filter by source, because the medium was `referral` then. This is also the way to catch an assistant that Google's list does not cover yet.
+
+```text
+Show sessions and engagedSessions by month and sessionSourceMedium for the last 12 months, for sources that contain chatgpt, openai, perplexity, claude, gemini, copilot, deepseek or grok. Mark the rows before and after 13 May 2026 so I can see the medium change from referral to ai-assistant.
+```
+
+When you build a trend across that date, add the two periods together. Do not read the change of medium as growth.
+
+## Do I still need a custom channel group?
+
+Use one when you want a definition you control, or one that reaches back in time. Custom channel groups apply to reports retroactively. Google's help page gives this example for a channel named "AI assistants":
+
+```text
+^.*ai|.*\.openai.*|.*chatgpt.*|.*gemini.*|.*gpt.*|.*copilot.*|.*perplexity.*|.*google.*bard.*|.*bard.*google.*|.*bard.*|.*.*gemini.*google.*$
+```
+
+Steps in GA4: Admin > Data display > Channel groups > create a group > add a channel > set a condition that matches this regex > move the channel above Referral. Google notes that you should update the regex when assistants or their URLs change.
+
+Two cautions. The pattern has no `claude` token; it matches `claude.ai` only through the leading `^.*ai`. That same leading pattern can match unrelated sources that end in "ai". Test it against your own source list before you trust the total.
+
+## Why is some assistant traffic still in Direct?
+
+GA4 needs a referrer to classify a visit. When a click arrives without one, GA4 has nothing to match and files the session under Direct. Links opened from a desktop or mobile app, and links copied from an answer and pasted into a browser, often arrive that way. A rise in Direct sessions that land on deep pages, in step with a rise in AI Assistant sessions, is a sign of this.
+
+## FAQ
+
+### What regex matches ChatGPT, Perplexity, Gemini, Claude and Copilot sources in GA4?
+For the default channel you do not need one: filter `sessionMedium` exactly equal to `ai-assistant`. For a custom channel group, start from Google's published pattern above and add `.*claude.*` explicitly.
+
+### Does the AI Assistant channel include AI Overviews?
+No. Google states that the channel excludes AI Overviews and AI Mode. Those clicks are counted as Organic Search.
+
+### How do I check Perplexity referral traffic only?
+Filter `sessionSource` to values that contain `perplexity`. Use the source, not the channel, when you want one assistant.
+
+### Is the channel retroactive?
+The default channel applies from its release. Data before 13 May 2026 keeps its old classification. A custom channel group is retroactive.
+
+## Related Guides
+
+- Run the full analysis: [AI referral analysis skill](/skills/ai-referral-analysis/)
+- Compare assistants with search: [ChatGPT vs Google Search in GA4](/compare-chatgpt-vs-google-search-ga4/)
+- Crawlers GA4 cannot see: [Why GPTBot is not in GA4](/ai-crawlers-not-in-ga4/)
+
+Sources: Google Analytics Help, "Default channel group", "What's new" (13 May 2026) and "Custom channel groups", checked 19 Dec 2026.
 
 
 
@@ -936,6 +1170,157 @@ Use `inListFilter` with a `"values": [...]` array inside `"filter"`, keeping req
 
 
 
+# GA4 Purchase-to-View Rate, AOV and Purchaser Rate Explained
+URL: https://ga4mcp.com/ga4-ecommerce-metrics-definitions/
+
+
+# GA4 Ecommerce Metrics: Purchase-to-View Rate, Average Purchase Revenue and Purchaser Rate
+
+**Purchase-to-view rate is the number of users who purchased a product divided by the number of users who viewed the same product. It is a per-product, user-based rate, not a site conversion rate.** GA4 has several ecommerce ratios that sound alike. The table gives each one its exact definition and API name.
+
+| UI name | API name | Definition | Read it with |
+| --- | --- | --- | --- |
+| Purchase-to-view rate | `purchaseToViewRate` | Users who purchased a product ÷ users who viewed that product | `itemName`, `itemCategory` |
+| Cart-to-view rate | `cartToViewRate` | Users who added a product to cart ÷ users who viewed that product | `itemName`, `itemCategory` |
+| Purchaser rate | `purchaserRate` | Share of active users who made at least one purchase | `sessionDefaultChannelGroup`, `deviceCategory`, `date` |
+| Average purchase revenue | `averagePurchaseRevenue` | Average purchase revenue across the transaction group of events. This is GA4's average order value | `date`, `sessionDefaultChannelGroup` |
+| ARPPU | `averagePurchaseRevenuePerPayingUser` | Purchase revenue per active user who logged a purchase | `date`, `country` |
+| ARPU | `averageRevenuePerUser` | Total revenue per active user. Includes ad revenue | `date`, `country` |
+| Ecommerce purchases | `ecommercePurchases` | Count of `purchase` events | Session dimensions |
+| Transactions | `transactions` | Count of transaction events with purchase revenue, including refunds | Session dimensions |
+| Total purchasers | `totalPurchasers` | Users who logged a purchase event in the period | Session or user dimensions |
+| First time purchasers | `firstTimePurchasers` | Users who completed their first purchase | Session or user dimensions |
+
+All the rate metrics come back as fractions. `0.0312` means 3.12%.
+
+## Which one is "conversion rate"?
+
+GA4 has no single field with that name. Pick the one that fits the question:
+
+- **Share of visits that bought:** divide `ecommercePurchases` by `sessions`, or mark `purchase` as a key event and read `sessionKeyEventRate`.
+- **Share of people who bought:** `purchaserRate`.
+- **Share of product viewers who bought that product:** `purchaseToViewRate`.
+
+Say which one you used. The three numbers can differ by a factor of ten on the same store.
+
+## How do I find average order value?
+
+Read `averagePurchaseRevenue`. To check it, divide `purchaseRevenue` by `transactions` for the same period; the two should agree closely.
+
+```json
+{
+  "dimensions": ["sessionDefaultChannelGroup"],
+  "metrics": ["purchaseRevenue", "transactions", "averagePurchaseRevenue", "purchaserRate"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+Read the store-wide value from the response `totals`. Do not average the channel rows: a rate is not additive.
+
+## Which fields cannot go in the same request?
+
+Item dimensions and session metrics. `itemName` with `sessions` fails. Run product questions (`itemName` with `itemsViewed`, `itemsAddedToCart`, `itemsPurchased`, `itemRevenue`, `purchaseToViewRate`) separately from channel questions.
+
+```text
+Request 1: itemsViewed, itemsAddedToCart, itemsPurchased, itemRevenue, cartToViewRate and purchaseToViewRate by itemName, last 28 days, top 25 by itemRevenue.
+Request 2: purchaseRevenue, transactions, averagePurchaseRevenue and purchaserRate by sessionDefaultChannelGroup, same dates.
+List products with many views and a purchaseToViewRate below half the store median, and the channel with the highest averagePurchaseRevenue.
+```
+
+## FAQ
+
+### What is purchase-to-view rate in GA4?
+The number of users who purchased a product divided by the number of users who viewed the same product. The API name is `purchaseToViewRate`.
+
+### What is average purchase revenue in GA4?
+The average revenue per transaction. It is GA4's average order value. The API name is `averagePurchaseRevenue`.
+
+### How do I get ecommerce conversion rate from the GA4 API?
+Divide `ecommercePurchases` by `sessions` for a session-based rate, or read `purchaserRate` for a user-based rate.
+
+### Why is purchaseToViewRate empty?
+The property does not send `view_item` and `purchase` events with an `items` array, or the request has no item dimension to group by.
+
+## Related Guides
+
+- Full store analysis: [Ecommerce analysis skill](/skills/ecommerce-analysis/)
+- Why item and session fields clash: [The four GA4 scopes](/ga4-scopes-user-session-event-item/)
+- Key events and rates: [conversions vs keyEvents](/ga4-conversions-vs-keyevents/)
+
+Source: Google Analytics Data API, "API dimensions and metrics", checked 19 Dec 2026.
+
+
+
+# Entrances in GA4: What the Metric Counts and the API Equivalent
+URL: https://ga4mcp.com/ga4-entrances-landing-page/
+
+
+# Entrances in GA4: What It Counts and How to Get It from the API
+
+**Entrances is the number of times the first event of a session happened on a page or screen. It is available in the GA4 interface, in reports and Explorations. The Data API has no `entrances` metric.** In the API, read `sessions` by `landingPage` to answer the same question.
+
+| Question | In the GA4 interface | In the Data API |
+| --- | --- | --- |
+| How many visits started on this page? | Entrances, with the Page path dimension | `sessions` by `landingPage` or `landingPagePlusQueryString` |
+| How many visits ended on this page? | Exits, with the Page path dimension | No direct metric |
+| How many times was this page viewed? | Views | `screenPageViews` by `pagePath` |
+| How many pages per visit? | Views per session | `screenPageViewsPerSession` |
+
+## Why can entrances and landing-page sessions differ slightly?
+
+They are built from different things. Entrances counts the first event of the session, whatever it is. `landingPage` is the page path of the first `page_view` in the session. A session whose first event is not a page view has an entrance and a landing page of `(not set)`. On a normal website the two numbers are close.
+
+## Entrances, sessions and views: which do I use?
+
+- **Views** (`screenPageViews`) counts every load of the page, including repeat views in one visit. Use it for content consumption.
+- **Sessions by landing page** counts visits that started there. Use it for acquisition: which pages bring people in.
+- **Entrance rate** is entrances divided by views for one page. A high value means the page is mostly a front door. In the API, divide landing-page `sessions` by `screenPageViews` for the same path.
+
+```json
+{
+  "dimensions": ["landingPage"],
+  "metrics": ["sessions", "engagedSessions", "engagementRate", "keyEvents"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "limit": 50
+}
+```
+
+```text
+Request 1: sessions, engagedSessions and keyEvents by landingPage for the last 28 days, top 50.
+Request 2: screenPageViews by pagePath for the same dates, top 50.
+Join the two on the path. For each page show views, sessions that started there, and sessions divided by views. List the pages that are mostly entry points and the pages people reach only from inside the site.
+```
+
+## How do I review pages per session?
+
+Read `screenPageViewsPerSession` with a session dimension such as `sessionDefaultChannelGroup` or `deviceCategory`. Take the site-wide value from the response totals, not from an average of the rows.
+
+## FAQ
+
+### What are entrances in GA4?
+The number of times the first event recorded in a session occurred on a page or screen.
+
+### Is there an entrances metric in the GA4 Data API?
+No. Use `sessions` with the `landingPage` dimension.
+
+### What is the difference between entrances and sessions?
+For the whole site they are almost the same count. Entrances is reported per page; a session is credited to the page where it started.
+
+### Is there an exits metric in the API?
+No. Exits is available in the GA4 interface only.
+
+## Related Guides
+
+- Rank pages by results: [Content performance skill](/skills/content-performance/)
+- Views vs pageviews: [pageviews vs screenPageViews](/ga4-pageviews-vs-screenpageviews/)
+- Empty landing page values: [(not set) and Unassigned](/ga4-not-set-unassigned-other/)
+
+Sources: Google Analytics Help, "Analytics dimensions and metrics"; Google Analytics Data API schema, checked 19 Dec 2026.
+
+
+
 # Fix Incompatible Dimensions & Metrics in GA4
 URL: https://ga4mcp.com/ga4-incompatible-dimensions-metrics/
 
@@ -975,6 +1360,104 @@ Verify Search Console is linked in GA4 Admin — see [Fix `organicGoogleSearch` 
 - Safe field combinations table: [Compatible Combinations Reference](/skills/compatible-combinations/)
 - Ecommerce funnel queries: [Ecommerce Analysis Skill](/skills/ecommerce-analysis/)
 - User vs session totals: [GA4 Attribution Scope](/skills/attribution-scope/)
+
+
+
+# GA4 Limits: Event Names, Custom Dimensions and Data API Quotas
+URL: https://ga4mcp.com/ga4-limits-and-quotas/
+
+
+# GA4 Limits: Event Names, Custom Dimensions and Data API Quotas
+
+**A GA4 event name can be at most 40 characters. A parameter name can be 40 characters and a parameter value 100. A standard property can register 50 event-scoped and 25 user-scoped custom dimensions.** The tables below list the limits people ask about most, for standard and 360 properties.
+
+## Collection limits
+
+| Item | Standard | 360 |
+| --- | --- | --- |
+| Event name length | 40 characters | 40 characters |
+| Event parameter name length | 40 characters | 40 characters |
+| Event parameter value length | 100 characters | 500 characters |
+| `page_title` value | 300 characters | 300 characters |
+| `page_referrer` value | 420 characters | 420 characters |
+| `page_location` value | 1,000 characters | 1,000 characters |
+| Parameters per event | 25 | 100 |
+| Distinct event names, web | No limit | No limit |
+| Distinct event names, app | 500 per app user | 2,000 per app user |
+| User properties | 25 | 100 |
+| User property name / value | 24 / 36 characters | 24 / 36 characters |
+
+If you mark an event with a name longer than 40 characters as a key event, GA4 does not report it as a key event.
+
+## Configuration limits
+
+| Item | Standard | 360 |
+| --- | --- | --- |
+| Event-scoped custom dimensions | 50 | 125 |
+| User-scoped custom dimensions | 25 | 100 |
+| Item-scoped custom dimensions | 10 | 25 |
+| Custom metrics | 50 | 125 |
+| Key events | 30 | 50 |
+| Audiences | 100 | 400 |
+| Calculated metrics | 5 | 50 |
+
+## Data API limits per request
+
+| Item | Limit |
+| --- | --- |
+| Dimensions | 9 |
+| Metrics | 10 |
+| Rows returned | 250,000 at most. 10,000 if you set no `limit` |
+
+`google-analytics-mcp` asks for 1,000 rows by default and warns before a large pull, so an agent does not fill its context with rows.
+
+## Data API quotas
+
+| Quota | Standard | 360 |
+| --- | --- | --- |
+| Tokens per property per day | 200,000 | 2,000,000 |
+| Tokens per property per hour | 40,000 | 400,000 |
+| Tokens per project per property per hour | 14,000 | 140,000 |
+| Concurrent requests per property | 10 | 50 |
+| Server errors per project per property per hour | 10 | 50 |
+| Potentially thresholded requests per hour | 120 | 120 |
+
+Most requests cost 10 tokens or fewer. Long date ranges, many rows and complex filters cost more. A `429` with "Exhausted property quota" means one of the token rows above ran out; the hourly ones refill within the hour.
+
+## Session and engagement settings
+
+| Setting | Default | Limit |
+| --- | --- | --- |
+| Session timeout | 30 minutes of inactivity | Adjustable up to 7 hours 55 minutes |
+| Engaged-session timer | 10 seconds | Adjustable in the tag settings |
+
+## How do I find events that are too long?
+
+```text
+List every eventName with its eventCount for the last 28 days. Add a column with the character length of each name. Flag names of 38 characters or more, and names that differ only by case or by a trailing number.
+```
+
+## FAQ
+
+### What is the GA4 event name character limit?
+40 characters. The name must start with a letter and use only letters, numbers and underscores.
+
+### How many custom dimensions can a GA4 property have?
+On a standard property: 50 event-scoped, 25 user-scoped and 10 item-scoped. On GA4 360: 125, 100 and 25.
+
+### How many dimensions can one GA4 API request have?
+Nine dimensions and ten metrics.
+
+### What is the GA4 Data API rate limit?
+A standard property gets 200,000 tokens per day and 40,000 per hour, with 10 concurrent requests. One project can use 14,000 of that property's tokens per hour.
+
+## Related Guides
+
+- What the API cannot answer: [GA4 API limits skill](/skills/ga4-limitations/)
+- Query custom fields: [Custom dimensions skill](/skills/custom-dimensions/)
+- Fix a 429: [Troubleshooting](/troubleshooting/)
+
+Sources: Google Analytics Help, "Event collection limits" and "Configuration limits"; Google Analytics Data API, "Quotas" and "runReport", checked 19 Dec 2026.
 
 
 
@@ -2555,6 +3038,83 @@ Once connected, ask the assistant panel directly:
 
 
 
+# (not set), Unassigned and (other) in GA4: What Each One Means
+URL: https://ga4mcp.com/ga4-not-set-unassigned-other/
+
+
+# (not set), Unassigned and (other) in GA4
+
+**These three labels mean three different things. `(not set)` means GA4 received no value for that dimension. `Unassigned` means no default channel rule matched the source and medium. `(other)` means the table had more rows than GA4 keeps, so the small ones were grouped.** None of them is a traffic source.
+
+| Label | Meaning | Most common cause | Fix |
+| --- | --- | --- | --- |
+| `(not set)` on source / medium | The session has no `session_start` event | The Google tag does not fire on the Initialization trigger, or consent mode defaults are set wrongly | Fire the configuration tag first. Check consent mode |
+| `(not set)` on landing page | The session has no `page_view` event | Events sent without a page view: server-side hits, or a session that began with another event | Make sure a `page_view` starts each web session |
+| `(not set)` on a custom dimension | No value was sent, or it was registered less than 24 hours ago | Parameter missing on some events | Send the parameter with every relevant event |
+| `(not set)` on `source` / `medium` (no prefix) | The event is not a key event | Working as designed | Use `sessionSource` and `sessionMedium` |
+| `Unassigned` channel | No channel rule matched | A `utm_medium` value GA4 does not recognise, or source and medium are `(not set)` | Use standard medium values |
+| `(other)` row | Row limit of the table exceeded | A dimension with very many values, such as a URL with parameters | Use a narrower dimension or a filter |
+
+## How are (not set) and Unassigned connected?
+
+When the session source and medium are `(not set)`, no channel rule can match, so the session is reported as `Unassigned`. A large Unassigned share therefore has two different roots: missing session data, or UTM values that GA4 cannot classify. The query below separates them.
+
+```json
+{
+  "dimensions": ["sessionSourceMedium"],
+  "metrics": ["sessions", "engagedSessions", "userEngagementDuration"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "dimension_filter": {
+    "filter": {
+      "fieldName": "sessionDefaultChannelGroup",
+      "stringFilter": { "matchType": "EXACT", "value": "Unassigned" }
+    }
+  }
+}
+```
+
+Read the result this way:
+
+- Rows with `(not set)` and near-zero engagement: sessions with no `session_start`. This is a tagging or consent problem.
+- Rows with a real source and an odd medium, such as `newsletter / Email-Campaign` or `partner / banner_300`: a UTM naming problem. GA4's rules expect medium values like `email`, `cpc`, `social`, `affiliate`, `referral`, `display`.
+
+## What does (other) hide?
+
+Nothing is lost from the totals. GA4 keeps the most common values and sums the rest into one row. Google's guidance is to treat any dimension with more than 500 values as high-cardinality. To see inside the row, ask a narrower question: filter to one section of the site, or use `pagePath` in place of a URL with its query string.
+
+## Is "data not available" the same thing?
+
+No. A report with no data usually has one of three causes: the date range is before the tag was installed, a data threshold is hiding small groups, or the property ID is wrong. Data thresholds are set by GA4 to stop a reader from identifying individuals. You cannot adjust them. They appear mostly when a report includes demographics or search query information.
+
+```text
+Show sessions by sessionDefaultChannelGroup for the last 28 days with each channel's share of the total. Then list the sessionSourceMedium values inside Unassigned, and for each one tell me whether it looks like a missing session_start or a non-standard utm_medium.
+```
+
+## FAQ
+
+### What does (not set) mean in GA4?
+It is a placeholder GA4 uses when it received no information for a dimension.
+
+### Why is so much of my traffic Unassigned?
+Either the sessions lack a `session_start` event, so source and medium are `(not set)`, or your links use medium values that match none of GA4's channel rules.
+
+### Is Unassigned the same as Direct?
+No. Direct means GA4 knows the visit had no referrer and no campaign. Unassigned means GA4 has source and medium values, or none at all, that fit no channel rule.
+
+### Can I remove the (other) row?
+Not with a setting. Reduce the number of distinct values in the request and the row disappears.
+
+## Related Guides
+
+- Step-by-step diagnosis: [Unassigned traffic skill](/skills/unassigned-traffic/)
+- Audit UTM values: [Campaign and UTM analysis skill](/skills/campaign-utm-analysis/)
+- Check the tag setup: [GA4 health check skill](/skills/ga4-health-check/)
+
+Sources: Google Analytics Help, "(not set)", "Default channel group", "(other) row" and "Data thresholds", checked 19 Dec 2026.
+
+
+
 # GA4 pageviews vs screenPageViews in Data API
 URL: https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/
 
@@ -2864,6 +3424,77 @@ Check our [Claude MCP setup guide](/ga4-mcp-for-claude/) or call `setup_ga4_acce
 
 
 
+# The Four GA4 Scopes: User, Session, Event and Item
+URL: https://ga4mcp.com/ga4-scopes-user-session-event-item/
+
+
+# The Four GA4 Scopes: User, Session, Event and Item
+
+**A scope is the level at which GA4 stores a value. GA4 uses four: user, session, event and item.** The scope of a dimension decides which metrics it can be read with. Most "the numbers do not match" questions, and most `400 incompatible` errors from the Data API, come from mixing two scopes in one report.
+
+| Scope | One value per | Typical dimensions | Typical metrics |
+| --- | --- | --- | --- |
+| User | Person | `firstUserSource`, `firstUserMedium`, `firstUserDefaultChannelGroup`, `newVsReturning` | `totalUsers`, `newUsers`, `activeUsers` |
+| Session | Visit | `sessionSource`, `sessionMedium`, `sessionDefaultChannelGroup`, `landingPage` | `sessions`, `engagedSessions`, `engagementRate`, `bounceRate` |
+| Event | Single interaction | `eventName`, `pagePath`, `source`, `medium` | `eventCount`, `keyEvents`, `screenPageViews` |
+| Item | Product inside an ecommerce event | `itemName`, `itemId`, `itemCategory` | `itemsViewed`, `itemsAddedToCart`, `itemsPurchased`, `itemRevenue` |
+
+Google documents these in three places rather than one list: traffic-source dimensions come in user, session and event groups; ecommerce data comes in event and item scopes; custom dimensions can be user-scoped, event-scoped or item-scoped. Put together, that is four.
+
+## How do I read a field's scope from its name?
+
+The prefix tells you for traffic-source fields:
+
+- `firstUser…` is user scope. It answers "what first brought this person?" and never changes for that person.
+- `session…` is session scope. It answers "what started this visit?"
+- No prefix (`source`, `medium`, `defaultChannelGroup`) is event scope. GA4 fills these for key events. For other events the value is `(not set)`.
+
+So `firstUserSource`, `sessionSource` and `source` are three different questions about the same visit. A person first found through Organic Search who returns from a newsletter has `firstUserSource` = `google` and `sessionSource` = `newsletter`.
+
+## Which combinations work?
+
+| You want | Use | Do not use |
+| --- | --- | --- |
+| Visits per channel | `sessionDefaultChannelGroup` + `sessions` | `firstUserDefaultChannelGroup` + `sessions` |
+| New people per channel | `firstUserDefaultChannelGroup` + `newUsers` | `sessionDefaultChannelGroup` + `newUsers` |
+| Count of one event | `eventName` + `eventCount` | `eventName` + `sessions` |
+| Product sales | `itemName` + `itemsPurchased`, `itemRevenue` | `itemName` + `sessions` |
+| Sales per channel | `sessionDefaultChannelGroup` + `purchaseRevenue` | `itemName` + `sessionDefaultChannelGroup` in one request |
+
+When a question spans two scopes, run two requests and join the answers in the write-up. For example: products sold (item scope) and channels that drove purchases (session scope).
+
+## What about custom dimensions?
+
+You choose the scope when you register one, and you cannot register a session-scoped custom dimension. The choices are event, user and item. Custom metrics are always event-scoped. Standard property limits: 50 event-scoped and 25 user-scoped custom dimensions, 10 item-scoped, and 50 custom metrics.
+
+```text
+List sessions, engagedSessions and keyEvents by sessionDefaultChannelGroup for the last 28 days. In a second request, list newUsers by firstUserDefaultChannelGroup for the same dates. Show the two tables side by side and explain in one sentence why the channel totals differ.
+```
+
+## FAQ
+
+### What are the four scope types in Google Analytics?
+User, session, event and item. User scope describes a person, session scope a visit, event scope a single interaction, and item scope a product inside an ecommerce event.
+
+### Why do user counts and session counts never match for the same channel?
+They answer different questions. `firstUser…` dimensions credit the channel that first acquired a person. `session…` dimensions credit the channel that started each visit. One person can have many sessions from many channels.
+
+### Why does GA4 return "dimensions and metrics are incompatible"?
+The request mixed scopes that GA4 cannot join, for example an item dimension with a session metric. Split the request by scope.
+
+### Is there a hit scope in GA4?
+No. "Hit" is a Universal Analytics term. GA4's closest equivalent is event scope.
+
+## Related Guides
+
+- Choose the right source field: [Attribution scope skill](/skills/attribution-scope/)
+- Fix the 400 error: [Incompatible dimensions and metrics](/ga4-incompatible-dimensions-metrics/)
+- Valid pairs at a glance: [Compatible combinations skill](/skills/compatible-combinations/)
+
+Sources: Google Analytics Help, "Traffic-source dimensions", "Ecommerce dimensions and metrics" and "Custom dimensions and metrics", checked 19 Dec 2026.
+
+
+
 # Fix GA4 organicGoogleSearch 400 Fields Error
 URL: https://ga4mcp.com/ga4-search-console-fields-error/
 
@@ -2920,6 +3551,81 @@ Run a Search Console MCP server alongside your GA4 MCP server in the same client
 
 
 
+# GA4 sessionManualCampaignName and the Manual UTM Fields
+URL: https://ga4mcp.com/ga4-session-manual-campaign-fields/
+
+
+# GA4 `sessionManualCampaignName` and the Manual UTM Fields
+
+**"Session manual campaign name" is the value of `utm_campaign` on the link that started the session. Each `sessionManual…` field holds exactly one UTM parameter, untouched by Google Ads data.** Use these fields when you want to audit what your own links say.
+
+| UI name | API name | Filled from |
+| --- | --- | --- |
+| Session manual campaign name | `sessionManualCampaignName` | `utm_campaign` |
+| Session manual source | `sessionManualSource` | `utm_source` |
+| Session manual medium | `sessionManualMedium` | `utm_medium` |
+| Session manual source / medium | `sessionManualSourceMedium` | `utm_source` and `utm_medium` |
+| Session manual term | `sessionManualTerm` | `utm_term` |
+| Session manual ad content | `sessionManualAdContent` | `utm_content` |
+| Session manual campaign ID | `sessionManualCampaignId` | `utm_id` |
+| Session manual source platform | `sessionManualSourcePlatform` | `utm_source_platform` |
+
+Each one has a user-scoped twin with the `firstUserManual…` prefix, for example `firstUserManualCampaignName`. That twin holds the UTM values of the visit that first acquired the person.
+
+## How is `sessionManualCampaignName` different from `sessionCampaignName`?
+
+| Field | Contains |
+| --- | --- |
+| `sessionCampaignName` | The campaign for the session from any system: Google Ads campaigns, manual UTM campaigns and others. This is the "Session campaign" you see in standard reports |
+| `sessionManualCampaignName` | Only the `utm_campaign` value |
+
+For a Google Ads click with auto-tagging and no UTM parameters, `sessionCampaignName` shows the Ads campaign and `sessionManualCampaignName` is `(not set)`. For a newsletter link with UTM parameters, both show the same text.
+
+## Which fields do I use for which job?
+
+- **Audit UTM hygiene:** `sessionManualSource`, `sessionManualMedium`, `sessionManualCampaignName`. You see exactly what was typed, including case differences such as `Email` and `email`.
+- **Report channel performance:** `sessionDefaultChannelGroup` and `sessionCampaignName`. They include paid platforms.
+- **Compare creatives or keywords you tagged yourself:** `sessionManualAdContent` and `sessionManualTerm`.
+- **Report acquisition of new people:** the `firstUser…` versions with `newUsers`.
+
+```json
+{
+  "dimensions": ["sessionManualSource", "sessionManualMedium", "sessionManualCampaignName"],
+  "metrics": ["sessions", "engagedSessions", "keyEvents"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "limit": 200
+}
+```
+
+```text
+List sessions, engagedSessions and keyEvents by sessionManualSource, sessionManualMedium and sessionManualCampaignName for the last 28 days. Group values that differ only by case or spacing, and list the medium values that are not one of: email, cpc, social, paid_social, affiliate, referral, display, organic.
+```
+
+## FAQ
+
+### What is session manual campaign name in GA4?
+It is the `utm_campaign` value of the link that started the session. The API name is `sessionManualCampaignName`.
+
+### What is session manual term?
+The `utm_term` value. The API name is `sessionManualTerm`. People use it for a paid keyword or an audience label.
+
+### What is session manual ad content?
+The `utm_content` value. The API name is `sessionManualAdContent`. People use it to tell two links in the same campaign apart.
+
+### Why is my manual campaign field (not set)?
+The session started from a link with no UTM parameters. That includes organic search, direct visits and auto-tagged Google Ads clicks.
+
+## Related Guides
+
+- Run the audit: [Campaign and UTM analysis skill](/skills/campaign-utm-analysis/)
+- User, session or event source: [Attribution scope skill](/skills/attribution-scope/)
+- Paid campaign return: [Paid campaign ROI playbook](/ga4-paid-campaign-roi-with-claude/)
+
+Source: Google Analytics Data API, "API dimensions and metrics", checked 19 Dec 2026.
+
+
+
 # GA4 users vs activeUsers vs totalUsers in API
 URL: https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/
 
@@ -2968,6 +3674,82 @@ Pair `totalUsers` and `newUsers` with `firstUserDefaultChannelGroup` or `firstUs
 - Spot non-human `totalUsers` surges: [Bot Traffic Detection Skill](/skills/bot-traffic-detection/)
 - Compare channels cleanly: [Channel Acquisition Skill](/skills/channel-acquisition/)
 - Next field fix: [`pageviews` vs `screenPageViews`](/ga4-pageviews-vs-screenpageviews/)
+
+
+
+# Why GA4 Sessions and Search Console Clicks Do Not Match
+URL: https://ga4mcp.com/ga4-vs-search-console-clicks-sessions/
+
+
+# Why GA4 Sessions and Search Console Clicks Do Not Match
+
+**Search Console counts clicks on Google Search results. GA4 counts sessions that your tag recorded. They measure different events with different rules, so the totals differ on every site.** Google's own guidance is to compare the trend, not the totals: the two lines should move in the same pattern.
+
+| Reason (from Google's documentation) | Effect |
+| --- | --- |
+| Analytics implementation | Pages without the tag get clicks in Search Console and no sessions in GA4 |
+| Cookies or tracking consent | Users who decline tracking are in Search Console and missing from GA4 |
+| Time zone | Search Console uses Pacific Time. GA4 uses the time zone you set. Daily totals shift |
+| Attribution | Search Console counts every search click. GA4 applies its attribution model to sessions |
+| Canonical URLs | Search Console reports the canonical URL. GA4 reports every URL that loaded the tag |
+| Traffic breakdowns | Search Console splits web, image, video, news and Discover. GA4 groups them differently |
+| Non-HTML pages | A click on a PDF counts in Search Console. GA4 does not measure it unless you set that up |
+| Bot traffic | GA4 excludes known bots. Search Console does not necessarily filter them |
+
+Two timing facts also matter. Search Console keeps 16 months of data. Search Console data appears about 48 hours after collection, including inside GA4's linked reports.
+
+## Which number should I use?
+
+| Question | Use | Why |
+| --- | --- | --- |
+| Did rankings or search demand change? | Search Console clicks, impressions, position | It sees the search result. GA4 does not |
+| Which queries bring people? | Search Console | GA4 has no query data |
+| What did organic visitors do on the site? | GA4 `sessions`, `engagedSessions`, `keyEvents` | Search Console stops at the click |
+| Is tracking broken? | Both | Clicks steady while sessions fall points to the tag or consent |
+| Did a redirect or canonical change lose traffic? | Both, by page | Search Console moves to the canonical URL; GA4 shows where people landed |
+
+## How do I check whether the gap is normal?
+
+Compare the ratio over time, not one day.
+
+```text
+For each of the last 12 weeks, give me GA4 sessions where sessionDefaultChannelGroup is "Organic Search" and sessionSource is "google". I will add Search Console clicks for the same weeks. Compute sessions divided by clicks per week and tell me whether the ratio is stable, and which week it changed.
+```
+
+A stable ratio means both tools are working, whatever its value. A sudden change in the ratio has a cause. Clicks flat and sessions down: look at the tag, a consent banner change, or a template that lost the snippet. Sessions flat and clicks down: look at other organic sources or at how the session is being attributed.
+
+## Why do SEO tools show a third number?
+
+Third-party SEO tools estimate traffic from rank-tracking samples and click-rate models. They do not see your clicks or your sessions. Use them to compare sites. Use Search Console and GA4 to measure your own.
+
+## When all three disagree during a traffic drop, what do I do first?
+
+1. Read Search Console clicks and impressions by day. If impressions fell, demand or ranking changed.
+2. If impressions held and clicks fell, the result looks less attractive or sits below a new search feature.
+3. If clicks held and GA4 sessions fell, the fault is in measurement: tag, consent, or redirects.
+4. Only then look at the estimate from an SEO tool.
+
+## FAQ
+
+### Should Search Console clicks equal GA4 organic sessions?
+No. Google states that clicks and sessions are calculated differently and that the totals will not match exactly.
+
+### Which is more accurate, GA4 or Search Console?
+Each is accurate for what it counts. Search Console is the record of clicks from Google Search. GA4 is the record of visits your tag measured.
+
+### Why does GA4 show landing pages that Search Console does not?
+Search Console reports only the canonical URL that Google chose. GA4 reports the URL the visitor loaded, including parameters.
+
+### Can I get Search Console data inside GA4?
+Yes, after you link the properties. The Data API then offers `organicGoogleSearchClicks`, `organicGoogleSearchImpressions`, `organicGoogleSearchClickThroughRate` and `organicGoogleSearchAveragePosition`. They pair only with landing page, device and country.
+
+## Related Guides
+
+- Use both tools in one prompt: [GA4 and Search Console with Claude](/ga4-and-search-console-with-claude/)
+- Why the linked fields fail: [organicGoogleSearch 400 error](/ga4-search-console-fields-error/)
+- Find the cause of a drop: [Traffic diagnosis skill](/skills/traffic-diagnosis/)
+
+Source: Google Search Central, "Using Search Console and Google Analytics data for SEO", checked 19 Dec 2026.
 
 
 
@@ -3552,7 +4334,7 @@ URL: https://ga4mcp.com/
 <div>
 <p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only</p>
 <h1>Ask GA4 a question. Get the answer an analyst would give.</h1>
-<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Twelve tools, seventeen analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
+<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Twelve tools, twenty analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
 <div class="hero__cta">
 <a class="btn btn--primary" href="/setup/">Install in one line</a>
 <a class="btn btn--ghost" href="/google-analytics-ai-prompts/">35 AI Prompts</a>
@@ -3620,7 +4402,7 @@ URL: https://ga4mcp.com/
 <div>
 <h4>This server</h4>
 <ul>
-<li>Reporting and metadata, with the analysis layer attached: 17 skills, schema validation, GA4-computed totals, row guard.</li>
+<li>Reporting and metadata, with the analysis layer attached: 20 skills, schema validation, GA4-computed totals, row guard.</li>
 <li>Local stdio over your own credentials. Nothing leaves your machine except GA4 API calls.</li>
 <li>MIT, one maintainer, and a fix path for the three errors that actually stop people.</li>
 <li>Best choice when the agent has to reason about the numbers, not just fetch them.</li>
@@ -3648,6 +4430,8 @@ URL: https://ga4mcp.com/
 </div>
 <h3>Every playbook</h3>
 <!--PLAYBOOKS-->
+<h3>GA4 questions answered</h3>
+<!--KNOWLEDGE-->
 <h3>GA4 field names and traps</h3>
 <!--FIELDS-->
 <h3>Error fixes</h3>
@@ -3655,7 +4439,7 @@ URL: https://ga4mcp.com/
 </section>
 
 <section class="section">
-<h2 class="section__h">Seventeen skills, loaded only when needed</h2>
+<h2 class="section__h">Twenty skills, loaded only when needed</h2>
 <p class="section__sub">Each one is a short playbook with the exact dimensions, metrics and interpretation rules for one job. The agent calls <code>search_skills</code>, gets one back, and follows it.</p>
 <div class="tw"><table><thead><tr><th>Skill</th><th>What it settles</th></tr></thead><tbody>
 <tr><td><a href="/skills/traffic-diagnosis/">Traffic diagnosis</a></td><td>Whether a change is real, and which channel moved first</td></tr>
@@ -3664,7 +4448,7 @@ URL: https://ga4mcp.com/
 <tr><td><a href="/skills/ai-referral-analysis/">AI referrals</a></td><td>Splitting ChatGPT, Claude, Perplexity and Gemini traffic from organic</td></tr>
 <tr><td><a href="/skills/attribution-scope/">Attribution scope</a></td><td>Why session, event and user numbers never match</td></tr>
 <tr><td><a href="/skills/common-metric-names/">Metric names</a></td><td>The GA4 name for the UA name the model guessed</td></tr>
-<tr><td><a href="/skills/">All seventeen</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
+<tr><td><a href="/skills/">All twenty</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
 </tbody></table></div>
 </section>
 
@@ -4399,9 +5183,13 @@ They work whether you run **`google-analytics-mcp`**, Google's official **`analy
 
 <!--PLAYBOOKS-->
 
-## Sixteen Built-In Agent Skills
+## Twenty Built-In Agent Skills
 
 <!--SKILLS-->
+
+## GA4 Knowledge: Plain Answers to Common Questions
+
+<!--KNOWLEDGE-->
 
 ## GA4 API Field & Syntax References
 
@@ -4769,6 +5557,99 @@ Yes — pass a `notExpression` `dimension_filter` on `hostName` (`CONTAINS: "loc
 
 
 
+# Does Google Analytics Have an MCP Server? How It Works
+URL: https://ga4mcp.com/what-is-google-analytics-mcp/
+
+
+# Does Google Analytics Have an MCP Server?
+
+**Yes. Google Analytics 4 can be queried through the Model Context Protocol (MCP). Google publishes an official Analytics MCP server, and independent open-source servers exist too. This site documents one of them, `google-analytics-mcp`.** An MCP server gives an AI client a set of tools that call the GA4 Data API with your credentials. You ask a question in plain language. The client picks the tools, runs the report, and answers from your real numbers. Nothing is exported to a spreadsheet first.
+
+| Piece | What it is | You provide |
+| --- | --- | --- |
+| AI client | The app you talk to: Claude, Cursor, Codex, Gemini CLI, VS Code and others | The app, already installed |
+| MCP server | A small program the client starts. It turns tool calls into GA4 API requests | One install command |
+| GA4 property | Your data | The numeric property ID |
+| Credentials | Proof that you may read that property | A service-account key or a Google sign-in with the Viewer role |
+
+## What can an agent do with it?
+
+`google-analytics-mcp` is read-only. It has twelve tools in three groups:
+
+- **Find the right fields.** `search_schema`, `get_property_schema` and the category tools return the exact dimension and metric names your property has, including custom ones. The server checks every field before a query runs, so a guessed name is corrected and not sent to Google.
+- **Run reports.** `get_ga4_data` returns rows plus GA4's own totals, so the agent does not add up rates by hand.
+- **Use a method.** `search_skills` loads a written recipe for a task: diagnosing a traffic drop, auditing campaigns, measuring AI referrals, checking for bots.
+
+It does not change settings, create audiences, or write anything to your property.
+
+## What does a first session look like?
+
+You type one question. The agent makes several tool calls.
+
+```text
+You:    Which channels brought the most engaged sessions in the last 28 days,
+        and did any channel change a lot against the 28 days before?
+
+Agent:  search_skills("channel-acquisition")        → loads the method
+        search_schema("channel")                    → confirms sessionDefaultChannelGroup
+        get_ga4_data(dimensions: ["sessionDefaultChannelGroup"],
+                     metrics: ["sessions", "engagedSessions", "engagementRate"],
+                     date_range_start: "28daysAgo", date_range_end: "yesterday")
+        get_ga4_data(… same fields, date_range_start: "56daysAgo", date_range_end: "29daysAgo")
+
+Agent:  A table of channels for both periods, the change per channel,
+        and one sentence on what moved.
+```
+
+## How do I start?
+
+1. **Find your property ID.** In Analytics, open Admin > Property details. It is a number such as `123456789`, not the `G-` measurement ID.
+2. **Install the server.** One line: `curl -fsSL "https://ga4mcp.com/install" | bash`. Or run it directly with `uvx google-analytics-mcp` or `npx -y @surendranb/google-analytics-mcp`.
+3. **Give it access.** Set `GA4_PROPERTY_ID` and credentials. The [install guide](/setup/) covers both routes: a service-account key, or a Google sign-in.
+4. **Ask a question.** Start with one that needs real data, such as the example above. The [prompt library](/google-analytics-ai-prompts/) has 35 more.
+
+Each client stores its server entry in a different file. Pick your client on the [client hub](/ga4-mcp-for-every-harness/).
+
+## How do I get my GA4 data ready for AI agents?
+
+An agent can only be as correct as the property it reads. Five checks make the largest difference:
+
+1. **Name events and parameters clearly.** `signup_completed` tells an agent more than `event_7`. Names can be up to 40 characters.
+2. **Register the custom dimensions you care about.** A parameter that is not registered does not appear in the schema, so the agent cannot ask for it.
+3. **Mark key events.** Rates such as `sessionKeyEventRate` only mean something when the right events are key events.
+4. **Fix `(not set)` and Unassigned traffic.** They hide the source of visits. See [(not set) and Unassigned](/ga4-not-set-unassigned-other/).
+5. **Link Search Console** if you want landing-page search data next to GA4 sessions.
+
+The [GA4 health check skill](/skills/ga4-health-check/) runs these checks for you.
+
+## FAQ
+
+### Does GA4 have an MCP?
+Yes. GA4 can be used through MCP. Google publishes an official Analytics MCP server, and `google-analytics-mcp` is an independent open-source server documented on this site.
+
+### Is there an official Google Analytics MCP server?
+Yes. Google publishes one. `google-analytics-mcp` is a separate project, MIT licensed, and not affiliated with Google. The skills on this site are plain text and work with either server.
+
+### Is it free or paid?
+`google-analytics-mcp` is free and open source under the MIT license. The GA4 Data API has no charge; it has quotas. You pay only for the AI client you already use.
+
+### Which AI tools can analyse GA4 data without exporting it?
+Any client that supports MCP: Claude Desktop and Claude Code, Codex, Cursor, VS Code with Copilot, Gemini CLI, Zed and others. The server queries the API live, so there is no CSV step.
+
+### Does my data leave my machine?
+The server runs locally and calls the GA4 API with your credentials. The rows it returns go to the AI client you chose, under that client's terms. See the [privacy page](/privacy/) for what the server itself sends.
+
+### Can it change my Analytics settings?
+No. Every tool is read-only.
+
+## Related Guides
+
+- Install and connect: [Install GA4 MCP](/setup/)
+- Connect Claude: [GA4 MCP for Claude](/ga4-mcp-for-claude/)
+- What to ask: [35 GA4 prompts](/google-analytics-ai-prompts/)
+
+
+
 # Track ChatGPT & Perplexity Traffic in GA4 with Claude or ChatGPT (skill: ai-referral-analysis)
 URL: https://ga4mcp.com/skills/ai-referral-analysis/
 
@@ -5019,6 +5900,116 @@ Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 2. Add a secondary dimension: click the **+** icon next to the primary column and choose **Geography → City**.
 3. Sort by **Sessions** descending.
 4. Scan the **Average engagement time per session** column. Any city generating hundreds of sessions with 0:00 engagement represents automated bot traffic.
+
+
+
+# Audit GA4 Campaigns and UTM Tags (skill: campaign-utm-analysis)
+URL: https://ga4mcp.com/skills/campaign-utm-analysis/
+
+**GA4 stores each UTM parameter in its own field: `sessionManualCampaignName` for `utm_campaign`, `sessionManualSource` for `utm_source`, `sessionManualMedium` for `utm_medium`, `sessionManualTerm` for `utm_term`, and `sessionManualAdContent` for `utm_content`.** Use these fields to see exactly what your links say, then use `sessionCampaignName` and the channel group to report results. This skill does both. It works with `google-analytics-mcp` and Google's official `analytics-mcp`.
+
+## When to use
+- You need results per campaign, per creative, or per keyword you tagged
+- One campaign appears under several names
+- Tagged traffic lands in Unassigned or Referral
+- You want to compare sessions that a campaign started with users it first acquired
+
+## Field Reference
+
+| Question | Field | Note |
+|---|---|---|
+| Which campaign started the visit, any system | `sessionCampaignName` | Includes Google Ads and manual campaigns |
+| What does `utm_campaign` say | `sessionManualCampaignName` | Exact text, case kept |
+| What does `utm_source` / `utm_medium` say | `sessionManualSource`, `sessionManualMedium` | Audit these for naming |
+| Which creative or link | `sessionManualAdContent` | From `utm_content` |
+| Which keyword or audience | `sessionManualTerm` | From `utm_term` |
+| Which campaign first acquired the person | `firstUserManualCampaignName`, `firstUserCampaignName` | Pair with `newUsers`, not `sessions` |
+
+> **Scope rule:** read `session…` fields with `sessions`, `engagedSessions` and `keyEvents`. Read `firstUser…` fields with `newUsers` and `totalUsers`. Do not mix them in one request.
+
+---
+
+## Step 1 — Results per campaign
+
+```text
+dimensions: ["sessionCampaignName", "sessionSourceMedium"]
+metrics: ["sessions", "engagedSessions", "engagementRate", "keyEvents", "sessionKeyEventRate", "purchaseRevenue"]
+date_range: last 28 days
+order_by: sessions DESC
+```
+
+Read period totals from the response `totals`. Rates are not additive across rows.
+
+## Step 2 — Naming audit
+
+```text
+dimensions: ["sessionManualSource", "sessionManualMedium", "sessionManualCampaignName"]
+metrics: ["sessions"]
+date_range: last 90 days
+limit: 500
+```
+
+Check four things:
+1. **Case and spacing.** `Newsletter`, `newsletter` and `news letter` are three rows.
+2. **Non-standard medium.** A medium outside GA4's rules sends the visit to Unassigned.
+3. **Source and medium swapped.** `utm_source=email&utm_medium=mailchimp` is the wrong way round.
+4. **Internal links with UTM tags.** A tagged link inside your own site starts a new session and overwrites the real source.
+
+## Step 3 — Creative and keyword detail
+
+```text
+dimensions: ["sessionManualCampaignName", "sessionManualAdContent", "sessionManualTerm"]
+metrics: ["sessions", "engagedSessions", "keyEvents"]
+dimension_filter: sessionManualCampaignName EXACT "<campaign>"
+date_range: campaign dates
+```
+
+## Step 4 — Acquisition view
+
+```text
+dimensions: ["firstUserManualCampaignName"]
+metrics: ["newUsers", "totalUsers"]
+date_range: campaign dates
+```
+
+A campaign can start few sessions and still be the first touch for many new users. Report both views and label them.
+
+---
+
+## What to Report
+- Sessions, engaged sessions, key events and revenue per campaign, with period totals
+- A list of name variants to merge, and the single name to keep
+- Mediums that fall outside GA4's channel rules, with the standard value
+- New users per campaign, stated separately from sessions
+
+## Three Prompts to Ask Your AI Agent
+
+```text
+1. "Show sessions, engagedSessions, keyEvents and purchaseRevenue by sessionCampaignName and sessionSourceMedium for the last 28 days. Use the response totals for the overall rates."
+
+2. "List every sessionManualSource, sessionManualMedium and sessionManualCampaignName from the last 90 days. Group values that differ only by case or spacing, and list mediums that match no GA4 channel rule."
+
+3. "For the campaign named <campaign>, compare sessionManualAdContent values by sessions and keyEvents, then show newUsers by firstUserManualCampaignName for the same dates."
+```
+
+## How to Check Manually in the GA4 Console
+1. Open **Reports → Acquisition → Traffic acquisition**.
+2. Switch the primary dimension to **Session campaign**.
+3. Add the secondary dimension **Session manual source / medium** to see the raw UTM values.
+4. For acquisition, open **User acquisition** and switch to **First user campaign**.
+
+## FAQ
+
+### What is session manual campaign name in GA4?
+The `utm_campaign` value of the link that started the session. API name: `sessionManualCampaignName`.
+
+### What is the difference between session campaign and session manual campaign name?
+Session campaign (`sessionCampaignName`) includes campaigns from Google Ads and other systems as well as UTM tags. Session manual campaign name holds only the `utm_campaign` value.
+
+### Why does one campaign show as several rows?
+UTM values are case-sensitive and kept exactly as typed. Fix the links; then group the old variants when you report.
+
+Field details: [GA4 manual UTM fields](/ga4-session-manual-campaign-fields/).
 
 
 
@@ -5683,6 +6674,141 @@ Instead of nesting multiple OR expressions, use `inListFilter` to match against 
 
 
 
+# GA4 Health Check: Audit a GA4 Setup (skill: ga4-health-check)
+URL: https://ga4mcp.com/skills/ga4-health-check/
+
+**A GA4 property can collect data for months with a fault nobody sees. This skill runs ten read-only checks through the Data API and returns a pass, a warning, or a fault for each one.** It needs no admin access. It works with `google-analytics-mcp` and Google's official `analytics-mcp`.
+
+## When to use
+- You inherited a property and need to know whether to trust it
+- Numbers disagree with another tool
+- Before a quarterly report, a migration, or handing the property to an AI agent
+- After a site release, a consent banner change, or a tag manager change
+
+## The Ten Checks
+
+| # | Check | Fault looks like |
+|---|---|---|
+| 1 | Hostnames | A host you do not own, a staging host, or `(not set)` |
+| 2 | Collection gaps | A day with zero or near-zero sessions |
+| 3 | Core events | `page_view`, `session_start`, `first_visit` or `user_engagement` missing |
+| 4 | Event names | Near-duplicates by case, names of 38+ characters, test names |
+| 5 | Key events | No key events, or only `purchase` on a lead site |
+| 6 | Unassigned and `(not set)` | A large share of sessions with no source |
+| 7 | Self-referrals | Your own domain or a payment provider as a referral source |
+| 8 | Bots | Clusters of sessions with zero engagement |
+| 9 | Purchases | A `transactionId` counted more than once |
+| 10 | Custom fields | Parameters you send that are not in the schema |
+
+---
+
+## Check 1 — Hostnames
+
+```text
+dimensions: ["hostName"]
+metrics: ["sessions", "screenPageViews"]
+date_range: last 28 days
+```
+
+## Check 2 — Collection gaps
+
+```text
+dimensions: ["date"]
+metrics: ["sessions", "eventCount"]
+date_range: last 90 days
+```
+
+Flag any day below 20% of the median day. Check it against a release or an outage.
+
+## Checks 3, 4 and 5 — Events and key events
+
+```text
+dimensions: ["eventName", "isKeyEvent"]
+metrics: ["eventCount", "totalUsers"]
+date_range: last 28 days
+limit: 500
+```
+
+- Core events present? A web stream sends `page_view`, `session_start`, `first_visit` and `user_engagement` automatically.
+- Names: list pairs that differ only by case or a trailing number. Event names are limited to 40 characters, and a longer name cannot be reported as a key event.
+- Key events: list rows where `isKeyEvent` is `true`. If the list is empty, every key-event rate in the property is zero.
+
+## Check 6 — Unassigned and (not set)
+
+```text
+dimensions: ["sessionDefaultChannelGroup"]
+metrics: ["sessions", "engagedSessions"]
+date_range: last 28 days
+```
+
+If Unassigned is one of the larger channels, run the [unassigned traffic skill](/skills/unassigned-traffic/).
+
+## Check 7 — Self-referrals
+
+```text
+dimensions: ["sessionSource"]
+metrics: ["sessions", "keyEvents"]
+dimension_filter: sessionMedium EXACT "referral"
+date_range: last 28 days
+```
+
+Your own domain in this list means a session was split, often by a missing tag on one template or a cross-domain step. A payment or login provider in this list takes the credit for purchases away from the real channel.
+
+## Check 8 — Bots
+
+Run the first signal of the [bot traffic detection skill](/skills/bot-traffic-detection/): sessions and `engagedSessions` by `sessionSourceMedium`.
+
+## Check 9 — Duplicate purchases
+
+```text
+dimensions: ["transactionId"]
+metrics: ["transactions", "purchaseRevenue"]
+date_range: last 28 days
+order_by: transactions DESC
+limit: 50
+```
+
+A `transactionId` with more than one transaction is a purchase event that fired twice, usually on a reloaded confirmation page. Revenue is overstated by the same amount. An empty or `(not set)` ID on many rows is its own fault.
+
+## Check 10 — Custom fields
+
+Call `search_schema("custom")` or `get_property_schema`. Compare the `customEvent:` and `customUser:` fields with the parameters the site is meant to send. A parameter that is sent and not registered cannot be queried.
+
+---
+
+## What to Report
+
+One table, ten rows: check, result (pass, warning, fault), the evidence in one line, and the fix. Put faults first. Add the share of sessions or revenue each fault affects, so the reader can rank them.
+
+## Three Prompts to Ask Your AI Agent
+
+```text
+1. "Run a GA4 health check for the last 28 days: hostnames, daily gaps, core events, event naming, key events, Unassigned share, self-referrals, zero-engagement sources, duplicate transaction IDs, and custom fields. Give me one table with pass, warning or fault per check."
+
+2. "List every eventName with eventCount and whether it is a key event. Flag near-duplicate names, names longer than 38 characters, and core events that are missing."
+
+3. "List transactionId values with more than one transaction in the last 28 days and the revenue they overstate."
+```
+
+## How to Check Manually in the GA4 Console
+1. **Hostnames and gaps:** Reports → Engagement → Pages and screens, add the secondary dimension **Hostname**; then Reports snapshot with a 90-day range.
+2. **Events and key events:** Admin → Data display → Events, and Key events.
+3. **Unassigned and referrals:** Reports → Acquisition → Traffic acquisition, switch to **Session source / medium**.
+4. **Custom fields:** Admin → Data display → Custom definitions.
+
+## FAQ
+
+### How do I audit a GA4 implementation?
+Check ten things: hostnames, collection gaps, core events, event names, key events, Unassigned traffic, self-referrals, bots, duplicate purchases, and custom fields. Each one has a single query above.
+
+### What does this audit not cover?
+Anything the Data API does not expose: tag firing order, consent mode configuration, data retention settings, and attribution settings. Check those in the GA4 Admin screens and in your tag manager.
+
+### How often should I run it?
+After every release that touches templates, checkout, consent, or tags, and before any report that someone will make a decision from.
+
+
+
 # GA4 API Limits & Quotas for Claude & ChatGPT Agents (skill: ga4-limitations)
 URL: https://ga4mcp.com/skills/ga4-limitations/
 
@@ -6287,3 +7413,109 @@ GA4 splits attribution into three distinct scopes:
 3. **Event Scope (no prefix)**: Attributes the specific action (e.g., `pagePath`, `eventName`). Use for page and event analytics.
 
 Never mix user-scoped dimensions with session-scoped metrics in the same query. Consult the [Compatible Combinations Guide](/skills/compatible-combinations/) for valid groupings.
+
+
+
+# Fix GA4 Unassigned Traffic and (not set) Source (skill: unassigned-traffic)
+URL: https://ga4mcp.com/skills/unassigned-traffic/
+
+**Unassigned is the channel GA4 uses when no default channel rule matches a session's source and medium.** It has two roots. Either the session has no source at all, because the `session_start` event is missing and source and medium are `(not set)`. Or the session has a source and a medium, and the medium is a value GA4's rules do not know. This skill separates the two and names the fix for each. It works with `google-analytics-mcp` and Google's official `analytics-mcp`.
+
+## When to use
+- Unassigned is in the top five channels
+- `(not set)` appears as a source, a medium, or a landing page
+- A campaign you ran is missing from Email, Paid Social, or Paid Search
+- Direct or Unassigned grew after a tag, consent, or checkout change
+
+## Decision Table
+
+| What the rows look like | Root cause | Fix |
+|---|---|---|
+| `(not set)` source and medium, almost no engagement | Session has no `session_start`. The Google tag did not fire first, or consent mode defaults are wrong | Fire the configuration tag on the Initialization trigger. Review consent mode |
+| Real source, unusual medium (`Email-Blast`, `banner`, `push`) | `utm_medium` matches no channel rule | Use standard mediums: `email`, `cpc`, `social`, `paid_social`, `affiliate`, `referral`, `display` |
+| Real source, medium `(not set)` | Link has `utm_source` and no `utm_medium` | Add `utm_medium` to every tagged link |
+| `(not set)` landing page with events | Session started without a `page_view`: server-side or app events | Send a `page_view` first, or report these sessions separately |
+| Unassigned began on one date | A release changed the tag, the consent banner, or a redirect that strips parameters | Compare the day before and after by `hostName` and `landingPage` |
+
+---
+
+## Step 1 — Size it
+
+```text
+dimensions: ["sessionDefaultChannelGroup"]
+metrics: ["sessions", "engagedSessions", "keyEvents"]
+date_range: last 28 days
+```
+
+Compute Unassigned as a share of total sessions from the response totals. A small share is normal. If it is one of your larger channels, continue.
+
+## Step 2 — Split it by source and medium
+
+```text
+dimensions: ["sessionSourceMedium"]
+metrics: ["sessions", "engagedSessions", "userEngagementDuration"]
+dimension_filter: sessionDefaultChannelGroup EXACT "Unassigned"
+date_range: last 28 days
+order_by: sessions DESC
+```
+
+Sort each row into the decision table. `(not set)` rows are a tagging problem. Rows with a real source are a naming problem.
+
+## Step 3 — Read the raw UTM values
+
+```text
+dimensions: ["sessionManualSource", "sessionManualMedium", "sessionManualCampaignName"]
+metrics: ["sessions"]
+dimension_filter: sessionDefaultChannelGroup EXACT "Unassigned"
+date_range: last 28 days
+```
+
+These fields hold exactly what was typed into the links. List each distinct `sessionManualMedium` and the standard value it should become.
+
+## Step 4 — Find when it started
+
+```text
+dimensions: ["date"]
+metrics: ["sessions"]
+dimension_filter: sessionDefaultChannelGroup EXACT "Unassigned"
+date_range: last 90 days
+```
+
+A step change on one date points to a release. A constant level points to link naming.
+
+---
+
+## What to Report
+- Unassigned share of sessions, and the share that is `(not set)` against the share with a real source
+- A table of each non-standard medium, its sessions, and the value to use
+- The date the problem started, if there is one
+- The channel each group belongs to, so the reader can restate the channel totals
+
+## Three Prompts to Ask Your AI Agent
+
+```text
+1. "What share of sessions was Unassigned in the last 28 days? List the sessionSourceMedium values inside it and say for each whether it is a missing session_start or a non-standard utm_medium."
+
+2. "List every sessionManualMedium value from the last 90 days with its sessions. Mark the ones that match no GA4 default channel rule and suggest the standard value."
+
+3. "Plot Unassigned sessions by date for the last 90 days. Tell me the date it changed, and compare hostName and landingPage for the week before and the week after."
+```
+
+## How to Check Manually in the GA4 Console
+1. Open **Reports → Acquisition → Traffic acquisition**.
+2. Click the **Unassigned** row filter, or search the table for `Unassigned`.
+3. Add the secondary dimension **Session source / medium**.
+4. Read the rows against the decision table above.
+
+## FAQ
+
+### Why is my GA4 traffic Unassigned?
+No default channel rule matched. Either source and medium are `(not set)` because the session has no `session_start` event, or the link uses a `utm_medium` value that GA4 does not recognise.
+
+### How do I fix Unassigned traffic in GA4?
+Make the Google tag fire before other events so each session has a `session_start`, and use standard `utm_medium` values on every tagged link. The fix applies to new data; past sessions keep their label.
+
+### Is Unassigned the same as Direct?
+No. Direct has no referrer and no campaign. Unassigned has values that fit no rule, or no values because the session start is missing.
+
+Background: [(not set), Unassigned and (other) in GA4](/ga4-not-set-unassigned-other/).

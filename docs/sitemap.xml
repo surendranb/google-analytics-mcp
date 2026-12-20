@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ga4mcp.com/ai-crawlers-not-in-ga4/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/audit-content-decay-ga4-gsc-ai/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/audit-ga4-events-and-funnels-claude/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-mcp-for-every-harness/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://ga4mcp.com/compare-chatgpt-vs-google-search-ga4/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/compare-multiple-ga4-gsc-sites-ai/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://ga4mcp.com/filter-bot-traffic-ga4/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-ai-assistant-channel/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-and-search-console-with-claude/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-cohort-retention-with-claude/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-conversions-vs-keyevents/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-dimension-filter-json-examples/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-ecommerce-metrics-definitions/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-entrances-landing-page/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-incompatible-dimensions-metrics/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-limits-and-quotas/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-mcp-for-antigravity-ide/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-mcp-for-antigravity/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-mcp-for-claude/</loc><lastmod>2026-11-08</lastmod></url>
@@ -32,13 +38,17 @@
   <url><loc>https://ga4mcp.com/ga4-mcp-for-vscode/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-mcp-for-zcode/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-mcp-for-zed/</loc><lastmod>2026-11-08</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-not-set-unassigned-other/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-pageviews-vs-screenpageviews/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-paid-campaign-roi-with-claude/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-plugin-for-claude-code/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-plugin-for-gemini/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-property-id-vs-measurement-id/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-scopes-user-session-event-item/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-search-console-fields-error/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-session-manual-campaign-fields/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://ga4mcp.com/ga4-vs-search-console-clicks-sessions/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/google-analytics-ai-prompts/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://ga4mcp.com/gsc-ai-search-ctr-audit-claude/</loc><lastmod>2026-12-13</lastmod></url>
@@ -52,14 +62,16 @@
   <url><loc>https://ga4mcp.com/reconcile-ga4-vs-meta-google-ads-ai/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/schema/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/setup/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://ga4mcp.com/skills/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://ga4mcp.com/skills/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/terms/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://ga4mcp.com/track-scroll-site-search-clicks-ga4-ai/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/troubleshooting/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/verify-ga4-property-hostnames-claude/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://ga4mcp.com/what-is-google-analytics-mcp/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/ai-referral-analysis/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/attribution-scope/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/bot-traffic-detection/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://ga4mcp.com/skills/campaign-utm-analysis/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/channel-acquisition/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/common-metric-names/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/compatible-combinations/</loc><lastmod>2026-12-20</lastmod></url>
@@ -68,10 +80,12 @@
   <url><loc>https://ga4mcp.com/skills/date-ranges/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/ecommerce-analysis/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/filter-structures/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://ga4mcp.com/skills/ga4-health-check/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/ga4-limitations/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/gcp-setup/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/geo-device-segmentation/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/service-account-setup/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/traffic-diagnosis/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://ga4mcp.com/skills/ua-to-ga4/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://ga4mcp.com/skills/unassigned-traffic/</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>How to Filter Bot Traffic in GA4: What GA4 Removes and Leaves</title>
+<meta name="description" content="GA4 removes known bots automatically and offers no switch. Here is what the built-in filter covers, and five ways to exclude the bot traffic it leaves.">
+<link rel="canonical" href="https://ga4mcp.com/filter-bot-traffic-ga4/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/filter-bot-traffic-ga4/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="How to Filter Bot Traffic in GA4: What GA4 Removes and Leaves">
+<meta property="og:description" content="GA4 removes known bots automatically and offers no switch. Here is what the built-in filter covers, and five ways to exclude the bot traffic it leaves.">
+<meta property="og:url" content="https://ga4mcp.com/filter-bot-traffic-ga4/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"How to Filter Bot Traffic in GA4: What GA4 Removes and Leaves","description":"GA4 removes known bots automatically and offers no switch. Here is what the built-in filter covers, and five ways to exclude the bot traffic it leaves.","url":"https://ga4mcp.com/filter-bot-traffic-ga4/","headline":"How to Filter Bot Traffic in GA4: What GA4 Removes and Leaves","mainEntityOfPage":"https://ga4mcp.com/filter-bot-traffic-ga4/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-20"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I turn off GA4's bot filtering?","acceptedAnswer":{"@type":"Answer","text":"No. Known bot traffic exclusion is automatic in every GA4 property. Google states that you cannot disable it or see how much traffic it excluded."}},{"@type":"Question","name":"Does GA4 have a \"bot filtering\" checkbox like Universal Analytics?","acceptedAnswer":{"@type":"Answer","text":"No. Universal Analytics had a view setting named \"Exclude all hits from known bots and spiders\". GA4 applies the same kind of exclusion to every property with no setting."}},{"@type":"Question","name":"Will a data filter clean up last month's numbers?","acceptedAnswer":{"@type":"Answer","text":"No. Data filters apply from creation forward. For past data, filter at query time with a hostname, source, or engagement condition."}},{"@type":"Question","name":"Is it safe to delete every session with zero engagement?","acceptedAnswer":{"@type":"Answer","text":"No. People bounce too. Look for a cluster: one source, one city, or one hostname with many sessions and no engagement. Remove the cluster, not every short visit."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/" class="is-active" aria-current="page">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>How to Filter Bot Traffic in GA4</h1>
+<p><strong>GA4 excludes known bots and spiders automatically. You cannot turn that filter off, and you cannot see how much it removed.</strong> It works from Google's own research and the IAB International Spiders and Bots List. Anything not on that list, such as a headless-browser scraper or a script that fires your measurement ID, stays in your reports until you remove it yourself.</p>
+<div class="tw"><table><thead><tr><th>Method</th><th>Removes</th><th>Permanent?</th><th>Where</th></tr></thead><tbody><tr><td>Known-bot exclusion</td><td>Bots on the IAB list and Google's own list</td><td>Yes, before processing</td><td>Automatic. No setting</td></tr><tr><td>Web hostname data filter</td><td>Hits sent from domains that are not yours</td><td>Yes</td><td>Admin &gt; Data collection and modification &gt; Data filters</td></tr><tr><td>Internal traffic data filter</td><td>Your office, VPN, or test IP ranges</td><td>Yes</td><td>Same screen, plus an internal traffic rule on the data stream</td></tr><tr><td>Developer traffic data filter</td><td>Debug-mode devices</td><td>Yes</td><td>Same screen</td></tr><tr><td>Report or API filter</td><td>Any pattern you can describe with a dimension</td><td>No. The data stays; the report hides it</td><td>Report filter, Exploration segment, or <code>dimension_filter</code> in the Data API</td></tr><tr><td>Block at the edge</td><td>Requests that never should load the page</td><td>Yes, the tag never fires</td><td>CDN or firewall rule</td></tr></tbody></table></div>
+<h2>What does the built-in filter miss?</h2>
+<p>Three patterns are common:</p>
+<ol><li><strong>Scrapers that run a real browser.</strong> They load your tag like a person does. They show as sessions with almost no engagement time, often from one cloud datacenter city.</li><li><strong>Ghost hits.</strong> A script sends events to your measurement ID without visiting your site. The <code>hostName</code> value is wrong or <code>(not set)</code>.</li><li><strong>Referral spam.</strong> A source you never heard of sends sessions with zero engaged sessions.</li></ol>
+<h2>How do data filters behave?</h2>
+<p>Read this before you activate one, because the effect cannot be undone.</p>
+<ul><li>A data filter works from the moment you create it. It does not change historical data.</li><li>Once a filter is <strong>Active</strong>, excluded data is never processed. It is not in GA4 and not in BigQuery.</li><li>A filter has three states. <strong>Testing</strong>: GA4 tags matching data with the &quot;Test data filter name&quot; dimension and still keeps it. <strong>Active</strong>: GA4 drops matching data. <strong>Inactive</strong>: GA4 ignores the filter.</li><li>A filter can take 24 to 36 hours to apply.</li></ul>
+<p>Start every filter in Testing. Check the tagged rows for a few days. Then activate it.</p>
+<h2>How do I exclude bots at query time instead?</h2>
+<p>A query-time filter is safe because it removes nothing. Use it when you want a clean number today.</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;sessionSourceMedium&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;userEngagementDuration&quot;],
+  &quot;date_range_start&quot;: &quot;28daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;,
+  &quot;dimension_filter&quot;: {
+    &quot;filter&quot;: {
+      &quot;fieldName&quot;: &quot;hostName&quot;,
+      &quot;stringFilter&quot;: { &quot;matchType&quot;: &quot;EXACT&quot;, &quot;value&quot;: &quot;www.example.com&quot; }
+    }
+  }
+}</code></pre></div>
+<p>Then drop the rows where <code>engagedSessions</code> is <code>0</code> and <code>sessions</code> is high. Report both numbers: the total and the total without those rows. A reader should see what you removed.</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>Pull sessions, engagedSessions and userEngagementDuration by sessionSourceMedium and city for the last 28 days, limited to our own hostName. List every row with more than 50 sessions and zero engaged sessions. Give me total sessions with and without those rows.</code></pre></div>
+<h2>FAQ</h2>
+<h3>Can I turn off GA4's bot filtering?</h3>
+<p>No. Known bot traffic exclusion is automatic in every GA4 property. Google states that you cannot disable it or see how much traffic it excluded.</p>
+<h3>Does GA4 have a &quot;bot filtering&quot; checkbox like Universal Analytics?</h3>
+<p>No. Universal Analytics had a view setting named &quot;Exclude all hits from known bots and spiders&quot;. GA4 applies the same kind of exclusion to every property with no setting.</p>
+<h3>Will a data filter clean up last month's numbers?</h3>
+<p>No. Data filters apply from creation forward. For past data, filter at query time with a hostname, source, or engagement condition.</p>
+<h3>Is it safe to delete every session with zero engagement?</h3>
+<p>No. People bounce too. Look for a cluster: one source, one city, or one hostname with many sessions and no engagement. Remove the cluster, not every short visit.</p>
+<h2>Related Guides</h2>
+<ul><li>Find the bots first: <a href="/skills/bot-traffic-detection/">Bot traffic detection skill</a></li><li>Check which hostnames send data: <a href="/verify-ga4-property-hostnames-claude/">Verify GA4 hostnames</a></li><li>Crawlers that never reach GA4: <a href="/ai-crawlers-not-in-ga4/">Why GPTBot is not in GA4</a></li></ul>
+<p>Sources: Google Analytics Help, &quot;Known bot-traffic exclusion&quot; and &quot;Data filters&quot;, checked 19 Dec 2026.</p><h2>More guides like this</h2><ul><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a>: GA4 counts browsers that run your tag. GPTBot, ClaudeBot and PerplexityBot fetch HTML and do not. See where AI crawler activity is recorded instead.</li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a>: GA4 uses four scopes: user, session, event and item. See what each one counts, which fields belong to it, and which combinations the Data API rejects.</li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a>: Search Console clicks and GA4 organic sessions are counted differently. See Google's eight documented reasons, which tool to trust for which question, and a check.</li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a>: GA4 event names stop at 40 characters. See every collection limit, configuration limit and Data API quota for standard and 360 properties in one table.</li><li><a href="/skills/">All playbooks and skills</a></li></ul></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

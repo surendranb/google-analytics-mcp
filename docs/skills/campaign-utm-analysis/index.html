@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>Audit GA4 Campaigns and UTM Tags with Claude or ChatGPT</title>
+<meta name="description" content="Audit campaign performance and UTM hygiene in GA4: session manual campaign name, source, medium, term and ad content. Queries, naming checks and prompts.">
+<link rel="canonical" href="https://ga4mcp.com/skills/campaign-utm-analysis/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/skills/campaign-utm-analysis/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="Audit GA4 Campaigns and UTM Tags with Claude or ChatGPT">
+<meta property="og:description" content="Audit campaign performance and UTM hygiene in GA4: session manual campaign name, source, medium, term and ad content. Queries, naming checks and prompts.">
+<meta property="og:url" content="https://ga4mcp.com/skills/campaign-utm-analysis/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Audit GA4 Campaigns and UTM Tags with Claude or ChatGPT","description":"Audit campaign performance and UTM hygiene in GA4: session manual campaign name, source, medium, term and ad content. Queries, naming checks and prompts.","url":"https://ga4mcp.com/skills/campaign-utm-analysis/","headline":"Audit GA4 Campaigns and UTM Tags with Claude or ChatGPT","mainEntityOfPage":"https://ga4mcp.com/skills/campaign-utm-analysis/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-20"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is session manual campaign name in GA4?","acceptedAnswer":{"@type":"Answer","text":"The utm_campaign value of the link that started the session. API name: sessionManualCampaignName."}},{"@type":"Question","name":"What is the difference between session campaign and session manual campaign name?","acceptedAnswer":{"@type":"Answer","text":"Session campaign (sessionCampaignName) includes campaigns from Google Ads and other systems as well as UTM tags. Session manual campaign name holds only the utm_campaign value."}},{"@type":"Question","name":"Why does one campaign show as several rows?","acceptedAnswer":{"@type":"Answer","text":"UTM values are case-sensitive and kept exactly as typed. Fix the links; then group the old variants when you report. Field details: GA4 manual UTM fields."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">Skills</p><ul><li><a href="/skills/">All skills</a></li><li><a href="/skills/ai-referral-analysis/">Track ChatGPT &amp; Perplexity Traffic in GA4 with Claude or ChatGPT</a></li><li><a href="/skills/attribution-scope/">GA4 Attribution Scope for Claude &amp; ChatGPT: User vs. Session vs. Event</a></li><li><a href="/skills/bot-traffic-detection/">Detect &amp; Filter Bot Traffic in GA4 Using Claude or ChatGPT</a></li><li><a href="/skills/campaign-utm-analysis/" class="is-active" aria-current="page">Audit GA4 Campaigns and UTM Tags</a></li><li><a href="/skills/channel-acquisition/">Audit GA4 Acquisition Channels &amp; UTMs with Claude or ChatGPT</a></li><li><a href="/skills/common-metric-names/">GA4 API Metric &amp; Dimension Names for AI Agents</a></li><li><a href="/skills/compatible-combinations/">GA4 Compatible Metrics &amp; Dimensions for AI Queries</a></li><li><a href="/skills/content-performance/">Audit GA4 Content Performance with Claude &amp; ChatGPT</a></li><li><a href="/skills/custom-dimensions/">Query GA4 Custom Dimensions with Claude &amp; ChatGPT</a></li><li><a href="/skills/date-ranges/">GA4 Date Ranges &amp; Period Comparisons for Claude &amp; ChatGPT</a></li><li><a href="/skills/ecommerce-analysis/">Audit GA4 Ecommerce &amp; Funnel Drop-Offs with Claude &amp; ChatGPT</a></li><li><a href="/skills/filter-structures/">GA4 Filter JSON Syntax for Claude, ChatGPT &amp; MCP</a></li><li><a href="/skills/ga4-health-check/">GA4 Health Check: Audit a GA4 Setup</a></li><li><a href="/skills/ga4-limitations/">GA4 API Limits &amp; Quotas for Claude &amp; ChatGPT Agents</a></li><li><a href="/skills/gcp-setup/">GCP Service Account Setup for GA4 Data API</a></li><li><a href="/skills/geo-device-segmentation/">Analyze GA4 Countries &amp; Devices with Claude or ChatGPT</a></li><li><a href="/skills/service-account-setup/">GA4 Service Account Setup Guide</a></li><li><a href="/skills/traffic-diagnosis/">Diagnose GA4 Traffic Drops with Claude or ChatGPT</a></li><li><a href="/skills/ua-to-ga4/">Universal Analytics to GA4 Field Map for AI Prompts</a></li><li><a href="/skills/unassigned-traffic/">Fix GA4 Unassigned Traffic and (not set) Source</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><p class="eyebrow">Agent skill</p><h1>Audit GA4 Campaigns and UTM Tags</h1><p><strong>GA4 stores each UTM parameter in its own field: <code>sessionManualCampaignName</code> for <code>utm_campaign</code>, <code>sessionManualSource</code> for <code>utm_source</code>, <code>sessionManualMedium</code> for <code>utm_medium</code>, <code>sessionManualTerm</code> for <code>utm_term</code>, and <code>sessionManualAdContent</code> for <code>utm_content</code>.</strong> Use these fields to see exactly what your links say, then use <code>sessionCampaignName</code> and the channel group to report results. This skill does both. It works with <code>google-analytics-mcp</code> and Google's official <code>analytics-mcp</code>.</p>
+<h2>When to use</h2>
+<ul><li>You need results per campaign, per creative, or per keyword you tagged</li><li>One campaign appears under several names</li><li>Tagged traffic lands in Unassigned or Referral</li><li>You want to compare sessions that a campaign started with users it first acquired</li></ul>
+<h2>Field Reference</h2>
+<div class="tw"><table><thead><tr><th>Question</th><th>Field</th><th>Note</th></tr></thead><tbody><tr><td>Which campaign started the visit, any system</td><td><code>sessionCampaignName</code></td><td>Includes Google Ads and manual campaigns</td></tr><tr><td>What does <code>utm_campaign</code> say</td><td><code>sessionManualCampaignName</code></td><td>Exact text, case kept</td></tr><tr><td>What does <code>utm_source</code> / <code>utm_medium</code> say</td><td><code>sessionManualSource</code>, <code>sessionManualMedium</code></td><td>Audit these for naming</td></tr><tr><td>Which creative or link</td><td><code>sessionManualAdContent</code></td><td>From <code>utm_content</code></td></tr><tr><td>Which keyword or audience</td><td><code>sessionManualTerm</code></td><td>From <code>utm_term</code></td></tr><tr><td>Which campaign first acquired the person</td><td><code>firstUserManualCampaignName</code>, <code>firstUserCampaignName</code></td><td>Pair with <code>newUsers</code>, not <code>sessions</code></td></tr></tbody></table></div>
+<blockquote><p><strong>Scope rule:</strong> read <code>session…</code> fields with <code>sessions</code>, <code>engagedSessions</code> and <code>keyEvents</code>. Read <code>firstUser…</code> fields with <code>newUsers</code> and <code>totalUsers</code>. Do not mix them in one request.</p></blockquote>
+<hr>
+<h2>Step 1 — Results per campaign</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionCampaignName&quot;, &quot;sessionSourceMedium&quot;]
+metrics: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;engagementRate&quot;, &quot;keyEvents&quot;, &quot;sessionKeyEventRate&quot;, &quot;purchaseRevenue&quot;]
+date_range: last 28 days
+order_by: sessions DESC</code></pre></div>
+<p>Read period totals from the response <code>totals</code>. Rates are not additive across rows.</p>
+<h2>Step 2 — Naming audit</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionManualSource&quot;, &quot;sessionManualMedium&quot;, &quot;sessionManualCampaignName&quot;]
+metrics: [&quot;sessions&quot;]
+date_range: last 90 days
+limit: 500</code></pre></div>
+<p>Check four things:</p>
+<ol><li><strong>Case and spacing.</strong> <code>Newsletter</code>, <code>newsletter</code> and <code>news letter</code> are three rows.</li><li><strong>Non-standard medium.</strong> A medium outside GA4's rules sends the visit to Unassigned.</li><li><strong>Source and medium swapped.</strong> <code>utm_source=email&amp;utm_medium=mailchimp</code> is the wrong way round.</li><li><strong>Internal links with UTM tags.</strong> A tagged link inside your own site starts a new session and overwrites the real source.</li></ol>
+<h2>Step 3 — Creative and keyword detail</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;sessionManualCampaignName&quot;, &quot;sessionManualAdContent&quot;, &quot;sessionManualTerm&quot;]
+metrics: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;keyEvents&quot;]
+dimension_filter: sessionManualCampaignName EXACT &quot;&lt;campaign&gt;&quot;
+date_range: campaign dates</code></pre></div>
+<h2>Step 4 — Acquisition view</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>dimensions: [&quot;firstUserManualCampaignName&quot;]
+metrics: [&quot;newUsers&quot;, &quot;totalUsers&quot;]
+date_range: campaign dates</code></pre></div>
+<p>A campaign can start few sessions and still be the first touch for many new users. Report both views and label them.</p>
+<hr>
+<h2>What to Report</h2>
+<ul><li>Sessions, engaged sessions, key events and revenue per campaign, with period totals</li><li>A list of name variants to merge, and the single name to keep</li><li>Mediums that fall outside GA4's channel rules, with the standard value</li><li>New users per campaign, stated separately from sessions</li></ul>
+<h2>Three Prompts to Ask Your AI Agent</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>1. &quot;Show sessions, engagedSessions, keyEvents and purchaseRevenue by sessionCampaignName and sessionSourceMedium for the last 28 days. Use the response totals for the overall rates.&quot;
+
+2. &quot;List every sessionManualSource, sessionManualMedium and sessionManualCampaignName from the last 90 days. Group values that differ only by case or spacing, and list mediums that match no GA4 channel rule.&quot;
+
+3. &quot;For the campaign named &lt;campaign&gt;, compare sessionManualAdContent values by sessions and keyEvents, then show newUsers by firstUserManualCampaignName for the same dates.&quot;</code></pre></div>
+<h2>How to Check Manually in the GA4 Console</h2>
+<ol><li>Open <strong>Reports → Acquisition → Traffic acquisition</strong>.</li><li>Switch the primary dimension to <strong>Session campaign</strong>.</li><li>Add the secondary dimension <strong>Session manual source / medium</strong> to see the raw UTM values.</li><li>For acquisition, open <strong>User acquisition</strong> and switch to <strong>First user campaign</strong>.</li></ol>
+<h2>FAQ</h2>
+<h3>What is session manual campaign name in GA4?</h3>
+<p>The <code>utm_campaign</code> value of the link that started the session. API name: <code>sessionManualCampaignName</code>.</p>
+<h3>What is the difference between session campaign and session manual campaign name?</h3>
+<p>Session campaign (<code>sessionCampaignName</code>) includes campaigns from Google Ads and other systems as well as UTM tags. Session manual campaign name holds only the <code>utm_campaign</code> value.</p>
+<h3>Why does one campaign show as several rows?</h3>
+<p>UTM values are case-sensitive and kept exactly as typed. Fix the links; then group the old variants when you report.</p>
+<p>Field details: <a href="/ga4-session-manual-campaign-fields/">GA4 manual UTM fields</a>.</p></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

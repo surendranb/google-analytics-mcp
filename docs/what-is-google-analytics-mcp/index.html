@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>Does Google Analytics Have an MCP Server? How It Works</title>
+<meta name="description" content="Yes. An MCP server lets Claude, ChatGPT, Cursor and other AI clients query GA4 directly, with no export. See what it does, what you need, and a first session.">
+<link rel="canonical" href="https://ga4mcp.com/what-is-google-analytics-mcp/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/what-is-google-analytics-mcp/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="Does Google Analytics Have an MCP Server? How It Works">
+<meta property="og:description" content="Yes. An MCP server lets Claude, ChatGPT, Cursor and other AI clients query GA4 directly, with no export. See what it does, what you need, and a first session.">
+<meta property="og:url" content="https://ga4mcp.com/what-is-google-analytics-mcp/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Does Google Analytics Have an MCP Server? How It Works","description":"Yes. An MCP server lets Claude, ChatGPT, Cursor and other AI clients query GA4 directly, with no export. See what it does, what you need, and a first session.","url":"https://ga4mcp.com/what-is-google-analytics-mcp/","headline":"Does Google Analytics Have an MCP Server? How It Works","mainEntityOfPage":"https://ga4mcp.com/what-is-google-analytics-mcp/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-20"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does GA4 have an MCP?","acceptedAnswer":{"@type":"Answer","text":"Yes. GA4 can be used through MCP. Google publishes an official Analytics MCP server, and google-analytics-mcp is an independent open-source server documented on this site."}},{"@type":"Question","name":"Is there an official Google Analytics MCP server?","acceptedAnswer":{"@type":"Answer","text":"Yes. Google publishes one. google-analytics-mcp is a separate project, MIT licensed, and not affiliated with Google. The skills on this site are plain text and work with either server."}},{"@type":"Question","name":"Is it free or paid?","acceptedAnswer":{"@type":"Answer","text":"google-analytics-mcp is free and open source under the MIT license. The GA4 Data API has no charge; it has quotas. You pay only for the AI client you already use."}},{"@type":"Question","name":"Which AI tools can analyse GA4 data without exporting it?","acceptedAnswer":{"@type":"Answer","text":"Any client that supports MCP: Claude Desktop and Claude Code, Codex, Cursor, VS Code with Copilot, Gemini CLI, Zed and others. The server queries the API live, so there is no CSV step."}},{"@type":"Question","name":"Does my data leave my machine?","acceptedAnswer":{"@type":"Answer","text":"The server runs locally and calls the GA4 API with your credentials. The rows it returns go to the AI client you chose, under that client's terms. See the privacy page for what the server itself sends."}},{"@type":"Question","name":"Can it change my Analytics settings?","acceptedAnswer":{"@type":"Answer","text":"No. Every tool is read-only."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.12.6</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/" class="is-active" aria-current="page">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>Does Google Analytics Have an MCP Server?</h1>
+<p><strong>Yes. Google Analytics 4 can be queried through the Model Context Protocol (MCP). Google publishes an official Analytics MCP server, and independent open-source servers exist too. This site documents one of them, <code>google-analytics-mcp</code>.</strong> An MCP server gives an AI client a set of tools that call the GA4 Data API with your credentials. You ask a question in plain language. The client picks the tools, runs the report, and answers from your real numbers. Nothing is exported to a spreadsheet first.</p>
+<div class="tw"><table><thead><tr><th>Piece</th><th>What it is</th><th>You provide</th></tr></thead><tbody><tr><td>AI client</td><td>The app you talk to: Claude, Cursor, Codex, Gemini CLI, VS Code and others</td><td>The app, already installed</td></tr><tr><td>MCP server</td><td>A small program the client starts. It turns tool calls into GA4 API requests</td><td>One install command</td></tr><tr><td>GA4 property</td><td>Your data</td><td>The numeric property ID</td></tr><tr><td>Credentials</td><td>Proof that you may read that property</td><td>A service-account key or a Google sign-in with the Viewer role</td></tr></tbody></table></div>
+<h2>What can an agent do with it?</h2>
+<p><code>google-analytics-mcp</code> is read-only. It has twelve tools in three groups:</p>
+<ul><li><strong>Find the right fields.</strong> <code>search_schema</code>, <code>get_property_schema</code> and the category tools return the exact dimension and metric names your property has, including custom ones. The server checks every field before a query runs, so a guessed name is corrected and not sent to Google.</li><li><strong>Run reports.</strong> <code>get_ga4_data</code> returns rows plus GA4's own totals, so the agent does not add up rates by hand.</li><li><strong>Use a method.</strong> <code>search_skills</code> loads a written recipe for a task: diagnosing a traffic drop, auditing campaigns, measuring AI referrals, checking for bots.</li></ul>
+<p>It does not change settings, create audiences, or write anything to your property.</p>
+<h2>What does a first session look like?</h2>
+<p>You type one question. The agent makes several tool calls.</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">text</span><button class="cb__copy" type="button">Copy</button></div><pre><code>You:    Which channels brought the most engaged sessions in the last 28 days,
+        and did any channel change a lot against the 28 days before?
+
+Agent:  search_skills(&quot;channel-acquisition&quot;)        → loads the method
+        search_schema(&quot;channel&quot;)                    → confirms sessionDefaultChannelGroup
+        get_ga4_data(dimensions: [&quot;sessionDefaultChannelGroup&quot;],
+                     metrics: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;engagementRate&quot;],
+                     date_range_start: &quot;28daysAgo&quot;, date_range_end: &quot;yesterday&quot;)
+        get_ga4_data(… same fields, date_range_start: &quot;56daysAgo&quot;, date_range_end: &quot;29daysAgo&quot;)
+
+Agent:  A table of channels for both periods, the change per channel,
+        and one sentence on what moved.</code></pre></div>
+<h2>How do I start?</h2>
+<ol><li><strong>Find your property ID.</strong> In Analytics, open Admin &gt; Property details. It is a number such as <code>123456789</code>, not the <code>G-</code> measurement ID.</li><li><strong>Install the server.</strong> One line: <code>curl -fsSL &quot;https://ga4mcp.com/install&quot; | bash</code>. Or run it directly with <code>uvx google-analytics-mcp</code> or <code>npx -y @surendranb/google-analytics-mcp</code>.</li><li><strong>Give it access.</strong> Set <code>GA4_PROPERTY_ID</code> and credentials. The <a href="/setup/">install guide</a> covers both routes: a service-account key, or a Google sign-in.</li><li><strong>Ask a question.</strong> Start with one that needs real data, such as the example above. The <a href="/google-analytics-ai-prompts/">prompt library</a> has 35 more.</li></ol>
+<p>Each client stores its server entry in a different file. Pick your client on the <a href="/ga4-mcp-for-every-harness/">client hub</a>.</p>
+<h2>How do I get my GA4 data ready for AI agents?</h2>
+<p>An agent can only be as correct as the property it reads. Five checks make the largest difference:</p>
+<ol><li><strong>Name events and parameters clearly.</strong> <code>signup_completed</code> tells an agent more than <code>event_7</code>. Names can be up to 40 characters.</li><li><strong>Register the custom dimensions you care about.</strong> A parameter that is not registered does not appear in the schema, so the agent cannot ask for it.</li><li><strong>Mark key events.</strong> Rates such as <code>sessionKeyEventRate</code> only mean something when the right events are key events.</li><li><strong>Fix <code>(not set)</code> and Unassigned traffic.</strong> They hide the source of visits. See <a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a>.</li><li><strong>Link Search Console</strong> if you want landing-page search data next to GA4 sessions.</li></ol>
+<p>The <a href="/skills/ga4-health-check/">GA4 health check skill</a> runs these checks for you.</p>
+<h2>FAQ</h2>
+<h3>Does GA4 have an MCP?</h3>
+<p>Yes. GA4 can be used through MCP. Google publishes an official Analytics MCP server, and <code>google-analytics-mcp</code> is an independent open-source server documented on this site.</p>
+<h3>Is there an official Google Analytics MCP server?</h3>
+<p>Yes. Google publishes one. <code>google-analytics-mcp</code> is a separate project, MIT licensed, and not affiliated with Google. The skills on this site are plain text and work with either server.</p>
+<h3>Is it free or paid?</h3>
+<p><code>google-analytics-mcp</code> is free and open source under the MIT license. The GA4 Data API has no charge; it has quotas. You pay only for the AI client you already use.</p>
+<h3>Which AI tools can analyse GA4 data without exporting it?</h3>
+<p>Any client that supports MCP: Claude Desktop and Claude Code, Codex, Cursor, VS Code with Copilot, Gemini CLI, Zed and others. The server queries the API live, so there is no CSV step.</p>
+<h3>Does my data leave my machine?</h3>
+<p>The server runs locally and calls the GA4 API with your credentials. The rows it returns go to the AI client you chose, under that client's terms. See the <a href="/privacy/">privacy page</a> for what the server itself sends.</p>
+<h3>Can it change my Analytics settings?</h3>
+<p>No. Every tool is read-only.</p>
+<h2>Related Guides</h2>
+<ul><li>Install and connect: <a href="/setup/">Install GA4 MCP</a></li><li>Connect Claude: <a href="/ga4-mcp-for-claude/">GA4 MCP for Claude</a></li><li>What to ask: <a href="/google-analytics-ai-prompts/">35 GA4 prompts</a></li></ul></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>
