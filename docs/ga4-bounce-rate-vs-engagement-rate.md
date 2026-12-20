@@ -23,8 +23,9 @@ Models frequently average daily or page-level percentages equally instead of wei
 {
   "metrics": ["sessions", "engagedSessions", "engagementRate", "bounceRate", "averageSessionDuration"],
   "dimensions": ["landingPagePlusQueryString"],
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "limit": 20
+  "limit": 20,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

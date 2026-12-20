@@ -1,5 +1,5 @@
 # GA4 MCP Server — full text
-Version 2.12.6, updated 2026-12-13. https://ga4mcp.com
+Version 2.12.6, updated 2026-12-20. https://ga4mcp.com
 
 
 
@@ -74,9 +74,9 @@ Run one query to see every event name, its volume, and active user reach, and ca
 {
   "dimensions": ["eventName"],
   "metrics": ["eventCount", "totalUsers"],
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "eventCount"}, "desc": true}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -96,7 +96,8 @@ For micro-conversions (such as `form_start -> form_submit`, `sign_up`, or `book_
       }
     }
   },
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -106,7 +107,8 @@ When breaking completions down by acquisition channel (`sessionDefaultChannelGro
 {
   "dimensions": ["sessionDefaultChannelGroup"],
   "metrics": ["sessions", "keyEvents:sign_up"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -318,12 +320,16 @@ GA4 does not track HTTP status codes automatically, so your `pageTitle` (e.g., `
   "dimension_filter": {
     "filter": {
       "fieldName": "pageTitle",
-      "stringFilter": {"matchType": "CONTAINS", "value": "404", "caseSensitive": false}
+      "stringFilter": {
+        "matchType": "CONTAINS",
+        "value": "404",
+        "caseSensitive": false
+      }
     }
   },
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "screenPageViews"}, "desc": true}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -579,8 +585,9 @@ Models frequently average daily or page-level percentages equally instead of wei
 {
   "metrics": ["sessions", "engagedSessions", "engagementRate", "bounceRate", "averageSessionDuration"],
   "dimensions": ["landingPagePlusQueryString"],
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "limit": 20
+  "limit": 20,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -696,7 +703,8 @@ Check `get_property_schema` (or search for `keyEvents:`) first, because `keyEven
 {
   "metrics": ["sessions", "keyEvents", "sessionKeyEventRate"],
   "dimensions": ["sessionDefaultChannelGroup"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -710,7 +718,7 @@ Inspect my GA4 property metadata first to list every enabled keyEvents metric. T
 Google deprecated the `conversions` metric name in GA4 Data API v1beta after rebranding Conversions to Key Events in 2024; `keyEvents` and `sessionKeyEventRate` are the required replacements.
 
 ### Can I mix `keyEvents` with `eventName` in one query?
-Check with `check_compatibility` or split them: pair `keyEvents` and `sessionKeyEventRate` with session dimensions (`sessionDefaultChannelGroup`), and pair `eventName` with `eventCount`.
+Split them: pair `keyEvents` and `sessionKeyEventRate` with session dimensions (`sessionDefaultChannelGroup`), and pair `eventName` with `eventCount`.
 
 ### How do I format `sessionKeyEventRate` from the Data API?
 Multiply the returned `0`–`1` float by `100` (for example `0.042` = `4.2%`) and read overall rates from server totals rather than averaging rows.
@@ -747,8 +755,8 @@ Exclude `today` because intraday GA4 events lag and bias comparisons downward. F
 {
   "dimensions": ["date"],
   "metrics": ["sessions", "activeUsers", "engagedSessions", "keyEvents"],
-  "date_ranges": [{"start_date": "15daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"dimension": {"dimensionName": "date"}, "desc": false}]
+  "date_range_start": "15daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -760,7 +768,8 @@ Do **not** compare Monday against Sunday — B2B and ecommerce sites swing heavi
 {
   "dimensions": ["sessionDefaultChannelGroup"],
   "metrics": ["sessions", "engagedSessions", "engagementRate", "keyEvents"],
-  "date_ranges": [{"start_date": "yesterday", "end_date": "yesterday"}]
+  "date_range_start": "yesterday",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -793,7 +802,6 @@ Many B2B and ecommerce sites swing `30%`–`60%` between weekdays and weekends; 
 
 - Need full weekday/hour seasonality? Read [Analyze GA4 Weekday, Hourly & App Data](/ga4-weekday-hourly-app-version-ai/).
 - Spotting bot surges in daily checks? See [Bot Traffic Detection Skill](/skills/bot-traffic-detection/).
-- Checking live traffic right after a deploy? Use [Realtime Spike Checks](/ga4-realtime-monitoring-with-ai/).
 
 
 
@@ -924,7 +932,7 @@ Use `inListFilter` with a `"values": [...]` array inside `"filter"`, keeping req
 ## Related Guides
 
 - Filtering AI referral domains like ChatGPT and Perplexity? Read [Compare ChatGPT vs Google Search in GA4](/compare-chatgpt-vs-google-search-ga4/).
-- Need metric filters (`metric_filter`) as well? Check [GA4 Filter Structures Skill](/skills/filter-structures/).
+- More filter shapes: [GA4 Filter Structures Skill](/skills/filter-structures/).
 
 
 
@@ -945,7 +953,7 @@ URL: https://ga4mcp.com/ga4-incompatible-dimensions-metrics/
 
 ## How do I validate compatibility before `get_ga4_data` runs?
 
-Call `check_compatibility` (available in `google-analytics-mcp` and the GA4 Data API `v1beta:checkCompatibility` endpoint) with your planned `dimensions` and `metrics` arrays before running heavy queries. Safe universal dimensions that pair cleanly across session and event metrics include `date`, `country`, `city`, `deviceCategory`, `pagePath`, and `hostName`.
+`get_ga4_data` checks every field name against your property's schema before the query runs, and returns GA4's incompatibility error as a message your agent can act on. To test a pairing outside the server, the GA4 Data API has a `v1beta:checkCompatibility` endpoint that takes your planned `dimensions` and `metrics` arrays. Safe universal dimensions that pair cleanly across session and event metrics include `date`, `country`, `city`, `deviceCategory`, `pagePath`, and `hostName`.
 
 ```text
 Before calling get_ga4_data, check compatibility for dimensions ["sessionDefaultChannelGroup", "landingPagePlusQueryString"] and metrics ["sessions", "engagedSessions", "keyEvents", "totalRevenue"]. If any field is incompatible, automatically split the report into separate session-scoped and ecommerce-scoped queries and combine the takeaways.
@@ -2573,10 +2581,12 @@ Pick **`pagePath`** for content audits because it strips `?utm_*` parameters and
   "dimension_filter": {
     "filter": {
       "fieldName": "pagePath",
-      "stringFilter": {"matchType": "BEGINS_WITH", "value": "/blog/"}
+      "stringFilter": {
+        "matchType": "BEGINS_WITH",
+        "value": "/blog/"
+      }
     }
   },
-  "order_bys": [{"metric": {"metricName": "screenPageViews"}, "desc": true}],
   "limit": 25
 }
 ```
@@ -2836,10 +2846,10 @@ Google Analytics 4 shows three different IDs in the Admin UI. Only **one** works
 If your credentials are already valid, ask your MCP client:
 
 ```text
-Call list_accounts and list_properties so I can pick the right numeric GA4 Property ID.
+Call list_properties so I can pick the right numeric GA4 Property ID.
 ```
 
-In `google-analytics-mcp`, discovery tools (`list_accounts`, `list_properties`, `setup_ga4_access`) work even before `GA4_PROPERTY_ID` is set, so your agent can list every property your service account or `gcloud` login can access.
+In `google-analytics-mcp`, discovery tools (`list_properties`, `setup_ga4_access`) work even before `GA4_PROPERTY_ID` is set, so your agent can list every property your service account or `gcloud` login can access.
 
 ## FAQ
 
@@ -2851,52 +2861,6 @@ Each web stream has its own 10-digit Stream ID under Data Streams, which is dist
 
 ### Where can I test my Property ID in Claude Code or Desktop?
 Check our [Claude MCP setup guide](/ga4-mcp-for-claude/) or call `setup_ga4_access` interactively to select from discovered properties.
-
-
-
-# Monitor Realtime GA4 Traffic Spikes with Claude & AI
-URL: https://ga4mcp.com/ga4-realtime-monitoring-with-ai/
-
-
-# Monitor Realtime GA4 Traffic Spikes with Claude & ChatGPT
-
-**Use GA4's `run_realtime_report` endpoint to inspect `activeUsers`, `screenPageViews`, `eventCount`, and `keyEvents` over the trailing `30` minutes using Realtime-only dimensions (`minutesAgo`, `unifiedScreenName`, `eventName`, `country`, `city`, `deviceCategory`).** Realtime verifies tracking changes within 60 seconds and catches cloud-datacenter bot spikes hours before standard GA4 reports settle.
-
-| API Field Group | Supported in `run_realtime_report`? | Exact Field Names |
-| --- | --- | --- |
-| Live Metrics | Yes (`last 30 minutes`) | `activeUsers`, `screenPageViews`, `eventCount`, `keyEvents` |
-| Realtime Dimensions | Yes | `minutesAgo` (`00`–`29`), `unifiedScreenName`, `eventName`, `city`, `country`, `deviceCategory`, `platform` |
-| Attribution Dimensions | No (use `get_ga4_data` later) | `sessionDefaultChannelGroup`, `sessionSource`, `landingPagePlusQueryString` |
-
-## Which fields work in `run_realtime_report` vs standard reports?
-
-## Which three Realtime checks catch deploy bugs and bot surges fast?
-
-### 1. Verify a tracking tag or consent change right after deploy
-After shipping a `gtag.js`, GTM, or Consent Mode change, ask Claude to pull `eventName` and `unifiedScreenName` in Realtime. Confirm `page_view` and your custom `keyEvents` appear within 60 seconds of visiting the site.
-
-### 2. Triage a sudden live spike (humans vs. datacenter bots)
-Pull `country`, `city`, and `deviceCategory` alongside `activeUsers` and `screenPageViews` over the last 30 minutes. A sudden wave of `activeUsers` concentrated in a single cloud datacenter city (e.g., Ashburn, Boardman, Council Bluffs) with `minutesAgo` clustered into 1–2 minutes is usually an automated scraper run, not a viral launch ([Bot traffic detection](/skills/bot-traffic-detection/)).
-
-### 3. Minute-by-minute launch monitoring
-Group by `minutesAgo` (`00`–`29`) and `eventName` to watch whether a social post, newsletter send, or Product Hunt launch is accelerating or decaying right now.
-
-## Copy-paste prompt for Claude or ChatGPT
-
-```text
-Run a live GA4 Realtime check (last 30 minutes) using run_realtime_report:
-1. Total activeUsers, screenPageViews, and eventCount broken down by deviceCategory and top 10 cities.
-2. Top 15 unifiedScreenName pages and eventName counts to verify page_view and key events are firing.
-3. Group activeUsers by minutesAgo so I can see whether traffic over the last 30 minutes is rising, flat, or spiking in a single burst.
-```
-
-## FAQ
-
-### Why does `sessionDefaultChannelGroup` fail inside `run_realtime_report`?
-GA4 attribution modeling runs asynchronously after session timeout; Realtime intentionally omits session channel fields to return sub-minute event streams.
-
-### How can I tell a genuine Product Hunt or social spike from a scraper surge in Realtime?
-Check `city` and `minutesAgo`: real launches spread across consumer cities and 15–30 minutes, while bots cluster inside one cloud city (`Ashburn`, `Boardman`, `Council Bluffs`) inside a 1–2 minute window.
 
 
 
@@ -2939,7 +2903,7 @@ URL: https://ga4mcp.com/ga4-search-console-fields-error/
 
 ## FAQ
 
-### Why does `get_metadata` list `organicGoogleSearchClicks` when my property is unlinked?
+### Why does `get_property_schema` list `organicGoogleSearchClicks` when my property is unlinked?
 Google's global GA4 schema definition returns those four fields statically across properties; the Data API enforces the active Search Console link check only at query execution time.
 
 ### Which dimensions work alongside `organicGoogleSearch*` on linked properties?
@@ -2979,7 +2943,8 @@ High bounce rates and automated headless hits inflate `totalUsers` while leaving
 {
   "metrics": ["activeUsers", "totalUsers", "newUsers", "engagedSessions"],
   "dimensions": ["sessionDefaultChannelGroup"],
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -3034,8 +2999,8 @@ Always pull an exact multiple of 7 days (e.g., `28daysAgo` to `yesterday`) so ev
 {
   "dimensions": ["dayOfWeek", "dayOfWeekName"],
   "metrics": ["sessions", "engagedSessions", "keyEvents"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"dimension": {"dimensionName": "dayOfWeek"}, "desc": false}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -3048,11 +3013,14 @@ Always pull an exact multiple of 7 days (e.g., `28daysAgo` to `yesterday`) so ev
   "dimension_filter": {
     "filter": {
       "fieldName": "eventName",
-      "inListFilter": {"values": ["screen_view", "app_exception"]}
+      "inListFilter": {
+        "values": ["screen_view", "app_exception"]
+      }
     }
   },
-  "date_ranges": [{"start_date": "14daysAgo", "end_date": "yesterday"}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "14daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -3584,7 +3552,7 @@ URL: https://ga4mcp.com/
 <div>
 <p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only</p>
 <h1>Ask GA4 a question. Get the answer an analyst would give.</h1>
-<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and fourteen more clients. Twelve tools, sixteen analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
+<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Twelve tools, seventeen analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
 <div class="hero__cta">
 <a class="btn btn--primary" href="/setup/">Install in one line</a>
 <a class="btn btn--ghost" href="/google-analytics-ai-prompts/">35 AI Prompts</a>
@@ -3652,7 +3620,7 @@ URL: https://ga4mcp.com/
 <div>
 <h4>This server</h4>
 <ul>
-<li>Reporting and metadata, with the analysis layer attached: 16 skills, schema validation, GA4-computed totals, row guard.</li>
+<li>Reporting and metadata, with the analysis layer attached: 17 skills, schema validation, GA4-computed totals, row guard.</li>
 <li>Local stdio over your own credentials. Nothing leaves your machine except GA4 API calls.</li>
 <li>MIT, one maintainer, and a fix path for the three errors that actually stop people.</li>
 <li>Best choice when the agent has to reason about the numbers, not just fetch them.</li>
@@ -3678,10 +3646,16 @@ URL: https://ga4mcp.com/
 <div class="feat"><h3><a href="/compare-chatgpt-vs-google-search-ga4/">AI referrals &amp; bot triage</a></h3><p>Compare ChatGPT and Perplexity conversions against Google organic, or strip datacenter scrapers with <a href="/skills/bot-traffic-detection/">bot detection</a>.</p></div>
 <div class="feat"><h3><a href="/ga4-conversions-vs-keyevents/">GA4 API field &amp; error fixes</a></h3><p>Direct fixes for <a href="/ga4-property-id-vs-measurement-id/">Property ID 400s</a>, <a href="/fix-ga4-adc-expired-invalid-grant/">ADC expired tokens</a>, <code>conversions</code> → <code>keyEvents</code>, and <a href="/ga4-dimension-filter-json-examples/">filter JSON</a>.</p></div>
 </div>
+<h3>Every playbook</h3>
+<!--PLAYBOOKS-->
+<h3>GA4 field names and traps</h3>
+<!--FIELDS-->
+<h3>Error fixes</h3>
+<!--ERRORS-->
 </section>
 
 <section class="section">
-<h2 class="section__h">Sixteen skills, loaded only when needed</h2>
+<h2 class="section__h">Seventeen skills, loaded only when needed</h2>
 <p class="section__sub">Each one is a short playbook with the exact dimensions, metrics and interpretation rules for one job. The agent calls <code>search_skills</code>, gets one back, and follows it.</p>
 <div class="tw"><table><thead><tr><th>Skill</th><th>What it settles</th></tr></thead><tbody>
 <tr><td><a href="/skills/traffic-diagnosis/">Traffic diagnosis</a></td><td>Whether a change is real, and which channel moved first</td></tr>
@@ -3690,7 +3664,7 @@ URL: https://ga4mcp.com/
 <tr><td><a href="/skills/ai-referral-analysis/">AI referrals</a></td><td>Splitting ChatGPT, Claude, Perplexity and Gemini traffic from organic</td></tr>
 <tr><td><a href="/skills/attribution-scope/">Attribution scope</a></td><td>Why session, event and user numbers never match</td></tr>
 <tr><td><a href="/skills/common-metric-names/">Metric names</a></td><td>The GA4 name for the UA name the model guessed</td></tr>
-<tr><td><a href="/skills/">All sixteen</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
+<tr><td><a href="/skills/">All seventeen</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
 </tbody></table></div>
 </section>
 
@@ -3756,10 +3730,14 @@ Pick exact matching day counts starting on the **same day of the week** on both 
   "dimension_filter": {
     "filter": {
       "fieldName": "landingPagePlusQueryString",
-      "stringFilter": {"matchType": "BEGINS_WITH", "value": "/calculator/"}
+      "stringFilter": {
+        "matchType": "BEGINS_WITH",
+        "value": "/calculator/"
+      }
     }
   },
-  "date_ranges": [{"start_date": "2026-11-05", "end_date": "2026-11-18"}]
+  "date_range_start": "2026-11-05",
+  "date_range_end": "2026-11-18"
 }
 ```
 
@@ -4017,10 +3995,14 @@ Pull purchases (`ecommercePurchases` or `keyEvents:purchase`) for paid traffic s
   "dimension_filter": {
     "filter": {
       "fieldName": "sessionSourceMedium",
-      "stringFilter": {"matchType": "CONTAINS", "value": "cpc"}
+      "stringFilter": {
+        "matchType": "CONTAINS",
+        "value": "cpc"
+      }
     }
   },
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -4112,26 +4094,6 @@ Any of three countries, in one condition rather than three:
 ```
 
 `inListFilter` is the one to reach for when the model would otherwise write an `orGroup` of exact matches. It is shorter, and it cannot be malformed by nesting.
-
-## A numeric threshold
-
-Metrics only. Users above 100, in `metric_filter`:
-
-```json
-{
-  "filter": {
-    "fieldName": "activeUsers",
-    "numericFilter": {
-      "operation": "GREATER_THAN",
-      "value": {
-        "int64Value": "100"
-      }
-    }
-  }
-}
-```
-
-Operations are `EQUAL`, `LESS_THAN`, `LESS_THAN_OR_EQUAL`, `GREATER_THAN`, `GREATER_THAN_OR_EQUAL` and `BETWEEN`. For `BETWEEN`, the value object holds `fromValue` and `toValue` instead of a single `int64Value`.
 
 ## All conditions must hold
 
@@ -4525,11 +4487,14 @@ Before filtering on a custom event name (such as `affiliate_click` or `scroll_50
   "dimension_filter": {
     "filter": {
       "fieldName": "eventName",
-      "inListFilter": {"values": ["page_view", "scroll"]}
+      "inListFilter": {
+        "values": ["page_view", "scroll"]
+      }
     }
   },
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
-  "limit": 100
+  "limit": 100,
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -4544,12 +4509,15 @@ Divide `scroll` `totalUsers` by `page_view` `totalUsers` per `pagePath` to get t
   "dimension_filter": {
     "filter": {
       "fieldName": "eventName",
-      "stringFilter": {"matchType": "EXACT", "value": "view_search_results"}
+      "stringFilter": {
+        "matchType": "EXACT",
+        "value": "view_search_results"
+      }
     }
   },
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "eventCount"}, "desc": true}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -4679,8 +4647,10 @@ Resource has been exhausted (e.g. check quota).
 
 ### The Root Cause
 Google Analytics 4 enforces hourly and daily API token quotas per property:
-- **Standard Properties**: 25,000 tokens per hour, 5,000 concurrent requests, and 10 dimensions per query.
-- **GA4 360 Properties**: 250,000 tokens per hour.
+- **Standard Properties**: 200,000 tokens per day, 40,000 tokens per hour, and 10 concurrent requests.
+- **GA4 360 Properties**: 2,000,000 tokens per day, 400,000 tokens per hour, and 50 concurrent requests.
+
+Daily quotas reset at midnight Pacific time ([Google's quota table](https://developers.google.com/analytics/devguides/reporting/data/v1/quotas)).
 
 Tokens are consumed based on query complexity (number of dimensions, date range length, and row count).
 
@@ -4761,9 +4731,9 @@ Even when a property has a clear display name, staging domains (`localhost`, `st
 {
   "dimensions": ["hostName", "streamName"],
   "metrics": ["sessions", "activeUsers", "screenPageViews"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "sessions"}, "desc": true}],
-  "limit": 25
+  "limit": 25,
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -5250,7 +5220,7 @@ All data in GA4 is partitioned into three hierarchical scopes:
 | `eventName` | `sessions` | Asking for session counts of an event | Use `eventCount` |
 | `itemId` / `itemName` | `sessions` or `totalUsers` | Item dimensions do not carry session scope | Use `itemsViewed`, `addToCarts`, `itemsPurchased` |
 | `firstUserSource` | `sessions` | Lifetime acquisition with session metric | Use `newUsers` or `totalUsers` |
-| `promotionName` | `sessions` | Promotion items are hit-scoped | Use `promotionViews`, `promotionClicks` |
+| `itemPromotionName` | `sessions` | Promotion items are hit-scoped | Use `promotionViews`, `promotionClicks` |
 
 ---
 

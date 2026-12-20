@@ -24,9 +24,9 @@ Even when a property has a clear display name, staging domains (`localhost`, `st
 {
   "dimensions": ["hostName", "streamName"],
   "metrics": ["sessions", "activeUsers", "screenPageViews"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "sessions"}, "desc": true}],
-  "limit": 25
+  "limit": 25,
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

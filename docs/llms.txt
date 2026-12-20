@@ -84,7 +84,6 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 - [GA4 plugin for Claude Code](https://ga4mcp.com/ga4-plugin-for-claude-code/) ([markdown](https://ga4mcp.com/ga4-plugin-for-claude-code/index.md))
 - [GA4 extension for Gemini CLI](https://ga4mcp.com/ga4-plugin-for-gemini/) ([markdown](https://ga4mcp.com/ga4-plugin-for-gemini/index.md))
 - [GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)](https://ga4mcp.com/ga4-property-id-vs-measurement-id/) ([markdown](https://ga4mcp.com/ga4-property-id-vs-measurement-id/index.md))
-- [Monitor Realtime GA4 Traffic Spikes with Claude & AI](https://ga4mcp.com/ga4-realtime-monitoring-with-ai/) ([markdown](https://ga4mcp.com/ga4-realtime-monitoring-with-ai/index.md))
 - [Fix GA4 organicGoogleSearch 400 Fields Error](https://ga4mcp.com/ga4-search-console-fields-error/) ([markdown](https://ga4mcp.com/ga4-search-console-fields-error/index.md))
 - [GA4 users vs activeUsers vs totalUsers in API](https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/) ([markdown](https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/index.md))
 - [Analyze GA4 Weekday, Hourly & App Data in AI](https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/) ([markdown](https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/index.md))

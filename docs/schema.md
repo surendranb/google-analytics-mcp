@@ -60,26 +60,6 @@ Any of three countries, in one condition rather than three:
 
 `inListFilter` is the one to reach for when the model would otherwise write an `orGroup` of exact matches. It is shorter, and it cannot be malformed by nesting.
 
-## A numeric threshold
-
-Metrics only. Users above 100, in `metric_filter`:
-
-```json
-{
-  "filter": {
-    "fieldName": "activeUsers",
-    "numericFilter": {
-      "operation": "GREATER_THAN",
-      "value": {
-        "int64Value": "100"
-      }
-    }
-  }
-}
-```
-
-Operations are `EQUAL`, `LESS_THAN`, `LESS_THAN_OR_EQUAL`, `GREATER_THAN`, `GREATER_THAN_OR_EQUAL` and `BETWEEN`. For `BETWEEN`, the value object holds `fromValue` and `toValue` instead of a single `int64Value`.
-
 ## All conditions must hold
 
 London, on mobile:

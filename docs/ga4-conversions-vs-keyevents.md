@@ -24,7 +24,8 @@ Check `get_property_schema` (or search for `keyEvents:`) first, because `keyEven
 {
   "metrics": ["sessions", "keyEvents", "sessionKeyEventRate"],
   "dimensions": ["sessionDefaultChannelGroup"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -38,7 +39,7 @@ Inspect my GA4 property metadata first to list every enabled keyEvents metric. T
 Google deprecated the `conversions` metric name in GA4 Data API v1beta after rebranding Conversions to Key Events in 2024; `keyEvents` and `sessionKeyEventRate` are the required replacements.
 
 ### Can I mix `keyEvents` with `eventName` in one query?
-Check with `check_compatibility` or split them: pair `keyEvents` and `sessionKeyEventRate` with session dimensions (`sessionDefaultChannelGroup`), and pair `eventName` with `eventCount`.
+Split them: pair `keyEvents` and `sessionKeyEventRate` with session dimensions (`sessionDefaultChannelGroup`), and pair `eventName` with `eventCount`.
 
 ### How do I format `sessionKeyEventRate` from the Data API?
 Multiply the returned `0`–`1` float by `100` (for example `0.042` = `4.2%`) and read overall rates from server totals rather than averaging rows.

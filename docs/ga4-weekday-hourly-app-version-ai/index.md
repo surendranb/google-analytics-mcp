@@ -28,8 +28,8 @@ Always pull an exact multiple of 7 days (e.g., `28daysAgo` to `yesterday`) so ev
 {
   "dimensions": ["dayOfWeek", "dayOfWeekName"],
   "metrics": ["sessions", "engagedSessions", "keyEvents"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"dimension": {"dimensionName": "dayOfWeek"}, "desc": false}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -42,11 +42,14 @@ Always pull an exact multiple of 7 days (e.g., `28daysAgo` to `yesterday`) so ev
   "dimension_filter": {
     "filter": {
       "fieldName": "eventName",
-      "inListFilter": {"values": ["screen_view", "app_exception"]}
+      "inListFilter": {
+        "values": ["screen_view", "app_exception"]
+      }
     }
   },
-  "date_ranges": [{"start_date": "14daysAgo", "end_date": "yesterday"}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "14daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

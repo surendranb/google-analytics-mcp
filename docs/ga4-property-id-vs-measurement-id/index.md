@@ -51,10 +51,10 @@ Google Analytics 4 shows three different IDs in the Admin UI. Only **one** works
 If your credentials are already valid, ask your MCP client:
 
 ```text
-Call list_accounts and list_properties so I can pick the right numeric GA4 Property ID.
+Call list_properties so I can pick the right numeric GA4 Property ID.
 ```
 
-In `google-analytics-mcp`, discovery tools (`list_accounts`, `list_properties`, `setup_ga4_access`) work even before `GA4_PROPERTY_ID` is set, so your agent can list every property your service account or `gcloud` login can access.
+In `google-analytics-mcp`, discovery tools (`list_properties`, `setup_ga4_access`) work even before `GA4_PROPERTY_ID` is set, so your agent can list every property your service account or `gcloud` login can access.
 
 ## FAQ
 

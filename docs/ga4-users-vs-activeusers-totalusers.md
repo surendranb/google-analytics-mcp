@@ -23,7 +23,8 @@ High bounce rates and automated headless hits inflate `totalUsers` while leaving
 {
   "metrics": ["activeUsers", "totalUsers", "newUsers", "engagedSessions"],
   "dimensions": ["sessionDefaultChannelGroup"],
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

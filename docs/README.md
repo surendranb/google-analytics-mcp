@@ -1,12 +1,12 @@
 # GA4 MCP Server
 
-> GA4 MCP server that validates every field before the query runs. Twelve tools, sixteen analytical skills. MIT, local, read-only.
+> GA4 MCP server that validates every field before the query runs. Twelve tools, seventeen analytical skills. MIT, local, read-only.
 
 Canonical URL: https://ga4mcp.com/
 Version: v2.12.6
 Repository: https://github.com/surendranb/google-analytics-mcp
 
-Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 14 more clients. Twelve tools, sixteen analytical skills, and a schema check that validates every field name against your property before the query runs.
+Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 13 more clients. Twelve tools, seventeen analytical skills, and a schema check that validates every field name against your property before the query runs.
 
 ## 1-Line Universal Install
 
@@ -103,7 +103,7 @@ npx -y @surendranb/google-analytics-mcp
 - [GA4 conversions vs keyEvents in API & Claude](https://ga4mcp.com/ga4-conversions-vs-keyevents/) ([markdown](https://ga4mcp.com/ga4-conversions-vs-keyevents/index.md)): Why GA4 Data API queries fail on conversions and how to use keyEvents and sessionKeyEventRate in Claude or ChatGPT.
 - [Run Daily GA4 Briefs & Anomaly Checks in AI](https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/) ([markdown](https://ga4mcp.com/ga4-daily-brief-anomaly-check-ai/index.md)): Automate a daily GA4 + Search Console morning brief and 14-day traffic anomaly baseline in Claude or ChatGPT without rate math errors.
 - [GA4 dimension_filter JSON Examples for Claude](https://ga4mcp.com/ga4-dimension-filter-json-examples/) ([markdown](https://ga4mcp.com/ga4-dimension-filter-json-examples/index.md)): Copy-paste GA4 Data API dimension_filter JSON patterns for contains, regex, andGroup, orGroup, and notExpression in Claude or ChatGPT.
-- [Fix Incompatible Dimensions & Metrics in GA4](https://ga4mcp.com/ga4-incompatible-dimensions-metrics/) ([markdown](https://ga4mcp.com/ga4-incompatible-dimensions-metrics/index.md)): Resolve GA4 Data API incompatibility errors across event, session, and item scopes using Claude, ChatGPT, and check_compatibility.
+- [Fix Incompatible Dimensions & Metrics in GA4](https://ga4mcp.com/ga4-incompatible-dimensions-metrics/) ([markdown](https://ga4mcp.com/ga4-incompatible-dimensions-metrics/index.md)): Resolve GA4 Data API incompatibility errors across event, session, and item scopes using Claude or ChatGPT.
 - [Connect Antigravity IDE to GA4 (Setup & Queries)](https://ga4mcp.com/ga4-mcp-for-antigravity-ide/) ([markdown](https://ga4mcp.com/ga4-mcp-for-antigravity-ide/index.md)): The Antigravity IDE uses the same mcp_config.json schema as the App and CLI. Manage it from the agent panel's MCP Servers screen, or edit the file directly.
 - [Connect Google Antigravity to GA4 (App, IDE & CLI)](https://ga4mcp.com/ga4-mcp-for-antigravity/) ([markdown](https://ga4mcp.com/ga4-mcp-for-antigravity/index.md)): Add the GA4 MCP server to Antigravity, App, IDE or CLI. All three read the same mcp_config.json schema, and the App registers servers through the settings UI.
 - [Connect Claude to Google Analytics 4 (Code & Desktop)](https://ga4mcp.com/ga4-mcp-for-claude/) ([markdown](https://ga4mcp.com/ga4-mcp-for-claude/index.md)): Add the GA4 MCP server to Claude Code with one CLI command, or to Claude Desktop with one JSON entry. Includes five production natural language prompts.
@@ -126,7 +126,6 @@ npx -y @surendranb/google-analytics-mcp
 - [GA4 plugin for Claude Code](https://ga4mcp.com/ga4-plugin-for-claude-code/) ([markdown](https://ga4mcp.com/ga4-plugin-for-claude-code/index.md)): The Claude Code plugin bundle declares the GA4 MCP server and its two required settings, so Claude Code can install the server and prompt for the values.
 - [GA4 extension for Gemini CLI](https://ga4mcp.com/ga4-plugin-for-gemini/) ([markdown](https://ga4mcp.com/ga4-plugin-for-gemini/index.md)): The Gemini extension declares the GA4 MCP server and the two settings Gemini CLI prompts for, so the server installs without hand-edited JSON.
 - [GA4 Property ID vs Measurement ID (Fix 400 Invalid ID)](https://ga4mcp.com/ga4-property-id-vs-measurement-id/) ([markdown](https://ga4mcp.com/ga4-property-id-vs-measurement-id/index.md)): Why G-XXXXXXXXXX fails in the GA4 Data API and MCP configs. Find your 9-digit numeric GA4 Property ID in Admin or via list_properties.
-- [Monitor Realtime GA4 Traffic Spikes with Claude & AI](https://ga4mcp.com/ga4-realtime-monitoring-with-ai/) ([markdown](https://ga4mcp.com/ga4-realtime-monitoring-with-ai/index.md)): Check live 30-minute GA4 traffic, verify new tracking deploys, and inspect sudden traffic spikes inside Claude or ChatGPT using run_realtime_report.
 - [Fix GA4 organicGoogleSearch 400 Fields Error](https://ga4mcp.com/ga4-search-console-fields-error/) ([markdown](https://ga4mcp.com/ga4-search-console-fields-error/index.md)): Why GA4 Data API throws 400 errors on organicGoogleSearchClicks and how to detect unlinked Search Console properties in Claude or ChatGPT.
 - [GA4 users vs activeUsers vs totalUsers in API](https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/) ([markdown](https://ga4mcp.com/ga4-users-vs-activeusers-totalusers/index.md)): Fix unknown metric users in GA4 Data API calls. Compare activeUsers, totalUsers, and newUsers when querying GA4 via Claude or ChatGPT.
 - [Analyze GA4 Weekday, Hourly & App Data in AI](https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/) ([markdown](https://ga4mcp.com/ga4-weekday-hourly-app-version-ai/index.md)): Query dayOfWeek, hour, appVersion, and crash-related event spikes in GA4 using Claude or ChatGPT to isolate B2B cycles and mobile rollouts.

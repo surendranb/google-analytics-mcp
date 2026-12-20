@@ -39,7 +39,7 @@ Canonical URL: https://ga4mcp.com/ga4-search-console-fields-error/
 
 ## FAQ
 
-### Why does `get_metadata` list `organicGoogleSearchClicks` when my property is unlinked?
+### Why does `get_property_schema` list `organicGoogleSearchClicks` when my property is unlinked?
 Google's global GA4 schema definition returns those four fields statically across properties; the Data API enforces the active Search Console link check only at query execution time.
 
 ### Which dimensions work alongside `organicGoogleSearch*` on linked properties?

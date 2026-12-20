@@ -16,9 +16,9 @@ Run one query to see every event name, its volume, and active user reach, and ca
 {
   "dimensions": ["eventName"],
   "metrics": ["eventCount", "totalUsers"],
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "eventCount"}, "desc": true}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -38,7 +38,8 @@ For micro-conversions (such as `form_start -> form_submit`, `sign_up`, or `book_
       }
     }
   },
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -48,7 +49,8 @@ When breaking completions down by acquisition channel (`sessionDefaultChannelGro
 {
   "dimensions": ["sessionDefaultChannelGroup"],
   "metrics": ["sessions", "keyEvents:sign_up"],
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

@@ -31,10 +31,14 @@ Pick exact matching day counts starting on the **same day of the week** on both 
   "dimension_filter": {
     "filter": {
       "fieldName": "landingPagePlusQueryString",
-      "stringFilter": {"matchType": "BEGINS_WITH", "value": "/calculator/"}
+      "stringFilter": {
+        "matchType": "BEGINS_WITH",
+        "value": "/calculator/"
+      }
     }
   },
-  "date_ranges": [{"start_date": "2026-11-05", "end_date": "2026-11-18"}]
+  "date_range_start": "2026-11-05",
+  "date_range_end": "2026-11-18"
 }
 ```
 

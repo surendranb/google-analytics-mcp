@@ -127,4 +127,4 @@ Use `inListFilter` with a `"values": [...]` array inside `"filter"`, keeping req
 ## Related Guides
 
 - Filtering AI referral domains like ChatGPT and Perplexity? Read [Compare ChatGPT vs Google Search in GA4](/compare-chatgpt-vs-google-search-ga4/).
-- Need metric filters (`metric_filter`) as well? Check [GA4 Filter Structures Skill](/skills/filter-structures/).
+- More filter shapes: [GA4 Filter Structures Skill](/skills/filter-structures/).
