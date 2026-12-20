@@ -553,7 +553,6 @@ const MOVED = {
   "terms.html": "/terms/",
 };
 const redirects = [
-  "https://www.ga4mcp.com/*    https://ga4mcp.com/:splat    301",
   "/install    https://ga4.builditwithai.xyz/?src=install  302",
   ...GONE.map((g) => `/${g}/*    /ga4-mcp-for-every-harness/    301`),
   ...GONE.map((g) => `/${g}    /ga4-mcp-for-every-harness/    301`),
