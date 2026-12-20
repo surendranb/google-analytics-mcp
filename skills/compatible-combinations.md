@@ -21,7 +21,7 @@ Mixing dimensions and metrics from incompatible scopes causes errors.
 |---|---|---|
 | `sessionSource` / `sessionMedium` / `sessionCampaignName` | `eventCount` | `sessions` |
 | `eventName` | `sessions` | `eventCount` |
-| `promotionId` / `promotionName` | most session/user metrics | only pair with `promotionViews`, `promotionClicks` |
+| `itemPromotionId` / `itemPromotionName` | most session/user metrics | only pair with `promotionViews`, `promotionClicks` |
 | `itemId` / `itemName` | `sessions`, `totalUsers` | `itemsViewed`, `addToCarts`, `ecommercePurchases` |
 | `firstUserSource` / `firstUserMedium` | `sessions` | `totalUsers`, `newUsers` |
 

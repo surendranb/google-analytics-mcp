@@ -31,10 +31,14 @@ Pull purchases (`ecommercePurchases` or `keyEvents:purchase`) for paid traffic s
   "dimension_filter": {
     "filter": {
       "fieldName": "sessionSourceMedium",
-      "stringFilter": {"matchType": "CONTAINS", "value": "cpc"}
+      "stringFilter": {
+        "matchType": "CONTAINS",
+        "value": "cpc"
+      }
     }
   },
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}]
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

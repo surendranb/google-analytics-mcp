@@ -1,7 +1,7 @@
 ---
 slug: /ga4-incompatible-dimensions-metrics/
 title: "Fix Incompatible Dimensions & Metrics in GA4"
-description: "Resolve GA4 Data API incompatibility errors across event, session, and item scopes using Claude, ChatGPT, and check_compatibility."
+description: "Resolve GA4 Data API incompatibility errors across event, session, and item scopes using Claude or ChatGPT."
 group: fields
 nav: "Incompatible Fields"
 order: 5
@@ -20,7 +20,7 @@ order: 5
 
 ## How do I validate compatibility before `get_ga4_data` runs?
 
-Call `check_compatibility` (available in `google-analytics-mcp` and the GA4 Data API `v1beta:checkCompatibility` endpoint) with your planned `dimensions` and `metrics` arrays before running heavy queries. Safe universal dimensions that pair cleanly across session and event metrics include `date`, `country`, `city`, `deviceCategory`, `pagePath`, and `hostName`.
+`get_ga4_data` checks every field name against your property's schema before the query runs, and returns GA4's incompatibility error as a message your agent can act on. To test a pairing outside the server, the GA4 Data API has a `v1beta:checkCompatibility` endpoint that takes your planned `dimensions` and `metrics` arrays. Safe universal dimensions that pair cleanly across session and event metrics include `date`, `country`, `city`, `deviceCategory`, `pagePath`, and `hostName`.
 
 ```text
 Before calling get_ga4_data, check compatibility for dimensions ["sessionDefaultChannelGroup", "landingPagePlusQueryString"] and metrics ["sessions", "engagedSessions", "keyEvents", "totalRevenue"]. If any field is incompatible, automatically split the report into separate session-scoped and ecommerce-scoped queries and combine the takeaways.

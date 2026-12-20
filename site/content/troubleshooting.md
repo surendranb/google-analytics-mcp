@@ -104,8 +104,10 @@ Resource has been exhausted (e.g. check quota).
 
 ### The Root Cause
 Google Analytics 4 enforces hourly and daily API token quotas per property:
-- **Standard Properties**: 25,000 tokens per hour, 5,000 concurrent requests, and 10 dimensions per query.
-- **GA4 360 Properties**: 250,000 tokens per hour.
+- **Standard Properties**: 200,000 tokens per day, 40,000 tokens per hour, and 10 concurrent requests.
+- **GA4 360 Properties**: 2,000,000 tokens per day, 400,000 tokens per hour, and 50 concurrent requests.
+
+Daily quotas reset at midnight Pacific time ([Google's quota table](https://developers.google.com/analytics/devguides/reporting/data/v1/quotas)).
 
 Tokens are consumed based on query complexity (number of dimensions, date range length, and row count).
 

@@ -41,9 +41,8 @@ A production MCP server for **Google Analytics 4 (GA4)**. It gives you direct ac
 
 ### Primary Tools Available:
 - `get_ga4_data`: Run multi-dimensional reports with date ranges, metric totals, and server-side aggregation.
-- `list_accounts` & `list_properties`: Discover all GA4 properties the credentials can access.
-- `get_property_metadata`: Fetch exact dimension/metric schemas and custom event definitions for a property.
-- `run_realtime_report`: Fetch live active users and 30-minute event streams.
+- `list_properties`: Discover all GA4 properties the credentials can access.
+- `get_property_schema` & `search_schema`: Fetch exact dimension/metric names and custom definitions for a property.
 - `search_skills`: Access pre-engineered analytical recipes (traffic drops, e-commerce, bot filtering).
 
 ---
@@ -72,7 +71,7 @@ If credentials are not yet configured, do **not** fail or dump a raw Python trac
    - `sessionDefaultChannelGroup`, `pagePath`, `country` are **dimensions**.
    - `sessions`, `activeUsers`, `screenPageViews`, `eventCount` are **metrics**.
 2. **Scope Compatibility**:
-   - Do NOT mix incompatible scopes (e.g., User-scoped dimensions with Hit/Item-scoped metrics). When in doubt, call `get_property_metadata` first.
+   - Do NOT mix incompatible scopes (e.g., User-scoped dimensions with Hit/Item-scoped metrics). When in doubt, call `get_property_schema` first.
 3. **Date String Formats**:
    - Allowed values: `'YYYY-MM-DD'`, `'today'`, `'yesterday'`, `'7daysAgo'`, `'30daysAgo'`, `'90daysAgo'`.
 4. **Server-Side Aggregation**:

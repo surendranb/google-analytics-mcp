@@ -63,7 +63,7 @@ order_by: purchaseRevenue DESC
 ```
 
 ## Incompatible combinations to avoid
-- `itemId` or `itemSku` cannot be combined with session-level metrics
+- `itemId` cannot be combined with session-level metrics
 - `ecommercePurchases` cannot be combined with `eventCount` in the same query
 - Use separate queries for item-level and session-level analysis
 

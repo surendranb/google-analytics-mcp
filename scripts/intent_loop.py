@@ -54,7 +54,6 @@ COVERAGE_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("/compare-chatgpt-vs-google-search-ga4/", re.compile(r"\b(chatgpt.*google|ai referral|perplexity|claude\.ai|llm traffic)\b", re.I)),
     ("/ga4-cohort-retention-with-claude/", re.compile(r"\b(cohort|retention|repeat user|returning|stickiness|dau|wau|mau)\b", re.I)),
     ("/ga4-paid-campaign-roi-with-claude/", re.compile(r"\b(utm|campaign|cpc|paid search|roas|unassigned|kampagne)\b", re.I)),
-    ("/ga4-realtime-monitoring-with-ai/", re.compile(r"\b(realtime|real-time|live traffic|last 30 minutes)\b", re.I)),
     ("/gsc-ai-search-ctr-audit-claude/", re.compile(r"\b(ctr drop|impression.*ctr|average position)\b", re.I)),
     ("/skills/channel-acquisition/", re.compile(r"\b(channel|acquisition|source|medium|traffic sources|流入元|流量來源)\b", re.I)),
     ("/skills/content-performance/", re.compile(r"\b(landing page|top pages|top landing|content|article|blog|page performance|ランディングページ|頁面)\b", re.I)),

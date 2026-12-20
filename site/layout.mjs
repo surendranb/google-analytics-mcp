@@ -32,7 +32,7 @@ export const TOP_NAV = [
   { label: "GitHub", href: "https://github.com/surendranb/google-analytics-mcp", gh: true },
 ];
 
-export function page({ slug, title, description, body, sidebar = null, active = "", full = false, type = "TechArticle", faq = [] }) {
+export function page({ slug, title, description, body, sidebar = null, active = "", full = false, type = "TechArticle", faq = [], updated = UPDATED }) {
   const canonical = slug === "/" ? `${SITE}/` : `${SITE}${slug}`;
   if (description && description.length > 158) {
     const cut = description.slice(0, 155);
@@ -63,7 +63,7 @@ export function page({ slug, title, description, body, sidebar = null, active = 
           author,
           publisher: { "@id": ORG_ID },
           isPartOf: { "@type": "WebSite", name: "GA4 MCP", url: SITE },
-          dateModified: UPDATED,
+          dateModified: updated,
         }),
   };
   const faqNode = faq.length

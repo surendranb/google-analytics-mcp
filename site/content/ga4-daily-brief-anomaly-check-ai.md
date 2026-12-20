@@ -27,8 +27,8 @@ Exclude `today` because intraday GA4 events lag and bias comparisons downward. F
 {
   "dimensions": ["date"],
   "metrics": ["sessions", "activeUsers", "engagedSessions", "keyEvents"],
-  "date_ranges": [{"start_date": "15daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"dimension": {"dimensionName": "date"}, "desc": false}]
+  "date_range_start": "15daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -40,7 +40,8 @@ Do **not** compare Monday against Sunday — B2B and ecommerce sites swing heavi
 {
   "dimensions": ["sessionDefaultChannelGroup"],
   "metrics": ["sessions", "engagedSessions", "engagementRate", "keyEvents"],
-  "date_ranges": [{"start_date": "yesterday", "end_date": "yesterday"}]
+  "date_range_start": "yesterday",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -73,4 +74,3 @@ Many B2B and ecommerce sites swing `30%`–`60%` between weekdays and weekends; 
 
 - Need full weekday/hour seasonality? Read [Analyze GA4 Weekday, Hourly & App Data](/ga4-weekday-hourly-app-version-ai/).
 - Spotting bot surges in daily checks? See [Bot Traffic Detection Skill](/skills/bot-traffic-detection/).
-- Checking live traffic right after a deploy? Use [Realtime Spike Checks](/ga4-realtime-monitoring-with-ai/).

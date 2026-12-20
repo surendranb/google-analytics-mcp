@@ -1,7 +1,7 @@
 ---
 slug: /
 title: "Google Analytics MCP — GA4 MCP Server for Claude & AI"
-description: "GA4 MCP server that validates every field before the query runs. Twelve tools, sixteen analytical skills. MIT, local, read-only."
+description: "GA4 MCP server that validates every field before the query runs. Twelve tools, seventeen analytical skills. MIT, local, read-only."
 full: true
 hero: true
 group: start
@@ -14,7 +14,7 @@ order: 1
 <div>
 <p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only</p>
 <h1>Ask GA4 a question. Get the answer an analyst would give.</h1>
-<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and fourteen more clients. Twelve tools, sixteen analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
+<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Twelve tools, seventeen analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
 <div class="hero__cta">
 <a class="btn btn--primary" href="/setup/">Install in one line</a>
 <a class="btn btn--ghost" href="/google-analytics-ai-prompts/">35 AI Prompts</a>
@@ -82,7 +82,7 @@ order: 1
 <div>
 <h4>This server</h4>
 <ul>
-<li>Reporting and metadata, with the analysis layer attached: 16 skills, schema validation, GA4-computed totals, row guard.</li>
+<li>Reporting and metadata, with the analysis layer attached: 17 skills, schema validation, GA4-computed totals, row guard.</li>
 <li>Local stdio over your own credentials. Nothing leaves your machine except GA4 API calls.</li>
 <li>MIT, one maintainer, and a fix path for the three errors that actually stop people.</li>
 <li>Best choice when the agent has to reason about the numbers, not just fetch them.</li>
@@ -108,10 +108,16 @@ order: 1
 <div class="feat"><h3><a href="/compare-chatgpt-vs-google-search-ga4/">AI referrals &amp; bot triage</a></h3><p>Compare ChatGPT and Perplexity conversions against Google organic, or strip datacenter scrapers with <a href="/skills/bot-traffic-detection/">bot detection</a>.</p></div>
 <div class="feat"><h3><a href="/ga4-conversions-vs-keyevents/">GA4 API field &amp; error fixes</a></h3><p>Direct fixes for <a href="/ga4-property-id-vs-measurement-id/">Property ID 400s</a>, <a href="/fix-ga4-adc-expired-invalid-grant/">ADC expired tokens</a>, <code>conversions</code> → <code>keyEvents</code>, and <a href="/ga4-dimension-filter-json-examples/">filter JSON</a>.</p></div>
 </div>
+<h3>Every playbook</h3>
+<!--PLAYBOOKS-->
+<h3>GA4 field names and traps</h3>
+<!--FIELDS-->
+<h3>Error fixes</h3>
+<!--ERRORS-->
 </section>
 
 <section class="section">
-<h2 class="section__h">Sixteen skills, loaded only when needed</h2>
+<h2 class="section__h">Seventeen skills, loaded only when needed</h2>
 <p class="section__sub">Each one is a short playbook with the exact dimensions, metrics and interpretation rules for one job. The agent calls <code>search_skills</code>, gets one back, and follows it.</p>
 <div class="tw"><table><thead><tr><th>Skill</th><th>What it settles</th></tr></thead><tbody>
 <tr><td><a href="/skills/traffic-diagnosis/">Traffic diagnosis</a></td><td>Whether a change is real, and which channel moved first</td></tr>
@@ -120,7 +126,7 @@ order: 1
 <tr><td><a href="/skills/ai-referral-analysis/">AI referrals</a></td><td>Splitting ChatGPT, Claude, Perplexity and Gemini traffic from organic</td></tr>
 <tr><td><a href="/skills/attribution-scope/">Attribution scope</a></td><td>Why session, event and user numbers never match</td></tr>
 <tr><td><a href="/skills/common-metric-names/">Metric names</a></td><td>The GA4 name for the UA name the model guessed</td></tr>
-<tr><td><a href="/skills/">All sixteen</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
+<tr><td><a href="/skills/">All seventeen</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
 </tbody></table></div>
 </section>
 

@@ -28,12 +28,16 @@ GA4 does not track HTTP status codes automatically, so your `pageTitle` (e.g., `
   "dimension_filter": {
     "filter": {
       "fieldName": "pageTitle",
-      "stringFilter": {"matchType": "CONTAINS", "value": "404", "caseSensitive": false}
+      "stringFilter": {
+        "matchType": "CONTAINS",
+        "value": "404",
+        "caseSensitive": false
+      }
     }
   },
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "screenPageViews"}, "desc": true}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

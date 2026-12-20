@@ -29,10 +29,12 @@ Pick **`pagePath`** for content audits because it strips `?utm_*` parameters and
   "dimension_filter": {
     "filter": {
       "fieldName": "pagePath",
-      "stringFilter": {"matchType": "BEGINS_WITH", "value": "/blog/"}
+      "stringFilter": {
+        "matchType": "BEGINS_WITH",
+        "value": "/blog/"
+      }
     }
   },
-  "order_bys": [{"metric": {"metricName": "screenPageViews"}, "desc": true}],
   "limit": 25
 }
 ```

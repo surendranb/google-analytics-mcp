@@ -18,7 +18,7 @@ Attempting these will either fail or produce meaningless aggregate data.
 
 ## What IS available (and often underused)
 
-- **Period-over-period in one call**: pass two `date_ranges` — GA4 returns both periods in a single response (use `date_range_start`/`date_range_end` for each; call twice if two-range isn't supported)
+- **Period-over-period**: call `get_ga4_data` twice, once per period with its own `date_range_start` and `date_range_end`, then compare the two results
 - **Ecommerce metrics**: full purchase funnel metrics (`itemsViewed`, `itemsAddedToCart`, `itemsPurchased`, `purchaseRevenue`, `cartToViewRate`) — aggregate only, not per-session funnel
 - **Search Console integration**: available as a linked report in GA4 UI but the Search Console data is on a separate API — not queryable via this MCP (use Google Search Console API directly)
 - **Custom dimensions and metrics**: available if defined in the property — they appear in the schema alongside standard fields

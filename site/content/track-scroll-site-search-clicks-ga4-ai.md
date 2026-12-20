@@ -33,11 +33,14 @@ Before filtering on a custom event name (such as `affiliate_click` or `scroll_50
   "dimension_filter": {
     "filter": {
       "fieldName": "eventName",
-      "inListFilter": {"values": ["page_view", "scroll"]}
+      "inListFilter": {
+        "values": ["page_view", "scroll"]
+      }
     }
   },
-  "date_ranges": [{"start_date": "28daysAgo", "end_date": "yesterday"}],
-  "limit": 100
+  "limit": 100,
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 
@@ -52,12 +55,15 @@ Divide `scroll` `totalUsers` by `page_view` `totalUsers` per `pagePath` to get t
   "dimension_filter": {
     "filter": {
       "fieldName": "eventName",
-      "stringFilter": {"matchType": "EXACT", "value": "view_search_results"}
+      "stringFilter": {
+        "matchType": "EXACT",
+        "value": "view_search_results"
+      }
     }
   },
-  "date_ranges": [{"start_date": "30daysAgo", "end_date": "yesterday"}],
-  "order_bys": [{"metric": {"metricName": "eventCount"}, "desc": true}],
-  "limit": 50
+  "limit": 50,
+  "date_range_start": "30daysAgo",
+  "date_range_end": "yesterday"
 }
 ```
 

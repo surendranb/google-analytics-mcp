@@ -30,7 +30,7 @@ All data in GA4 is partitioned into three hierarchical scopes:
 | `eventName` | `sessions` | Asking for session counts of an event | Use `eventCount` |
 | `itemId` / `itemName` | `sessions` or `totalUsers` | Item dimensions do not carry session scope | Use `itemsViewed`, `addToCarts`, `itemsPurchased` |
 | `firstUserSource` | `sessions` | Lifetime acquisition with session metric | Use `newUsers` or `totalUsers` |
-| `promotionName` | `sessions` | Promotion items are hit-scoped | Use `promotionViews`, `promotionClicks` |
+| `itemPromotionName` | `sessions` | Promotion items are hit-scoped | Use `promotionViews`, `promotionClicks` |
 
 ---
 

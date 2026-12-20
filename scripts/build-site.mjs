@@ -4,6 +4,19 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync
 import { join, dirname } from "node:path";
 import { createHash } from "node:crypto";
 import { page, sidebarFor, SITE, VERSION, UPDATED, esc } from "../site/layout.mjs";
+import { execFileSync } from "node:child_process";
+
+// A page's "last modified" date is the date its source last changed in git, not
+// the date of the build. (Before: every build stamped every page with today, so
+// the sitemap told crawlers that all pages changed daily.)
+function lastChanged(file) {
+  try {
+    const out = execFileSync("git", ["log", "-1", "--format=%cs", "--", file], { encoding: "utf8" }).trim();
+    return out || UPDATED;
+  } catch {
+    return UPDATED;
+  }
+}
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT = join(ROOT, "docs");
@@ -157,6 +170,7 @@ function loadContent() {
         html: md(body),
         raw: body,
         titleTag: data.titleTag || data.title || h1,
+        updated: lastChanged(join(dir, f)),
       };
     });
 }
@@ -192,6 +206,7 @@ function loadSkills() {
       description: data.description || "",
       html: md(stripH1(body)),
       raw: stripH1(body),
+      updated: lastChanged(join(dir, d.name, "SKILL.md")),
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
@@ -281,6 +296,22 @@ function groupTableBlock(groupKey, headingLabel) {
   return `<div class="tw"><table><thead><tr><th>${esc(headingLabel)}</th><th>What it solves</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 
+// Links inside the article text, to the guides next to it in the same group.
+// Every page already links to every other through the sidebar, which tells a
+// crawler nothing about which pages belong together.
+function relatedBlock(p) {
+  if (!["playbooks", "fields", "errors", "clients", "plugins"].includes(p.group)) return "";
+  const group = byGroup(p.group);
+  const i = group.findIndex((x) => x.slug === p.slug);
+  if (i < 0 || group.length < 2) return "";
+  const picks = [];
+  for (let k = 1; k < group.length && picks.length < 4; k++) picks.push(group[(i + k) % group.length]);
+  const hub = p.group === "clients" ? ["/ga4-mcp-for-every-harness/", "Every supported client"] : p.group === "plugins" ? ["/ga4-plugins/", "All plugins"] : ["/skills/", "All playbooks and skills"];
+  return `<h2>More guides like this</h2><ul>${picks
+    .map((x) => `<li><a href="${x.slug}">${esc(x.nav)}</a>: ${esc(x.description)}</li>`)
+    .join("")}<li><a href="${hub[0]}">${hub[1]}</a></li></ul>`;
+}
+
 function expand(html) {
   return html
     .replaceAll("{{VERSION}}", VERSION)
@@ -319,13 +350,13 @@ function homeMarkdownTwin() {
   const docPages = pages.filter((p) => p.slug !== "/");
   return `# GA4 MCP Server
 
-> GA4 MCP server that validates every field before the query runs. Twelve tools, sixteen analytical skills. MIT, local, read-only.
+> GA4 MCP server that validates every field before the query runs. Twelve tools, seventeen analytical skills. MIT, local, read-only.
 
 Canonical URL: ${SITE}/
 Version: v${VERSION}
 Repository: https://github.com/surendranb/google-analytics-mcp
 
-Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 14 more clients. Twelve tools, sixteen analytical skills, and a schema check that validates every field name against your property before the query runs.
+Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 13 more clients. Twelve tools, seventeen analytical skills, and a schema check that validates every field name against your property before the query runs.
 
 ## 1-Line Universal Install
 
@@ -404,7 +435,7 @@ function extractFaq(rawMd) {
 
 for (const p of pages) {
   const isFull = p.full || p.slug === "/";
-  const body = expand(isFull ? p.html : `<div class="prose">${p.html}</div>`);
+  const body = expand(isFull ? p.html : `<div class="prose">${p.html}${relatedBlock(p)}</div>`);
   emit(
     p.slug === "/" ? "index.html" : `${p.slug.replace(/^\/|\/$/g, "")}/index.html`,
     page({
@@ -417,6 +448,7 @@ for (const p of pages) {
       active: p.slug.startsWith("/setup") ? "/setup/" : (p.slug.startsWith("/skills") || p.group === "playbooks" || p.group === "fields") ? "/skills/" : p.slug.startsWith("/ga4-mcp-for-") ? "/ga4-mcp-for-every-harness/" : p.slug.startsWith("/ga4-plugin") ? "/ga4-plugins/" : "",
       type: p.slug === "/" ? "SoftwareApplication" : "TechArticle",
       faq: extractFaq(p.raw),
+      updated: p.updated,
     })
   );
 
@@ -444,6 +476,7 @@ for (const s of skills) {
       sidebar: sidebarFor(sidebarGroups, s.slug),
       active: "/skills/",
       faq: extractFaq(s.raw),
+      updated: s.updated,
     })
   );
 
@@ -468,10 +501,11 @@ emit(
 
 // sitemap
 const urls = [...pages.map((p) => p.slug), ...skills.map((s) => s.slug)];
+const updatedBy = new Map([...pages, ...skills].map((x) => [x.slug, x.updated || UPDATED]));
 writeFileSync(
   join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${htmlEscape(SITE + u)}</loc><lastmod>${UPDATED}</lastmod></url>`)
+    .map((u) => `  <url><loc>${htmlEscape(SITE + u)}</loc><lastmod>${updatedBy.get(u) || UPDATED}</lastmod></url>`)
     .join("\n")}\n</urlset>\n`
 );
 
@@ -512,11 +546,18 @@ Sitemap: ${SITE}/sitemap.xml
 const GONE = [
   "ga4-plugin-for-harness", // never a valid manifest; OpenClaw registers servers via `openclaw mcp add`
 ];
+// Pages that were removed or renamed: send readers and crawlers to the closest live page.
+const MOVED = {
+  "ga4-realtime-monitoring-with-ai": "/ga4-daily-brief-anomaly-check-ai/", // the server has no realtime tool
+  "ga4-mcp-for-copilot": "/ga4-mcp-for-vscode/", // Copilot setup lives on the VS Code page
+  "terms.html": "/terms/",
+};
 const redirects = [
   "https://www.ga4mcp.com/*    https://ga4mcp.com/:splat    301",
   "/install    https://ga4.builditwithai.xyz/?src=install  302",
   ...GONE.map((g) => `/${g}/*    /ga4-mcp-for-every-harness/    301`),
   ...GONE.map((g) => `/${g}    /ga4-mcp-for-every-harness/    301`),
+  ...Object.entries(MOVED).flatMap(([from, to]) => [`/${from}/*    ${to}    301`, `/${from}    ${to}    301`]),
   "/google-analytics-mcp-vs-official/*    /    301",
   "/google-analytics-mcp-vs-official    /    301",
 ];
