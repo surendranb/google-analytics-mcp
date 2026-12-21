@@ -556,7 +556,6 @@ const MOVED = {
   "terms.html": "/terms/",
 };
 const redirects = [
-  "/install    https://ga4.builditwithai.xyz/?src=install  302",
   ...GONE.map((g) => `/${g}/*    /ga4-mcp-for-every-harness/    301`),
   ...GONE.map((g) => `/${g}    /ga4-mcp-for-every-harness/    301`),
   ...Object.entries(MOVED).flatMap(([from, to]) => [`/${from}/*    ${to}    301`, `/${from}    ${to}    301`]),

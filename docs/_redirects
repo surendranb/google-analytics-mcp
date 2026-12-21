@@ -1,4 +1,3 @@
-/install    https://ga4.builditwithai.xyz/?src=install  302
 /ga4-plugin-for-harness/*    /ga4-mcp-for-every-harness/    301
 /ga4-plugin-for-harness    /ga4-mcp-for-every-harness/    301
 /ga4-realtime-monitoring-with-ai/*    /ga4-daily-brief-anomaly-check-ai/    301
