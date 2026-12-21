@@ -16,7 +16,7 @@ Claude Code can install an MCP server from a plugin manifest instead of from a C
   "version": "2.11.1",
   "description": "Google Analytics 4 MCP server for real-time reporting, schema discovery, metric aggregation, and audience insights.",
   "author": { "name": "Surendran B", "url": "https://github.com/surendranb" },
-  "homepage": "https://ga4.builditwithai.xyz",
+  "homepage": "https://ga4mcp.com/",
   "repository": "https://github.com/surendranb/google-analytics-mcp",
   "license": "MIT",
   "mcpServers": {

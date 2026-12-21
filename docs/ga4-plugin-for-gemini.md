@@ -16,7 +16,7 @@ Gemini CLI calls these bundles extensions. The manifest lives at the repository 
   "version": "2.11.1",
   "description": "Google Analytics 4 MCP server for real-time reporting, schema discovery, metric aggregation, and audience insights.",
   "author": "Surendran B",
-  "homepage": "https://ga4.builditwithai.xyz",
+  "homepage": "https://ga4mcp.com/",
   "repository": "https://github.com/surendranb/google-analytics-mcp",
   "license": "MIT",
   "mcp": {
