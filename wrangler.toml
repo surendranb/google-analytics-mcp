@@ -1,0 +1,7 @@
+name = "ga4mcp"
+compatibility_date = "2025-11-01"
+pages_build_output_dir = "docs"
+
+[[analytics_engine_datasets]]
+binding = "GA4MCP_EVENTS"
+dataset = "ga4mcp_events"
