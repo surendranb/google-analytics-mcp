@@ -75,7 +75,7 @@ order: 1
 <ul>
 <li>Admin API plus Data API: accounts, properties, Google Ads links, core and funnel reports, realtime.</li>
 <li>Hosted remote endpoint at <code>analyticsdata.googleapis.com/mcp/v1</code> — no local install at all.</li>
-<li>Apache-2.0, labelled Experimental, maintained by the Analytics organisation.</li>
+<li>Apache-2.0, maintained by the Analytics organisation.</li>
 <li>Best choice when you want zero install and a vendor-maintained toolset.</li>
 </ul>
 </div>
