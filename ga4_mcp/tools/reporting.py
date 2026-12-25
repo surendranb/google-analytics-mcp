@@ -140,12 +140,17 @@ def _build_report_payload(response, skill):
 _SKILL_HINTS = [
     (["chatgpt", "claude", "perplexity", "gemini", "openai", "ai referral", "ai traffic", "llm"], "ai-referral-analysis"),
     (["bot", "spam", "scraper", "crawler", "fake traffic"], "bot-traffic-detection"),
+    (["keyevent", "key event", "iskeyevent", "transactionid", "transaction id", "conversion", "conversions"], "key-events-monitoring"),
     (["purchase", "revenue", "ecommerce", "cart", "checkout", "transaction", "ecommercepurchases"], "ecommerce-analysis"),
+    (["realtime", "real time", "today"], "realtime-and-today"),
+    (["newvsreturning", "new vs returning", "new versus returning", "returning", "cohort", "retention"], "new-vs-returning-segmentation"),
+    (["campaign", "utm", "promo", "sessionmanual", "creative"], "campaign-utm-analysis"),
     (["firstusersource", "firstusermedium", "firstuser", "attribution", "first touch", "last click", "user acquisition"], "attribution-scope"),
     (["sessiondefaultchannelgroup", "sessionsource", "sessionmedium", "sessioncampaignname", "channel acquisition", "where users come from"], "channel-acquisition"),
     (["pagepath", "pagetitle", "content performance", "top pages", "blog", "article", "landing page", "scroll"], "content-performance"),
     (["country", "city", "region", "devicecategory", "geo", "mobile vs", "by device", "by country"], "geo-device-segmentation"),
     (["spike", "drop", "anomaly", "why did", "traffic fell", "traffic rose", "diagnos", "investigate"], "traffic-diagnosis"),
+    (["hostname", "period over period", "overview", "activeusers", "screenpageviews", "traffic summary"], "traffic-overview-recipes"),
     (["customevent:", "customuser:", "custom dimension", "custom event", "event parameter"], "custom-dimensions"),
     (["incompatible", "compatible", "scope", "session metric", "event metric", "dimensions & metrics"], "compatible-combinations"),
 ]

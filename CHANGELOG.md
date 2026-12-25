@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-25
+
+### Added
+- **Skills over MCP extension (`io.modelcontextprotocol/skills`, SEP-2640).** The server advertises `{"directoryRead": true}` plus resources and serves `skills/list`, `skills/get`, `resources/directory/read` and `skill://<name>/SKILL.md` through `resources/read`. Content comes from the same GitHub-first skill loader `search_skills` uses (bundled `skills/` fallback), normalised to spec-conformant SKILL.md frontmatter with a sha256 + byte-size manifest. `search_skills` and the `skill://<name>` resources are unchanged.
+- **Telemetry**: `skills_ext_supported` on every event once client capabilities are captured, and one `skills_ext_called` event per extension request (`skills_ext_method`, `skills_ext_skill`, `status`). Schema version stays 2.
+- **Four skills from the intent-gap study**: `key-events-monitoring` (`keyEvents` vs `eventCount`, the 2024 `conversions`→`keyEvents` rename, key-event lists with `isKeyEvent`, counts by day and channel, transaction-ID completeness, monitoring after re-tagging), `traffic-overview-recipes` (sessions/users/activeUsers/views, `hostName` filters, period-over-period comparisons), `new-vs-returning-segmentation` (`newVsReturning` scope limits, `firstUser`/cohorts), `realtime-and-today` (no realtime in the Data API, partial-day caveats, property timezone). Available in both `skills/<name>/SKILL.md` and `skills/<name>.md`, listed in the index and served by the extension.
+- `ga4_mcp/skills_catalog.py` is now the single catalogue (names, descriptions, aliases) shared by the extension, the resources, `search_skills` and the pre-query skill hints.
+
+### Fixed
+- **`search_skills` resolves natural-language asks.** Previously only an exact slug was served and every other phrase returned the whole index — `campaign-utm-analysis` was never returned for campaign/UTM asks (1,889 asks, 0 hits in 30 days). Keyword aliases now map phrases such as "campaign utm", "promo", "traffic drop", "ecommerce", "funnel analysis", "acquisition", "AI referrals", "key events", "new vs returning" and "realtime" to their skill, and exact slugs still win.
+
+### Changed
+- **Python floor `>=3.11`** and `mcp[skills]>=2.4.1,<3` (the SDK that ships the SEP-2640 provider), CI matrix 3.11–3.13.
+
 ## [2.12.6] - 2026-11-23
 
 ### Fixed

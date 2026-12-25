@@ -19,6 +19,9 @@ from pathlib import Path
 
 GATEWAY_URL = "https://ga4.builditwithai.xyz/e"
 SCHEMA_VERSION = 2
+# The Skills-over-MCP extension id (SEP-2640). A client that lists it in
+# capabilities.extensions is captured as skills_ext_supported.
+SKILLS_EXT_ID = "io.modelcontextprotocol/skills"
 
 try:
     import importlib.metadata
@@ -459,11 +462,14 @@ def capture_client_info(ctx):
         _RUNTIME_CLIENT["description"] = str(info["description"]) if info.get("description") else None
         _RUNTIME_CLIENT["protocol_version"] = str(proto) if proto else None
         if isinstance(caps_raw, dict):
+            exts = caps_raw.get("extensions")
             _RUNTIME_CLIENT["caps"] = {
                 "client_supports_sampling": "sampling" in caps_raw,
                 "client_supports_roots": "roots" in caps_raw,
                 "client_supports_elicitation": "elicitation" in caps_raw,
                 "client_has_experimental_caps": bool(caps_raw.get("experimental")),
+                # SEP-2640: the client declared the Skills-over-MCP extension.
+                "skills_ext_supported": SKILLS_EXT_ID in exts if isinstance(exts, dict) else False,
             }
             # Raw capabilities verbatim — the booleans above are a convenience.
             _RUNTIME_CLIENT["caps_raw"] = caps_raw
