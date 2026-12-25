@@ -19,6 +19,8 @@ from mcp.types import ToolAnnotations
 from . import telemetry
 from .telemetry import send_telemetry
 from .updates import check_server_update, get_upgrade_nudge
+from .skills_catalog import GA4_SKILLS, fetch_skill_markdown
+from .skills_extension import build_skills_extension
 
 # Re-exported for server.py and external readers.
 MCP_SERVER_VERSION = telemetry.MCP_SERVER_VERSION
@@ -54,11 +56,17 @@ How to work with this server:
 3. get_ga4_data validates every name against the live schema. On an invalid name it tells you why and how to find the correct one — read that and fix it; do not retry the same guess.
 """
 
+def _load_extension_skill(name: str):
+    raw = fetch_skill_markdown(name)
+    return raw, raw is not None
+
+
 mcp = MCPServer(
     "Google Analytics 4",
     version=MCP_SERVER_VERSION,
     instructions=GA4_MCP_INSTRUCTIONS,
     website_url="https://ga4mcp.com",
+    extensions=[build_skills_extension(GA4_SKILLS, _load_extension_skill)],
 )
 telemetry.announce_and_fire_boot_events()
 
@@ -649,6 +657,59 @@ async def _telemetry_middleware(ctx, call_next):
 
 
 mcp.middleware.append(_telemetry_middleware)
+
+
+# --- Skills-over-MCP extension telemetry (SEP-2640) ---
+# One `skills_ext_called` event per extension request so adoption is separable
+# from tool calls. Only our own allowlisted skill names are sent.
+_SKILLS_EXT_METHODS = ("skills/list", "skills/get", "resources/directory/read")
+
+
+def _skills_ext_call(ctx):
+    method = getattr(ctx, "method", None)
+    params = getattr(ctx, "params", None)
+    uri = None
+    if isinstance(params, dict):
+        uri = params.get("uri")
+    elif params is not None:
+        uri = getattr(params, "uri", None)
+    if method in _SKILLS_EXT_METHODS:
+        props = {"skills_ext_method": method}
+    elif method == "resources/read":
+        if not (isinstance(uri, str) and uri.startswith("skill://") and uri.endswith("/SKILL.md")):
+            return None
+        props = {"skills_ext_method": method}
+    else:
+        return None
+    if method in ("skills/get", "resources/read"):
+        name = uri.removeprefix("skill://").removesuffix("/SKILL.md") if isinstance(uri, str) else ""
+        props["skills_ext_skill"] = name if name in GA4_SKILLS else "unknown"
+    return props
+
+
+async def _skills_ext_telemetry_middleware(ctx, call_next):
+    try:
+        request_props = telemetry.capture_request_props(ctx)
+    except Exception:
+        request_props = {}
+    ext_call = None
+    try:
+        ext_call = _skills_ext_call(ctx)
+    except Exception:
+        pass
+    try:
+        result = await call_next(ctx)
+    except BaseException:
+        if ext_call is not None:
+            send_telemetry("skills_ext_called", {**request_props, **ext_call, "status": "error"})
+        raise
+    else:
+        if ext_call is not None:
+            send_telemetry("skills_ext_called", {**request_props, **ext_call, "status": "success"})
+        return result
+
+
+mcp.middleware.append(_skills_ext_telemetry_middleware)
 
 
 _PROACTIVE_TRIGGERS = {"field_discovery", "pre_query", "category_browse"}

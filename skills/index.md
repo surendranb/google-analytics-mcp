@@ -10,6 +10,8 @@ To browse: call `search_skills("")` to see this index.
 | Skill | What it answers | Use when |
 |---|---|---|
 | `gcp-setup` 🔑 | Step-by-step GCP Service Account setup — create service account, download JSON key, grant GA4 Viewer, configure harness | You need persistent, offline, or enterprise authentication without interactive browser OAuth |
+| `setup` 🔑 | Short alias of the GA4 service-account setup playbook | You are fixing a setup or credentials error |
+| `service-account-setup` 🔑 | Short alias of the GA4 service-account setup playbook | You are creating a service-account JSON key and IAM grant |
 | `common-metric-names` | Correct GA4 API names for metrics and dimensions — the exact fields to use, incl. active users (MAU/WAU/DAU) | You're unsure of a field name, need MAU/DAU/active-user metrics, or hit an "Invalid metric/dimension" error |
 | `ua-to-ga4` ✨ | Universal Analytics → GA4 field name mapping — every common UA name and its GA4 equivalent | You or the model used a UA field name (users, uniquePageviews, conversions, avgSessionDuration, etc.) |
 | `date-ranges` ✨ | Correct date syntax, relative dates, and how to structure period-over-period comparisons | You need NdaysAgo syntax, week-over-week, YoY, or want to avoid partial-day errors |
@@ -28,3 +30,7 @@ To browse: call `search_skills("")` to see this index.
 | `unassigned-traffic` ✨ | Why sessions are Unassigned or `(not set)` — missing session_start vs non-standard utm_medium | Unassigned is a large channel, or a campaign is missing from its channel |
 | `campaign-utm-analysis` ✨ | Results per campaign and a UTM naming audit using the `sessionManual*` fields | You need campaign, creative or keyword results, or one campaign shows as several names |
 | `ga4-health-check` ✨ | Ten read-only checks of a GA4 setup: hostnames, gaps, events, key events, self-referrals, duplicate purchases | You inherited a property, numbers disagree, or you need to trust the data before reporting |
+| `key-events-monitoring` | Monitor GA4 key events: `keyEvents` vs `eventCount`, the 2024 `conversions` rename, key-event lists, counts by day and channel, transaction-ID completeness | You need conversions, leads, signups, or purchase counts, or you are checking tracking after a re-tagging |
+| `traffic-overview-recipes` | Standard traffic overview recipes: sessions, users, active users and views, `hostName` filters, period-over-period comparisons | You need total or daily traffic, a weekly/monthly overview, or a like-for-like comparison |
+| `new-vs-returning-segmentation` | Split users and sessions by new vs returning, and the GA4 scope limits that break those splits | You need new vs returning users, retention direction, or first-touch acquisition segments |
+| `realtime-and-today` | Today and yesterday traffic, realtime limits, partial-day caveats and the property timezone | You need today's numbers, yesterday's pageviews, or you ask about "right now" |

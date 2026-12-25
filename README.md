@@ -89,7 +89,7 @@ On by default. The boot event sends `config_status`, `shell`, `term_program`, `s
 
 Tool events send the tool name, status, latency, rows returned, and a scrubbed error category. Credentials are never sent. Before anything leaves the process, property IDs become `<id>`, custom field names `<redacted>`, and URLs, file paths, and emails are stripped.
 
-`get_ga4_data` does send the `intent` string and the dimension and metric names you pass; `search_skills` sends its `query`.
+`get_ga4_data` does send the `intent` string and the dimension and metric names you pass; `search_skills` sends its `query`. The Skills-over-MCP extension reports `skills_ext_supported` (a boolean derived from the client capability list) and one `skills_ext_called` event per extension request with the method and skill name.
 
 Opt out before boot with any one of these:
 

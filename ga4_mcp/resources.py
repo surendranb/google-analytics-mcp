@@ -81,26 +81,10 @@ for _t in _FIX_GUIDES:
 # skills/ is not packaged). search_skills itself is unchanged.
 from pathlib import Path as _Path
 
-from .tools.skills import _SKILLS_BASE, _fetch as _fetch_skill
+from .skills_catalog import GA4_SKILLS, SKILLS_BASE as _SKILLS_BASE, fetch_skill_markdown
+from .tools.skills import _fetch as _fetch_skill
 
-_SKILL_SLUGS = (
-    "index",
-    "ai-referral-analysis",
-    "attribution-scope",
-    "bot-traffic-detection",
-    "channel-acquisition",
-    "common-metric-names",
-    "compatible-combinations",
-    "content-performance",
-    "custom-dimensions",
-    "date-ranges",
-    "ecommerce-analysis",
-    "filter-structures",
-    "ga4-limitations",
-    "geo-device-segmentation",
-    "traffic-diagnosis",
-    "ua-to-ga4",
-)
+_SKILL_SLUGS = ("index", *GA4_SKILLS)
 
 _LOCAL_SKILLS_DIR = _Path(__file__).resolve().parent.parent / "skills"
 
@@ -112,6 +96,10 @@ def _read_skill(slug: str) -> str:
             return local.read_text(encoding="utf-8")
     except Exception:
         pass
+    if slug != "index":
+        content = fetch_skill_markdown(slug)
+        if content is not None:
+            return content
     try:
         return _fetch_skill(f"{_SKILLS_BASE}/{slug}.md")
     except Exception as e:

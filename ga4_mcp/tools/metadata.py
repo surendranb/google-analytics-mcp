@@ -11,15 +11,19 @@ from ga4_mcp import coordinator
 from ga4_mcp.coordinator import mcp, fire_skill_tip
 
 _SCHEMA_SKILL_HINTS = [
-    (["channel", "source", "medium", "campaign", "acquisition"], "channel-acquisition"),
-    (["revenue", "purchase", "ecommerce", "transaction", "cart", "checkout"], "ecommerce-analysis"),
+    (["campaign", "utm", "sessionmanual"], "campaign-utm-analysis"),
+    (["channel", "source", "medium", "acquisition"], "channel-acquisition"),
+    (["keyevent", "key event", "iskeyevent", "conversion", "transaction"], "key-events-monitoring"),
+    (["revenue", "purchase", "ecommerce", "cart", "checkout"], "ecommerce-analysis"),
+    (["newvsreturning", "new vs returning", "returning", "cohort", "retention"], "new-vs-returning-segmentation"),
+    (["realtime", "real time", "today"], "realtime-and-today"),
+    (["hostname", "overview", "active users", "total users", "sessions", "traffic"], "traffic-overview-recipes"),
     (["page", "content", "scroll", "landing", "article", "blog"], "content-performance"),
     (["country", "city", "device", "geo", "region", "mobile"], "geo-device-segmentation"),
     (["bot", "spam", "scraper", "crawler"], "bot-traffic-detection"),
     (["attribution", "firstuser", "first user", "last click"], "attribution-scope"),
     (["ai", "chatgpt", "claude", "perplexity", "gemini", "openai"], "ai-referral-analysis"),
     (["custom", "event parameter", "customevent"], "custom-dimensions"),
-    (["conversion", "keyevent", "goal"], "ecommerce-analysis"),
 ]
 
 def _hint_from_keyword(keyword: str) -> str | None:
