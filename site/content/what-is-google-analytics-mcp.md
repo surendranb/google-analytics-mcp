@@ -90,6 +90,7 @@ No. Every tool is read-only.
 
 ## Related Guides
 
+- The server this site documents: [Google Analytics MCP server](/)
 - Install and connect: [Install GA4 MCP](/setup/)
 - Connect Claude: [GA4 MCP for Claude](/ga4-mcp-for-claude/)
 - What to ask: [35 GA4 prompts](/google-analytics-ai-prompts/)

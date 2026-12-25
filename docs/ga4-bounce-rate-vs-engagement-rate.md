@@ -46,6 +46,7 @@ Yes — under GA4 Admin > Data Streams > Configure tag settings > Adjust session
 
 ## Related Guides
 
+- Query both rates side by side: [Google Analytics MCP server](/)
 - Traffic drop checks: [Traffic Diagnosis Skill](/skills/traffic-diagnosis/)
 - Checking valid session metrics: [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/)
 - All standard field aliases: [Common GA4 Metric Names](/skills/common-metric-names/)

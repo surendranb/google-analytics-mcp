@@ -64,6 +64,7 @@ No. Exits is available in the GA4 interface only.
 
 ## Related Guides
 
+- Ask for the landing page report: [Google Analytics MCP server](/)
 - Rank pages by results: [Content performance skill](/skills/content-performance/)
 - Views vs pageviews: [pageviews vs screenPageViews](/ga4-pageviews-vs-screenpageviews/)
 - Empty landing page values: [(not set) and Unassigned](/ga4-not-set-unassigned-other/)

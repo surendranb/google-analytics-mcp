@@ -45,6 +45,7 @@ Pair `totalUsers` and `newUsers` with `firstUserDefaultChannelGroup` or `firstUs
 
 ## Related Guides
 
+- Query both fields from your AI client: [Google Analytics MCP server](/)
 - Spot non-human `totalUsers` surges: [Bot Traffic Detection Skill](/skills/bot-traffic-detection/)
 - Compare channels cleanly: [Channel Acquisition Skill](/skills/channel-acquisition/)
 - Next field fix: [`pageviews` vs `screenPageViews`](/ga4-pageviews-vs-screenpageviews/)

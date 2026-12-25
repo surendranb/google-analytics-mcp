@@ -80,6 +80,7 @@ No. People bounce too. Look for a cluster: one source, one city, or one hostname
 
 ## Related Guides
 
+- Run these checks on your own property: [Google Analytics MCP server](/)
 - Find the bots first: [Bot traffic detection skill](/skills/bot-traffic-detection/)
 - Check which hostnames send data: [Verify GA4 hostnames](/verify-ga4-property-hostnames-claude/)
 - Crawlers that never reach GA4: [Why GPTBot is not in GA4](/ai-crawlers-not-in-ga4/)

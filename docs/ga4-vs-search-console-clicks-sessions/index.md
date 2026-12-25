@@ -68,6 +68,7 @@ Yes, after you link the properties. The Data API then offers `organicGoogleSearc
 
 ## Related Guides
 
+- Query GA4 and Search Console in one session: [Google Analytics MCP server](/)
 - Use both tools in one prompt: [GA4 and Search Console with Claude](/ga4-and-search-console-with-claude/)
 - Why the linked fields fail: [organicGoogleSearch 400 error](/ga4-search-console-fields-error/)
 - Find the cause of a drop: [Traffic diagnosis skill](/skills/traffic-diagnosis/)

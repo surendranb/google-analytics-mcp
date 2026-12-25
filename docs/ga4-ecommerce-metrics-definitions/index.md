@@ -74,6 +74,7 @@ The property does not send `view_item` and `purchase` events with an `items` arr
 
 ## Related Guides
 
+- Pull these metrics from your AI client: [Google Analytics MCP server](/)
 - Full store analysis: [Ecommerce analysis skill](/skills/ecommerce-analysis/)
 - Why item and session fields clash: [The four GA4 scopes](/ga4-scopes-user-session-event-item/)
 - Key events and rates: [conversions vs keyEvents](/ga4-conversions-vs-keyevents/)

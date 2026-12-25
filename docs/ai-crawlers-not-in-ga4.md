@@ -57,6 +57,7 @@ It is a fetch made by ChatGPT on behalf of one person's request. It is not a bro
 
 ## Related Guides
 
+- Query your own traffic from an AI client: [Google Analytics MCP server](/)
 - The channel GA4 uses for assistant clicks: [GA4 AI Assistant channel](/ga4-ai-assistant-channel/)
 - Measure the visits you can see: [AI referral analysis skill](/skills/ai-referral-analysis/)
 - Remove bots that do run your tag: [Filter bot traffic in GA4](/filter-bot-traffic-ga4/)

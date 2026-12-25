@@ -93,6 +93,7 @@ A standard property gets 200,000 tokens per day and 40,000 per hour, with 10 con
 
 ## Related Guides
 
+- The server these limits apply to: [Google Analytics MCP server](/)
 - What the API cannot answer: [GA4 API limits skill](/skills/ga4-limitations/)
 - Query custom fields: [Custom dimensions skill](/skills/custom-dimensions/)
 - Fix a 429: [Troubleshooting](/troubleshooting/)

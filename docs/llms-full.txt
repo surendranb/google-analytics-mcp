@@ -1,5 +1,5 @@
 # GA4 MCP Server — full text
-Version 2.12.6, updated 2026-12-22. https://ga4mcp.com
+Version 2.12.6, updated 2026-12-25. https://ga4mcp.com
 
 
 
@@ -60,6 +60,7 @@ It is a fetch made by ChatGPT on behalf of one person's request. It is not a bro
 
 ## Related Guides
 
+- Query your own traffic from an AI client: [Google Analytics MCP server](/)
 - The channel GA4 uses for assistant clicks: [GA4 AI Assistant channel](/ga4-ai-assistant-channel/)
 - Measure the visits you can see: [AI referral analysis skill](/skills/ai-referral-analysis/)
 - Remove bots that do run your tag: [Filter bot traffic in GA4](/filter-bot-traffic-ga4/)
@@ -435,6 +436,7 @@ No. People bounce too. Look for a cluster: one source, one city, or one hostname
 
 ## Related Guides
 
+- Run these checks on your own property: [Google Analytics MCP server](/)
 - Find the bots first: [Bot traffic detection skill](/skills/bot-traffic-detection/)
 - Check which hostnames send data: [Verify GA4 hostnames](/verify-ga4-property-hostnames-claude/)
 - Crawlers that never reach GA4: [Why GPTBot is not in GA4](/ai-crawlers-not-in-ga4/)
@@ -842,6 +844,7 @@ Yes — under GA4 Admin > Data Streams > Configure tag settings > Adjust session
 
 ## Related Guides
 
+- Query both rates side by side: [Google Analytics MCP server](/)
 - Traffic drop checks: [Traffic Diagnosis Skill](/skills/traffic-diagnosis/)
 - Checking valid session metrics: [Incompatible Dimensions & Metrics](/ga4-incompatible-dimensions-metrics/)
 - All standard field aliases: [Common GA4 Metric Names](/skills/common-metric-names/)
@@ -1244,6 +1247,7 @@ The property does not send `view_item` and `purchase` events with an `items` arr
 
 ## Related Guides
 
+- Pull these metrics from your AI client: [Google Analytics MCP server](/)
 - Full store analysis: [Ecommerce analysis skill](/skills/ecommerce-analysis/)
 - Why item and session fields clash: [The four GA4 scopes](/ga4-scopes-user-session-event-item/)
 - Key events and rates: [conversions vs keyEvents](/ga4-conversions-vs-keyevents/)
@@ -1313,6 +1317,7 @@ No. Exits is available in the GA4 interface only.
 
 ## Related Guides
 
+- Ask for the landing page report: [Google Analytics MCP server](/)
 - Rank pages by results: [Content performance skill](/skills/content-performance/)
 - Views vs pageviews: [pageviews vs screenPageViews](/ga4-pageviews-vs-screenpageviews/)
 - Empty landing page values: [(not set) and Unassigned](/ga4-not-set-unassigned-other/)
@@ -1357,6 +1362,7 @@ Verify Search Console is linked in GA4 Admin — see [Fix `organicGoogleSearch` 
 
 ## Related Guides
 
+- Validate a field pair before the query: [Google Analytics MCP server](/)
 - Safe field combinations table: [Compatible Combinations Reference](/skills/compatible-combinations/)
 - Ecommerce funnel queries: [Ecommerce Analysis Skill](/skills/ecommerce-analysis/)
 - User vs session totals: [GA4 Attribution Scope](/skills/attribution-scope/)
@@ -1453,6 +1459,7 @@ A standard property gets 200,000 tokens per day and 40,000 per hour, with 10 con
 
 ## Related Guides
 
+- The server these limits apply to: [Google Analytics MCP server](/)
 - What the API cannot answer: [GA4 API limits skill](/skills/ga4-limitations/)
 - Query custom fields: [Custom dimensions skill](/skills/custom-dimensions/)
 - Fix a 429: [Troubleshooting](/troubleshooting/)
@@ -3107,6 +3114,7 @@ Not with a setting. Reduce the number of distinct values in the request and the 
 
 ## Related Guides
 
+- Diagnose it on your own property: [Google Analytics MCP server](/)
 - Step-by-step diagnosis: [Unassigned traffic skill](/skills/unassigned-traffic/)
 - Audit UTM values: [Campaign and UTM analysis skill](/skills/campaign-utm-analysis/)
 - Check the tag setup: [GA4 health check skill](/skills/ga4-health-check/)
@@ -3487,6 +3495,7 @@ No. "Hit" is a Universal Analytics term. GA4's closest equivalent is event scope
 
 ## Related Guides
 
+- Query each scope from your AI client: [Google Analytics MCP server](/)
 - Choose the right source field: [Attribution scope skill](/skills/attribution-scope/)
 - Fix the 400 error: [Incompatible dimensions and metrics](/ga4-incompatible-dimensions-metrics/)
 - Valid pairs at a glance: [Compatible combinations skill](/skills/compatible-combinations/)
@@ -3618,6 +3627,7 @@ The session started from a link with no UTM parameters. That includes organic se
 
 ## Related Guides
 
+- Check your own UTM values: [Google Analytics MCP server](/)
 - Run the audit: [Campaign and UTM analysis skill](/skills/campaign-utm-analysis/)
 - User, session or event source: [Attribution scope skill](/skills/attribution-scope/)
 - Paid campaign return: [Paid campaign ROI playbook](/ga4-paid-campaign-roi-with-claude/)
@@ -3671,6 +3681,7 @@ Pair `totalUsers` and `newUsers` with `firstUserDefaultChannelGroup` or `firstUs
 
 ## Related Guides
 
+- Query both fields from your AI client: [Google Analytics MCP server](/)
 - Spot non-human `totalUsers` surges: [Bot Traffic Detection Skill](/skills/bot-traffic-detection/)
 - Compare channels cleanly: [Channel Acquisition Skill](/skills/channel-acquisition/)
 - Next field fix: [`pageviews` vs `screenPageViews`](/ga4-pageviews-vs-screenpageviews/)
@@ -3745,6 +3756,7 @@ Yes, after you link the properties. The Data API then offers `organicGoogleSearc
 
 ## Related Guides
 
+- Query GA4 and Search Console in one session: [Google Analytics MCP server](/)
 - Use both tools in one prompt: [GA4 and Search Console with Claude](/ga4-and-search-console-with-claude/)
 - Why the linked fields fail: [organicGoogleSearch 400 error](/ga4-search-console-fields-error/)
 - Find the cause of a drop: [Traffic diagnosis skill](/skills/traffic-diagnosis/)
@@ -5644,6 +5656,7 @@ No. Every tool is read-only.
 
 ## Related Guides
 
+- The server this site documents: [Google Analytics MCP server](/)
 - Install and connect: [Install GA4 MCP](/setup/)
 - Connect Claude: [GA4 MCP for Claude](/ga4-mcp-for-claude/)
 - What to ask: [35 GA4 prompts](/google-analytics-ai-prompts/)

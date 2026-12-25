@@ -39,6 +39,7 @@ Verify Search Console is linked in GA4 Admin — see [Fix `organicGoogleSearch` 
 
 ## Related Guides
 
+- Validate a field pair before the query: [Google Analytics MCP server](/)
 - Safe field combinations table: [Compatible Combinations Reference](/skills/compatible-combinations/)
 - Ecommerce funnel queries: [Ecommerce Analysis Skill](/skills/ecommerce-analysis/)
 - User vs session totals: [GA4 Attribution Scope](/skills/attribution-scope/)

@@ -70,6 +70,7 @@ The session started from a link with no UTM parameters. That includes organic se
 
 ## Related Guides
 
+- Check your own UTM values: [Google Analytics MCP server](/)
 - Run the audit: [Campaign and UTM analysis skill](/skills/campaign-utm-analysis/)
 - User, session or event source: [Attribution scope skill](/skills/attribution-scope/)
 - Paid campaign return: [Paid campaign ROI playbook](/ga4-paid-campaign-roi-with-claude/)

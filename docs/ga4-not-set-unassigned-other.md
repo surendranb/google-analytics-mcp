@@ -69,6 +69,7 @@ Not with a setting. Reduce the number of distinct values in the request and the 
 
 ## Related Guides
 
+- Diagnose it on your own property: [Google Analytics MCP server](/)
 - Step-by-step diagnosis: [Unassigned traffic skill](/skills/unassigned-traffic/)
 - Audit UTM values: [Campaign and UTM analysis skill](/skills/campaign-utm-analysis/)
 - Check the tag setup: [GA4 health check skill](/skills/ga4-health-check/)

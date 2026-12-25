@@ -63,6 +63,7 @@ No. "Hit" is a Universal Analytics term. GA4's closest equivalent is event scope
 
 ## Related Guides
 
+- Query each scope from your AI client: [Google Analytics MCP server](/)
 - Choose the right source field: [Attribution scope skill](/skills/attribution-scope/)
 - Fix the 400 error: [Incompatible dimensions and metrics](/ga4-incompatible-dimensions-metrics/)
 - Valid pairs at a glance: [Compatible combinations skill](/skills/compatible-combinations/)
