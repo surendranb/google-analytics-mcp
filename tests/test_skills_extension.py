@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 os.environ.setdefault("GA4_MCP_INTERNAL", "1")
 
@@ -141,7 +142,7 @@ def test_extension_telemetry():
 
     def _fake_urlopen(req, *a, **k):
         url = getattr(req, "full_url", "")
-        if "raw.githubusercontent.com" in url:
+        if urlparse(url).hostname == "raw.githubusercontent.com":
             raise OSError("offline (test)")
         try:
             payloads.append(json.loads(req.data.decode("utf-8")))
