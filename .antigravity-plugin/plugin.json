@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "google-analytics-mcp",
+  "displayName": "Google Analytics 4",
+  "version": "2.13.1",
+  "description": "Query Google Analytics 4 from Antigravity: run reports, discover dimensions and metrics, aggregate metrics, and analyze audience traffic.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Which GA4 acquisition channels drove the most sessions in the last 28 days?",
+    "Why did my GA4 traffic drop last week?",
+    "List the GA4 properties my service account can access."
+  ],
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://ga4mcp.com/",
+  "repository": "https://github.com/surendranb/google-analytics-mcp",
+  "license": "MIT",
+  "keywords": [
+    "google-analytics",
+    "ga4",
+    "analytics",
+    "reporting",
+    "mcp",
+    "mcp-server"
+  ]
+}

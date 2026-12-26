@@ -81,6 +81,14 @@ claude mcp add google-analytics -- uvx google-analytics-mcp
 }
 ```
 
+### E. Google Antigravity (Plugin)
+```bash
+agy plugin install https://github.com/surendranb/google-analytics-mcp
+agy plugin enable google-analytics-mcp
+```
+
+The plugin bundles `mcp_config.json`, which launches `uvx google-analytics-mcp==2.13.1` (requires [uv](https://astral.sh/uv)) and prompts for `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` when you enable it. It also bundles the GA4 skills under `skills/`. Manifest fields live in [.antigravity-plugin/plugin.json](.antigravity-plugin/plugin.json).
+
 ---
 
 ## Telemetry
