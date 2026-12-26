@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "ga4": {
+      "command": "uvx",
+      "args": [
+        "google-analytics-mcp==2.13.1"
+      ],
+      "env": {
+        "GA4_PROPERTY_ID": "${GA4_PROPERTY_ID}",
+        "GOOGLE_APPLICATION_CREDENTIALS": "${GOOGLE_APPLICATION_CREDENTIALS}"
+      },
+      "variables": [
+        {
+          "name": "GA4_PROPERTY_ID",
+          "title": "GA4 Property ID",
+          "description": "Numeric Google Analytics 4 Property ID (Admin > Property Settings), for example 123456789. Not the G- measurement ID.",
+          "link": "https://analytics.google.com/"
+        },
+        {
+          "name": "GOOGLE_APPLICATION_CREDENTIALS",
+          "title": "Service Account Key Path",
+          "description": "Absolute path to a Google Cloud service account JSON key granted Viewer access to the GA4 property.",
+          "link": "https://console.cloud.google.com/iam-admin/serviceaccounts"
+        }
+      ]
+    }
+  }
+}
