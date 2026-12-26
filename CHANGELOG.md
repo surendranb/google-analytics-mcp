@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.1] - 2026-12-26
+
+### Fixed
+- **`search_skills` tool description restored.** 2.13.0 built its docstring as a `% _AVAILABLE` expression, which Python cannot use as `__doc__` (`None`), so the MCP SDK registered `description: ""` in `tools/list` — the only discovery text models see for skill search, on the release about skill discovery. The description is now passed explicitly via `@mcp.tool(description=...)`, with the skill list derived at import from `GA4_SKILLS` (25 skills, 1,343 chars). `tests/test_tool_descriptions.py` fails if any registered tool has an empty description or `search_skills` omits a catalogue skill.
+
 ## [2.13.0] - 2026-12-25
 
 ### Added

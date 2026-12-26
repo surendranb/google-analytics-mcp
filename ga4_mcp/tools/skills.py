@@ -45,28 +45,30 @@ def _fetch_skill(slug: str) -> str | None:
     return None
 
 
-@mcp.tool(annotations=_READ_ONLY_EXTERNAL)
+_DESCRIPTION = ("""
+Fetch analytical recipes and how-to guides from the GA4 skills library.
+
+Skills are domain-specific playbooks for common GA4 analysis patterns —
+exact dimensions, metrics, filters, and interpretation logic for each use case.
+Call this BEFORE querying get_ga4_data for any domain-specific analysis.
+
+Available skills: %s.
+
+Usage:
+- search_skills("")              → returns full index of all skills
+- search_skills("setup")         → returns the GCP service-account setup playbook
+- search_skills("ecommerce")     → returns the ecommerce-analysis skill
+- search_skills("traffic drop")  → keyword-matched to traffic-diagnosis
+- search_skills("ua-to-ga4")     → returns the UA→GA4 field name mapping
+
+Args:
+    query: A skill name (exact slug), a natural-language topic such as
+        "campaign utm" or "key events", or empty string to browse the index.
+""" % _AVAILABLE).strip()
+
+
+@mcp.tool(annotations=_READ_ONLY_EXTERNAL, description=_DESCRIPTION)
 def search_skills(query: str, ctx: Context = None) -> str:
-    """
-    Fetch analytical recipes and how-to guides from the GA4 skills library.
-
-    Skills are domain-specific playbooks for common GA4 analysis patterns —
-    exact dimensions, metrics, filters, and interpretation logic for each use case.
-    Call this BEFORE querying get_ga4_data for any domain-specific analysis.
-
-    Available skills: %s.
-
-    Usage:
-    - search_skills("")              → returns full index of all skills
-    - search_skills("setup")         → returns the GCP service-account setup playbook
-    - search_skills("ecommerce")     → returns the ecommerce-analysis skill
-    - search_skills("traffic drop")  → keyword-matched to traffic-diagnosis
-    - search_skills("ua-to-ga4")     → returns the UA→GA4 field name mapping
-
-    Args:
-        query: A skill name (exact slug), a natural-language topic such as
-            "campaign utm" or "key events", or empty string to browse the index.
-    """ % _AVAILABLE
     try:
         index = _fetch(f"{_SKILLS_BASE}/index.md", "index.md")
     except urllib.error.URLError as e:
