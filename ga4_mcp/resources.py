@@ -75,35 +75,23 @@ for _t in _FIX_GUIDES:
 
 # Skills mirrored as resources (channel standard S5): the same analytical
 # recipes search_skills serves, addressable as skill://<name> for clients that
-# surface resources to the model — discovery without a tool call. Content is
-# identical to the tool path: the repo's skills/ dir when present locally
-# (source/editable installs), else the pinned GitHub raw fetch (the fleet path;
-# skills/ is not packaged). search_skills itself is unchanged.
-from pathlib import Path as _Path
-
-from .skills_catalog import GA4_SKILLS, SKILLS_BASE as _SKILLS_BASE, fetch_skill_markdown
-from .tools.skills import _fetch as _fetch_skill
+# surface resources to the model — discovery without a tool call. Reads through
+# the one GitHub-first loader (skills_catalog.fetch_skill_markdown), so the
+# extension, resources and search_skills always serve the same content.
+from .skills_catalog import (
+    GA4_SKILLS,
+    fetch_skill_index,
+    fetch_skill_markdown,
+)
 
 _SKILL_SLUGS = ("index", *GA4_SKILLS)
 
-_LOCAL_SKILLS_DIR = _Path(__file__).resolve().parent.parent / "skills"
-
 
 def _read_skill(slug: str) -> str:
-    try:
-        local = _LOCAL_SKILLS_DIR / f"{slug}.md"
-        if local.is_file():
-            return local.read_text(encoding="utf-8")
-    except Exception:
-        pass
-    if slug != "index":
-        content = fetch_skill_markdown(slug)
-        if content is not None:
-            return content
-    try:
-        return _fetch_skill(f"{_SKILLS_BASE}/{slug}.md")
-    except Exception as e:
-        return f"Skill '{slug}' unavailable: {e}. Call the search_skills tool instead."
+    content = fetch_skill_index() if slug == "index" else fetch_skill_markdown(slug)
+    if content is not None:
+        return content
+    return f"Skill '{slug}' unavailable: could not load it from GitHub or the bundled skills. Call the search_skills tool instead."
 
 
 def _make_skill_resource(slug):

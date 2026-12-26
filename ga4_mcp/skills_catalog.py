@@ -2,19 +2,52 @@
 
 """Single source of truth for the GA4 skills catalogue.
 
-Every skill lives in the repo twice: `skills/<name>/SKILL.md` (the directory
-layout the Skills-over-MCP extension serves) and `skills/<name>.md` (the legacy
-flat copy `search_skills` and `skill://<name>` serve). `GA4_SKILLS` names them
-once so the extension, the resources, `search_skills` and its keyword aliases
-all agree on the same set of names.
+Every skill lives once, at `skills/<name>/SKILL.md`. `fetch_skill_markdown` is
+the one loader: GitHub first (so skills stay updatable without a release), the
+repo's bundled `skills/` directory as the offline fallback, with a TTL cache.
+The Skills-over-MCP extension, the `skill://<name>` resources and
+`search_skills` all read through it. `GA4_SKILLS` names the skills once so all
+of them agree on the same set of names.
 """
 
+import threading
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SKILLS_BASE = "https://raw.githubusercontent.com/surendranb/google-analytics-mcp/main/skills"
 
 _LOCAL_SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"
+
+SKILLS_CACHE_TTL = 600.0  # seconds; keeps repeated skills/list and skills/get instant
+SKILLS_FETCH_TIMEOUT = 4
+SKILLS_FETCH_WORKERS = 8
+
+_CACHE_LOCK = threading.Lock()
+_SKILL_CACHE: dict[str, tuple[float, str]] = {}
+
+
+def clear_skill_cache() -> None:
+    """Drop every cached skill payload (used by tests)."""
+    with _CACHE_LOCK:
+        _SKILL_CACHE.clear()
+
+
+def _cache_get(key: str) -> str | None:
+    with _CACHE_LOCK:
+        entry = _SKILL_CACHE.get(key)
+    if entry is None:
+        return None
+    stored_at, content = entry
+    if time.monotonic() - stored_at >= SKILLS_CACHE_TTL:
+        return None
+    return content
+
+
+def _cache_set(key: str, content: str) -> None:
+    with _CACHE_LOCK:
+        _SKILL_CACHE[key] = (time.monotonic(), content)
 
 # name -> one-line description (shown by skills/list and used for matching)
 GA4_SKILLS = {
@@ -160,21 +193,48 @@ def match_skill(query: str) -> str | None:
     return best
 
 
-def fetch_skill_markdown(name: str) -> str | None:
-    """The skill's SKILL.md: GitHub first (skills/<name>/SKILL.md, then the
-    legacy skills/<name>.md), bundled skills/ directory as the offline fallback."""
-    if name not in GA4_SKILLS:
-        return None
-    for rel in (f"{name}/SKILL.md", f"{name}.md"):
-        try:
-            req = urllib.request.Request(
-                f"{SKILLS_BASE}/{rel}", headers={"User-Agent": "google-analytics-mcp"}
-            )
-            with urllib.request.urlopen(req, timeout=4) as resp:
-                return resp.read().decode("utf-8", "replace")
-        except Exception:
-            pass
+def _fetch_repo_file(rel: str, cache_key: str) -> str | None:
+    """Fetch one repo file from GitHub, falling back to the bundled copy, cached."""
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
+    content = None
+    try:
+        req = urllib.request.Request(
+            f"{SKILLS_BASE}/{rel}", headers={"User-Agent": "google-analytics-mcp"}
+        )
+        with urllib.request.urlopen(req, timeout=SKILLS_FETCH_TIMEOUT) as resp:
+            content = resp.read().decode("utf-8", "replace")
+    except Exception:
+        pass
+    if content is None:
         local = _LOCAL_SKILLS_DIR / rel
         if local.is_file():
-            return local.read_text(encoding="utf-8")
-    return None
+            content = local.read_text(encoding="utf-8")
+    if content is not None:
+        _cache_set(cache_key, content)
+    return content
+
+
+def fetch_skill_markdown(name: str) -> str | None:
+    """The skill's canonical `skills/<name>/SKILL.md`, GitHub-first with the
+    bundled copy as the offline fallback. Cached with `SKILLS_CACHE_TTL`."""
+    if name not in GA4_SKILLS:
+        return None
+    return _fetch_repo_file(f"{name}/SKILL.md", f"skill:{name}")
+
+
+def fetch_skill_index() -> str | None:
+    """The skills index (`skills/index.md`), same loader and cache."""
+    return _fetch_repo_file("index.md", "index")
+
+
+def fetch_skill_markdowns(names) -> dict[str, str]:
+    """Fetch several skills concurrently, returning the ones that loaded."""
+    names = list(names)
+    if not names:
+        return {}
+    workers = min(SKILLS_FETCH_WORKERS, len(names))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(fetch_skill_markdown, names))
+    return {name: raw for name, raw in zip(names, results) if raw is not None}

@@ -36,14 +36,11 @@ def setup_module():
     urllib.request.urlopen = _offline
 
 
-def test_registry_has_a_matching_skill_file_for_every_name():
-    missing = []
-    for name in GA4_SKILLS:
-        has_flat = (SKILLS_DIR / f"{name}.md").is_file()
-        has_dir = (SKILLS_DIR / name / "SKILL.md").is_file()
-        if not (has_flat or has_dir):
-            missing.append(name)
+def test_registry_has_one_canonical_skill_file_for_every_name():
+    missing = [name for name in GA4_SKILLS if not (SKILLS_DIR / name / "SKILL.md").is_file()]
     assert not missing, missing
+    flat = sorted(p.name for p in SKILLS_DIR.glob("*.md") if p.name != "index.md")
+    assert not flat, f"legacy flat skill copies are gone: {flat}"
     assert all(SKILL_ALIASES.get(name) for name in GA4_SKILLS), "every skill needs aliases"
 
 
@@ -56,8 +53,7 @@ def test_index_lists_every_catalogue_skill():
 def test_frontmatter_name_matches_directory():
     for name in GA4_SKILLS:
         p = SKILLS_DIR / name / "SKILL.md"
-        if not p.is_file():
-            continue
+        assert p.is_file(), name
         head = p.read_text(encoding="utf-8")[:400]
         assert f"name: {name}" in head, name
 
@@ -96,7 +92,7 @@ def test_search_skills_tool_resolves_aliases_and_exact_slugs():
     assert not content.startswith("# GA4 MCP Skills Library")
 
     content = skills_tool.search_skills("traffic drop")
-    assert "Traffic Change Diagnosis" in content
+    assert "Diagnose GA4 Traffic Drops" in content
 
     content = skills_tool.search_skills("key-events-monitoring")
     assert "keyEvents" in content
