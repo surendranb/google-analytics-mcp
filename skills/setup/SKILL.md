@@ -1,3 +1,8 @@
+---
+name: setup
+description: "GA4 service account setup playbook: create the JSON key, enable the API, grant Viewer in GA4 Admin."
+---
+
 # GCP Service Account Setup for GA4 MCP
 
 Step-by-step playbook to authenticate the GA4 MCP server using a Google Cloud Platform (GCP) Service Account.

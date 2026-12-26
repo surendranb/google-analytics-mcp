@@ -52,7 +52,7 @@ IMPORTANT: your training data likely predates this property's GA4 schema. Univer
 
 How to work with this server:
 1. DISCOVER names before querying: call search_schema to get the exact valid dimensions and metrics in THIS property (the only source of truth). Never guess.
-2. INTERPRET with skills: for anything beyond a raw pull, call search_skills first — the skills library has proven field combinations and, more importantly, how to read the result. Fetching data is easy; interpreting it correctly is the hard part.
+2. INTERPRET with skills: for anything beyond a raw pull, load the relevant skill — it has proven field combinations and, more importantly, how to read the result. If your client advertises the io.modelcontextprotocol/skills extension, prefer it: call skills/list, then read skill://<name>/SKILL.md. Only clients without that extension should call search_skills. Fetching data is easy; interpreting it correctly is the hard part.
 3. get_ga4_data validates every name against the live schema. On an invalid name it tells you why and how to find the correct one — read that and fix it; do not retry the same guess.
 """
 

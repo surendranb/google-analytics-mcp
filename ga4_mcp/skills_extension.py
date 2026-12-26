@@ -12,14 +12,22 @@ remain the fallback for clients that do not implement the extension.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
+import threading
+import time
 from collections.abc import Callable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 
 from mcp.extensions.skills.catalog import SkillCatalog
 from mcp.extensions.skills.server import Skills
 
+from .skills_catalog import SKILLS_FETCH_WORKERS
+
 _FRONTMATTER_RE = re.compile(r"\A---\r?\n.*?\r?\n---[ \t]*(?:\r?\n|\Z)", re.DOTALL)
+
+CATALOG_CACHE_TTL = 600.0  # seconds; repeated skills/list, skills/get and resource reads stay instant
 
 
 def _skill_body(raw: str) -> str:
@@ -49,22 +57,47 @@ def build_catalog(
     registry: Mapping[str, str],
     loader: Callable[[str], tuple[str | None, bool]],
 ) -> SkillCatalog:
-    """One skill per registry entry whose content is currently available."""
+    """One skill per registry entry whose content is currently available.
+
+    Loads skills concurrently so a cold catalog costs one round-trip of GitHub
+    latency instead of one per skill.
+    """
+    names = list(registry)
+    if not names:
+        return SkillCatalog({})
+    workers = min(SKILLS_FETCH_WORKERS, len(names))
+    if workers == 1:
+        loaded = [loader(names[0])]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            loaded = list(pool.map(loader, names))
     files: dict[str, str] = {}
-    for name, description in registry.items():
-        raw, _fetch_ok = loader(name)
+    for name, (raw, _fetch_ok) in zip(names, loaded):
         if raw is not None:
-            files[f"{name}/SKILL.md"] = conformant_skill_md(name, description, raw)
+            files[f"{name}/SKILL.md"] = conformant_skill_md(name, registry[name], raw)
     return SkillCatalog(files)
 
 
 def build_skills_extension(
     registry: Mapping[str, str],
     loader: Callable[[str], tuple[str | None, bool]],
+    ttl: float = CATALOG_CACHE_TTL,
 ) -> Skills:
-    """The Skills extension provider, reading the registry on every request."""
+    """The Skills extension provider, with a TTL-cached, concurrently built catalog."""
+    lock = threading.Lock()
+    state: dict[str, object] = {"catalog": None, "expires": 0.0}
 
     async def _get_catalog(_ctx) -> SkillCatalog:
-        return build_catalog(registry, loader)
+        cached = state["catalog"]
+        if cached is not None and time.monotonic() < state["expires"]:
+            return cached
+        with lock:
+            cached = state["catalog"]
+            if cached is not None and time.monotonic() < state["expires"]:
+                return cached
+            catalog = await asyncio.to_thread(build_catalog, registry, loader)
+            state["catalog"] = catalog
+            state["expires"] = time.monotonic() + ttl
+            return catalog
 
     return Skills(get_catalog=_get_catalog)

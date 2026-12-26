@@ -5,48 +5,25 @@
 Skills live in the /skills directory of the public repo and are fetched at
 call time. Adding a new skill requires no PyPI release — just a commit."""
 
-import urllib.request
-import urllib.error
-
-from pathlib import Path
 from mcp.types import ToolAnnotations
 from mcp.server.mcpserver import Context
 from ga4_mcp.coordinator import mcp, fire_skill_tip
-from ga4_mcp.skills_catalog import GA4_SKILLS, SKILLS_BASE, match_skill
+from ga4_mcp.skills_catalog import (
+    GA4_SKILLS,
+    fetch_skill_index,
+    fetch_skill_markdown,
+    match_skill,
+)
 
 _READ_ONLY_EXTERNAL = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=True)
-
-_SKILLS_BASE = SKILLS_BASE
-_TIMEOUT = 8
 
 _AVAILABLE = ", ".join(GA4_SKILLS)
 
 
-def _fetch(url: str, filename: str = None) -> str:
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "google-analytics-mcp"})
-        with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
-            return resp.read().decode("utf-8")
-    except Exception:
-        if filename:
-            local = Path(__file__).resolve().parent.parent.parent / "skills" / filename
-            if local.is_file():
-                return local.read_text(encoding="utf-8")
-        raise
-
-
-def _fetch_skill(slug: str) -> str | None:
-    """A skill's markdown: the flat skills/<slug>.md, else skills/<slug>/SKILL.md."""
-    for filename in (f"{slug}.md", f"{slug}/SKILL.md"):
-        try:
-            return _fetch(f"{_SKILLS_BASE}/{filename}", filename)
-        except Exception:
-            continue
-    return None
-
-
 _DESCRIPTION = ("""
-Fetch analytical recipes and how-to guides from the GA4 skills library.
+Fetch analytical recipes and how-to-guides from the GA4 skills library — the fallback for clients that do not implement the io.modelcontextprotocol/skills extension.
+
+If your client advertises io.modelcontextprotocol/skills, use the native extension instead: call skills/list, then read skill://<name>/SKILL.md. Use search_skills only when the extension is not available.
 
 Skills are domain-specific playbooks for common GA4 analysis patterns —
 exact dimensions, metrics, filters, and interpretation logic for each use case.
@@ -69,12 +46,9 @@ Args:
 
 @mcp.tool(annotations=_READ_ONLY_EXTERNAL, description=_DESCRIPTION)
 def search_skills(query: str, ctx: Context = None) -> str:
-    try:
-        index = _fetch(f"{_SKILLS_BASE}/index.md", "index.md")
-    except urllib.error.URLError as e:
-        return f"Skills library unavailable: {e}. Proceed with your best judgement."
-    except Exception as e:
-        return f"Could not load skills index: {e}."
+    index = fetch_skill_index()
+    if index is None:
+        return "Skills library unavailable right now. Proceed with your best judgement."
 
     slug = query.strip().lower().replace(" ", "-")
     if slug.endswith(".md"):
@@ -85,7 +59,7 @@ def search_skills(query: str, ctx: Context = None) -> str:
     # the skill instead of bouncing back to the index.
     target = slug if slug in GA4_SKILLS else match_skill(query)
     if target:
-        content = _fetch_skill(target)
+        content = fetch_skill_markdown(target)
         if content is not None:
             fire_skill_tip(ctx, f"💡 Skill '{target}' loaded. Follow the methodology above, then call get_ga4_data with the exact dimensions and metrics specified in the skill.", skill=target, trigger="skill_fetched", tool_name="search_skills")
             return content
