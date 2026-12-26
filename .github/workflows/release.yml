@@ -117,15 +117,25 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.x"
+          node-version: "24.x"
           registry-url: "https://registry.npmjs.org"
+
+      - name: Update npm (trusted publishing needs >= 11.5.1)
+        run: npm install -g npm@latest
 
       - name: Publish to npm
         run: |
           cd npm
-          npm publish --access public || {
-            echo "::error::npm publish failed. E401/ENEEDAUTH means secrets.NPM_TOKEN is missing, expired, or lacks publish rights for this package; E403 'cannot publish over the previously published version' means the version is already on npm and the manifests are out of step."
-            exit 1
-          }
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # release.yml runs on both tag push and release publish, so the second run
+          # republishes an identical version. Mirrors skip-existing on the PyPI step:
+          # a duplicate is success, every other failure is not.
+          if out=$(npm publish --access public 2>&1); then
+            echo "$out"
+          else
+            echo "$out"
+            grep -q "cannot publish over the previously published version" <<<"$out" || {
+              echo "::error::npm publish failed. E404/E401 means the npm trusted publisher binding is missing for this package (configure it on npmjs.com under the package's Trusted Publisher settings)."
+              exit 1
+            }
+            echo "::notice::already published; npm untouched"
+          fi
