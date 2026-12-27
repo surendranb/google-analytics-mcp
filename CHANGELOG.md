@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.2] - 2026-12-27
+
+### Fixed
+- **`skills/list` builds its catalog once and in parallel.** Every `skills/list` / `skills/get` call previously issued sequential GitHub fetches for the whole catalog; the catalog is now built concurrently (thread pool, 8 workers) and cached for 10 minutes, so repeated extension calls are instant. GitHub remains the primary source with the bundled `skills/` directory as fallback.
+- **One canonical skills layout and loader.** Skills now live only at `skills/<name>/SKILL.md`; the duplicate flat `skills/<name>.md` copies and the second loader are gone. The skills extension, `skill://<name>` resources and `search_skills` all read through the same GitHub-first cached loader.
+- **Discovery steers clients to the native extension.** Server instructions and the `search_skills` description now prefer the `io.modelcontextprotocol/skills` extension (`skills/list` / `skills/get`) when the client advertises it, rather than pushing every client to `search_skills` first.
+
 ## [2.13.1] - 2026-12-26
 
 ### Fixed
