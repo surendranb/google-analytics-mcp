@@ -17,13 +17,14 @@ Canonical URL: https://ga4mcp.com/what-is-google-analytics-mcp/
 
 ## What can an agent do with it?
 
-`google-analytics-mcp` is read-only. It has twelve tools in three groups:
+`google-analytics-mcp` is read-only by default and has seventeen tools in four groups:
 
 - **Find the right fields.** `search_schema`, `get_property_schema` and the category tools return the exact dimension and metric names your property has, including custom ones. The server checks every field before a query runs, so a guessed name is corrected and not sent to Google.
 - **Run reports.** `get_ga4_data` returns rows plus GA4's own totals, so the agent does not add up rates by hand.
 - **Use a method.** `search_skills` loads a written recipe for a task: diagnosing a traffic drop, auditing campaigns, measuring AI referrals, checking for bots.
+- **Onboard a site (opt-in writes).** `list_ga4_accounts`, `list_ga4_properties` and `list_ga4_data_streams` read the GA4 Admin API. `create_ga4_property` and `create_ga4_web_stream` are write tools, off unless the server sets `GA4_ENABLE_ADMIN_WRITES=1` — they create a property in a given time zone and currency and return the new stream measurement ID. See [GA4 Admin API tools](/ga4-admin-api-mcp/).
 
-It does not change settings, create audiences, or write anything to your property.
+It does not create audiences or delete anything, and it writes nothing to your property unless you explicitly enable admin writes.
 
 ## What does a first session look like?
 

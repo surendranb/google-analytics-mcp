@@ -1,5 +1,5 @@
 # GA4 MCP Server — full text
-Version 2.12.6, updated 2026-12-25. https://ga4mcp.com
+Version 2.14.0, updated 2027-01-01. https://ga4mcp.com
 
 
 
@@ -645,6 +645,49 @@ An old `GOOGLE_APPLICATION_CREDENTIALS` environment variable overrides your refr
 
 ### How often do `gcloud` ADC user tokens expire?
 Google Workspace admins typically enforce reauthentication every `24 hours` to `14 days`, which breaks background automation unless you switch to a GCP Service Account JSON key.
+
+
+
+# GA4 Admin API MCP Tools: Create Property & Measurement ID
+URL: https://ga4mcp.com/ga4-admin-api-mcp/
+
+
+# GA4 Admin API Tools: Onboard a New Site from an Agent
+
+The server exposes the GA4 Admin API (v1beta) as MCP tools. An agent can list what the service account can see, then create a property and a Web data stream and return the `G-` measurement ID — no manual clicks in the GA4 Admin UI.
+
+## The tools
+
+| Tool | Type | What it does |
+|---|---|---|
+| `list_ga4_accounts` | read | Every GA4 account the credentials can access (`accounts.list`). |
+| `list_ga4_properties` | read | Properties for one account or across all visible accounts (`properties.list`). |
+| `list_ga4_data_streams` | read | A property's data streams, including each web stream's measurement ID (`dataStreams.list`). |
+| `create_ga4_property` | **write** | Creates a property under an account in an IANA time zone and ISO 4217 currency (`properties.create`). |
+| `create_ga4_web_stream` | **write** | Creates a Web data stream and returns the `G-...` measurement ID (`dataStreams.create`). |
+
+Read tools need Google credentials only — not `GA4_PROPERTY_ID`. Write tools refuse until the server env sets `GA4_ENABLE_ADMIN_WRITES=1`, so read-only installs stay read-only.
+
+## Onboarding workflow
+
+1. `list_ga4_accounts` → pick the account that owns the site (e.g. `186357973`).
+2. `list_ga4_properties(account_id="186357973")` → confirm the property does not exist yet.
+3. `create_ga4_property(account_id="186357973", display_name="example.com - Web", time_zone="Asia/Kolkata", currency_code="INR")` → returns the numeric `property_id`.
+4. `create_ga4_web_stream(property_id="...", display_name="example.com - Web", default_uri="https://example.com")` → returns `measurement_id` (`G-XXXXXXXXXX`).
+5. `list_ga4_data_streams(property_id="...")` → verify the stream.
+6. Put the `G-` measurement ID in the site's gtag snippet, and set `GA4_PROPERTY_ID` to the numeric property ID for reporting.
+
+## Permissions
+
+Listing accounts and properties requires access to them (Viewer is enough to read). **Creating** a property or stream requires the **Editor** role on the GA4 account. A 403 from the tool names the service-account email and where to grant the role:
+
+> analytics.google.com → Admin → Account Access Management → add the service account as Editor.
+
+The same agent — before enabling writes — can inventory accounts, properties and measurement IDs read-only. The full playbook is in the `ga4-property-onboarding` skill (`search_skills("ga4-property-onboarding")`).
+
+## Property ID vs measurement ID
+
+`create_ga4_property` returns a numeric **property ID** (`123456789`) — that is what `GA4_PROPERTY_ID` and the Data API use. `create_ga4_web_stream` returns a **measurement ID** (`G-XXXXXXXXXX`) — that is the tag ID for the site's gtag snippet, never a property ID.
 
 
 
@@ -4344,13 +4387,13 @@ URL: https://ga4mcp.com/
 <section class="hero">
 <div class="hero__grid">
 <div>
-<p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only</p>
+<p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only by default</p>
 <h1>Ask GA4 a question. Get the answer an analyst would give.</h1>
-<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Twelve tools, twenty analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
+<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Seventeen tools, twenty-six analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
 <div class="hero__cta">
 <a class="btn btn--primary" href="/setup/">Install in one line</a>
 <a class="btn btn--ghost" href="/google-analytics-ai-prompts/">35 AI Prompts</a>
-<a class="btn btn--ghost" href="/skills/">16 Skills</a>
+<a class="btn btn--ghost" href="/skills/">26 Skills</a>
 </div>
 </div>
 <div class="card">
@@ -4362,10 +4405,10 @@ URL: https://ga4mcp.com/
 </section>
 
 <div class="stats">
-<div class="stat"><div class="stat__n">12</div><div class="stat__l">tools</div></div>
-<div class="stat"><div class="stat__n">16</div><div class="stat__l">analytical skills</div></div>
+<div class="stat"><div class="stat__n">17</div><div class="stat__l">tools</div></div>
+<div class="stat"><div class="stat__n">26</div><div class="stat__l">analytical skills</div></div>
 <div class="stat"><div class="stat__n">17</div><div class="stat__l">client guides</div></div>
-<div class="stat"><div class="stat__n">0</div><div class="stat__l">writes to your property</div></div>
+<div class="stat"><div class="stat__n">0</div><div class="stat__l">writes unless GA4_ENABLE_ADMIN_WRITES=1</div></div>
 </div>
 
 <section class="section">
@@ -4383,7 +4426,7 @@ URL: https://ga4mcp.com/
 <p class="section__sub">Three mechanisms, all of them inside the tool call. Nothing here depends on the model behaving well.</p>
 <div class="grid3">
 <div class="feat"><h3>Schema check before the query</h3><p><code>get_ga4_data</code> validates every dimension and metric name against your live property. A wrong name comes back with the reason and the correct spelling, not a 400 and a retry loop.</p></div>
-<div class="feat"><h3>Skills loaded on demand</h3><p>Sixteen recipes ship in the package — traffic diagnosis, ecommerce, attribution scope, AI referral split. The agent loads one before it analyzes, so the method is fixed instead of improvised.</p></div>
+<div class="feat"><h3>Skills loaded on demand</h3><p>Twenty-six recipes ship in the package — traffic diagnosis, ecommerce, attribution scope, AI referral split. The agent loads one before it analyzes, so the method is fixed instead of improvised.</p></div>
 <div class="feat"><h3>Totals computed by GA4</h3><p>Every multi-row pull returns a <code>totals</code> block that GA4 computed server-side. The model reads the period figure instead of adding up rows and drifting.</p></div>
 </div>
 </section>
@@ -4414,7 +4457,7 @@ URL: https://ga4mcp.com/
 <div>
 <h4>This server</h4>
 <ul>
-<li>Reporting and metadata, with the analysis layer attached: 20 skills, schema validation, GA4-computed totals, row guard.</li>
+<li>Reporting and metadata, with the analysis layer attached: 26 skills, schema validation, GA4-computed totals, row guard.</li>
 <li>Local stdio over your own credentials. Nothing leaves your machine except GA4 API calls.</li>
 <li>MIT, one maintainer, and a fix path for the three errors that actually stop people.</li>
 <li>Best choice when the agent has to reason about the numbers, not just fetch them.</li>
@@ -4451,7 +4494,7 @@ URL: https://ga4mcp.com/
 </section>
 
 <section class="section">
-<h2 class="section__h">Twenty skills, loaded only when needed</h2>
+<h2 class="section__h">Twenty-six skills, loaded only when needed</h2>
 <p class="section__sub">Each one is a short playbook with the exact dimensions, metrics and interpretation rules for one job. The agent calls <code>search_skills</code>, gets one back, and follows it.</p>
 <div class="tw"><table><thead><tr><th>Skill</th><th>What it settles</th></tr></thead><tbody>
 <tr><td><a href="/skills/traffic-diagnosis/">Traffic diagnosis</a></td><td>Whether a change is real, and which channel moved first</td></tr>
@@ -4460,7 +4503,7 @@ URL: https://ga4mcp.com/
 <tr><td><a href="/skills/ai-referral-analysis/">AI referrals</a></td><td>Splitting ChatGPT, Claude, Perplexity and Gemini traffic from organic</td></tr>
 <tr><td><a href="/skills/attribution-scope/">Attribution scope</a></td><td>Why session, event and user numbers never match</td></tr>
 <tr><td><a href="/skills/common-metric-names/">Metric names</a></td><td>The GA4 name for the UA name the model guessed</td></tr>
-<tr><td><a href="/skills/">All twenty</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
+<tr><td><a href="/skills/">All twenty-six</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
 </tbody></table></div>
 </section>
 
@@ -5095,6 +5138,20 @@ Then omit `GOOGLE_APPLICATION_CREDENTIALS`. The server picks up application defa
 
 > **Tip:** the property ID is numeric and has no prefix. If yours starts with `G-`, you have the measurement ID, and every query will fail with a permissions error that has nothing to do with permissions.
 
+## Optional: enable GA4 Admin API writes
+
+The server ships read-only. If you want an agent to onboard new sites — create a GA4 property and a Web data stream and hand back the measurement ID — add `GA4_ENABLE_ADMIN_WRITES=1` to the same server `env` block:
+
+```json
+"env": {
+  "GA4_PROPERTY_ID": "123456789",
+  "GOOGLE_APPLICATION_CREDENTIALS": "/absolute/path/to/service-account.json",
+  "GA4_ENABLE_ADMIN_WRITES": "1"
+}
+```
+
+Read tools (`list_ga4_accounts`, `list_ga4_properties`, `list_ga4_data_streams`) work without the flag and without `GA4_PROPERTY_ID`; only the two create tools are gated. Creating resources needs the **Editor** role on the GA4 account, not Viewer. See [GA4 Admin API tools](/ga4-admin-api-mcp/).
+
 ## When credentials are rejected
 
 A `401 invalid authentication` is not a missing file. The file was read, sent to Google, and refused. Three causes, in order of frequency:
@@ -5586,13 +5643,14 @@ URL: https://ga4mcp.com/what-is-google-analytics-mcp/
 
 ## What can an agent do with it?
 
-`google-analytics-mcp` is read-only. It has twelve tools in three groups:
+`google-analytics-mcp` is read-only by default and has seventeen tools in four groups:
 
 - **Find the right fields.** `search_schema`, `get_property_schema` and the category tools return the exact dimension and metric names your property has, including custom ones. The server checks every field before a query runs, so a guessed name is corrected and not sent to Google.
 - **Run reports.** `get_ga4_data` returns rows plus GA4's own totals, so the agent does not add up rates by hand.
 - **Use a method.** `search_skills` loads a written recipe for a task: diagnosing a traffic drop, auditing campaigns, measuring AI referrals, checking for bots.
+- **Onboard a site (opt-in writes).** `list_ga4_accounts`, `list_ga4_properties` and `list_ga4_data_streams` read the GA4 Admin API. `create_ga4_property` and `create_ga4_web_stream` are write tools, off unless the server sets `GA4_ENABLE_ADMIN_WRITES=1` — they create a property in a given time zone and currency and return the new stream measurement ID. See [GA4 Admin API tools](/ga4-admin-api-mcp/).
 
-It does not change settings, create audiences, or write anything to your property.
+It does not create audiences or delete anything, and it writes nothing to your property unless you explicitly enable admin writes.
 
 ## What does a first session look like?
 
@@ -6858,6 +6916,66 @@ When querying GA4 through an agent, keep requests within Google's structural lim
 
 
 
+# GA4 Property Onboarding (Admin API) (skill: ga4-property-onboarding)
+URL: https://ga4mcp.com/skills/ga4-property-onboarding/
+
+Use this skill to take a new site from "no GA4 property" to "measurement ID ready
+for the gtag snippet" using the server's GA4 Admin API tools.
+
+## Before you start
+
+- **Listing needs no gate.** `list_ga4_accounts`, `list_ga4_properties` and
+  `list_ga4_data_streams` work with the server's Google credentials alone (no
+  `GA4_PROPERTY_ID` required).
+- **Creating is a write.** `create_ga4_property` and `create_ga4_web_stream` are
+  refused unless the server was started with `GA4_ENABLE_ADMIN_WRITES=1`. Read
+  the error the server returns: it names the env var to set and the restart that
+  applies it. Do not retry the write in a loop.
+- **IAM**: the service account (or user) needs the **Editor** role on the GA4
+  *account* to create properties and streams. Viewer only reads. A 403 names the
+  grantee and where to grant the role — relay that to the user.
+
+## Workflow
+
+1. **Find the account** — call `list_ga4_accounts` and pick the account that
+   owns the new site (matches the company's GA4 account name).
+2. **Confirm it does not exist yet** — call `list_ga4_properties(account_id=...)`
+   so you do not create a duplicate. If a property already exists, reuse its
+   `property_id` and skip to step 4.
+3. **Create the property** — call
+   `create_ga4_property(account_id, display_name, time_zone, currency_code)`.
+   - `time_zone` is an IANA zone matching where the business reports from, e.g.
+     `Asia/Kolkata`, `America/New_York`, `Europe/London`, `UTC`.
+   - `currency_code` is a 3-letter ISO 4217 code, e.g. `INR`, `USD`, `EUR`.
+   - Ask the user for time zone and currency when it is not obvious: reports are
+     bucketed by day in the property time zone, and all revenue is in the
+     property currency.
+4. **Create a Web data stream** — call
+   `create_ga4_web_stream(property_id, display_name, default_uri)` with the site's
+   primary URL (e.g. `https://example.com`). The response carries
+   `measurement_id` (`G-XXXXXXXXXX`) — that is the tag ID for the site's gtag
+   snippet (`gtag('config', 'G-XXXXXXXXXX')`).
+5. **Verify** — call `list_ga4_data_streams(property_id)` to confirm the stream
+   and measurement ID.
+
+## What NOT to confuse
+
+- **Property ID** (numeric, e.g. `123456789`) is what `GA4_PROPERTY_ID` and the
+  Data API use. **Measurement ID** (`G-...`) is the tagging ID only — never pass
+  it as a property ID.
+- A brand-new property has no historical data; the Data API returns empty rows
+  until the measurement ID is deployed on the site and events arrive. Realtime
+  numbers are not available through the Data API.
+
+## After onboarding
+
+Point the site's tag at the returned measurement ID (gtag.js or GTM Google tag),
+then configure this MCP server's `GA4_PROPERTY_ID` to the new property ID so
+`get_ga4_data` and schema tools target it. Give the user a handoff with:
+property name, property ID, account ID, measurement ID, time zone and currency.
+
+
+
 # GCP Service Account Setup for GA4 Data API (skill: gcp-setup)
 URL: https://ga4mcp.com/skills/gcp-setup/
 
@@ -7109,8 +7227,522 @@ limit: 20
 
 
 
+# Monitor GA4 Key Events and Conversions (skill: key-events-monitoring)
+URL: https://ga4mcp.com/skills/key-events-monitoring/
+
+**`keyEvents` counts events marked as key events; `eventCount` counts every event. Use the first when the human says "conversions", and the second when they want raw event volume.** GA4 renamed "conversions" to "key events" in 2024 — the UI label and the API metric name both moved, so older names in your training data (`conversions`, `sessionConversionRate`, `userConversionRate`) fail. This skill works with `google-analytics-mcp` and Google's official `analytics-mcp`.
+
+## When to use
+- "How many conversions / key events / leads / signups did we get?"
+- "Is `purchase` still a key event after the re-tagging?"
+- "Which events are key events in this property?"
+- "Are purchases missing a transaction ID or firing twice?"
+
+## Field reference
+
+| What you want | API field | Notes |
+|---|---|---|
+| Key event count | `keyEvents` | Event-scoped metric. Only events marked as key events. |
+| All event volume | `eventCount` | Event-scoped metric. Every event. |
+| Is this event a key event? | `isKeyEvent` | Dimension, `true` / `false`. Pair with `eventName`. |
+| Key-event rate per session | `sessionKeyEventRate` | Session-scoped metric. Was `sessionConversionRate`. |
+| Key-event rate per user | `userKeyEventRate` | User-scoped metric. Was `userConversionRate`. |
+| Sessions that had a key event | `sessions`, `engagedSessions` | Session-scoped, safe with channel dimensions. |
+| Purchases | `ecommercePurchases`, `transactions`, `purchaseRevenue` | Ecommerce, for revenue reporting (see `ecommerce-analysis`). |
+
+### The 2024 rename
+| Old name (invalid) | Current name |
+|---|---|
+| `conversions` | `keyEvents` |
+| `sessionConversionRate` | `sessionKeyEventRate` |
+| `userConversionRate` | `userKeyEventRate` |
+| `conversionRate` | `keyEventRate` (or `sessionKeyEventRate` for per-session) |
+
+Confirm the exact names in THIS property with `search_schema("key")` before the first query.
+
+## Scope rule that breaks most key-event queries
+
+`keyEvents` is event-scoped. Pair it with event-scoped or universal dimensions (`date`, `eventName`, `hostName`, `deviceCategory`, `country`, `pagePath`). Pairing it with a session-scoped dimension such as `sessionDefaultChannelGroup` or `sessionSource` returns a 400:
+
+```text
+Please remove keyEvents to make the request compatible
+```
+
+To break key events down by channel, use the session-scoped rate instead and estimate:
+
+```json
+{
+  "dimensions": ["sessionDefaultChannelGroup"],
+  "metrics": ["sessions", "sessionKeyEventRate"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+`sessions × sessionKeyEventRate` approximates key events per channel. For exact counts, stay at event scope (by `date`, `eventName`, or `country`).
+
+## Recipe 1 — Which events are key events right now?
+
+```json
+{
+  "dimensions": ["eventName", "isKeyEvent"],
+  "metrics": ["eventCount"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "limit": 500
+}
+```
+
+Rows with `isKeyEvent = true` are the key events observed in this window. An event must be sent at least once to appear — a key event that never fires will not show here even if it is configured in Admin. Confirm the configuration in GA4 Admin → Key events.
+
+## Recipe 2 — Key-event count by day
+
+```json
+{
+  "dimensions": ["date"],
+  "metrics": ["keyEvents", "eventCount"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+Read the period figure from `totals` in the response — do not sum the daily rows yourself. `keyEvents` should never exceed `eventCount` for the same date. A day with `keyEvents = 0` while `eventCount > 0` means no key event fired (a tag break), not "zero conversions".
+
+## Recipe 3 — Key events by event name and country / device
+
+```json
+{
+  "dimensions": ["eventName", "country"],
+  "metrics": ["keyEvents"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "dimension_filter": {"filter": {"fieldName": "eventName", "stringFilter": {"matchType": "EXACT", "value": "generate_lead"}}}
+}
+```
+
+Use the same shape with `deviceCategory` or `hostName` — all universally compatible. This is the safe way to segment key events: event-scoped or universal dimensions only.
+
+## Recipe 4 — Did a new key event fire after re-tagging?
+
+Run Recipe 1 before and after the release. After the release, check daily arrival of the new event name:
+
+```json
+{
+  "dimensions": ["date", "eventName"],
+  "metrics": ["eventCount", "keyEvents"],
+  "date_range_start": "7daysAgo",
+  "date_range_end": "yesterday",
+  "dimension_filter": {"filter": {"fieldName": "eventName", "stringFilter": {"matchType": "EXACT", "value": "signup_complete"}}}
+}
+```
+
+A release day followed by a step up in `eventCount` for the new name and a step down in the old name is the expected migration shape. If the new name appears in `eventName` but its `isKeyEvent` is false, the event is firing but not marked as a key event in Admin.
+
+## Recipe 5 — Transaction-ID completeness and duplicates
+
+```json
+{
+  "dimensions": ["date", "transactionId"],
+  "metrics": ["transactions", "purchaseRevenue"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "limit": 1000
+}
+```
+
+- A `transactionId` counted more than once is a purchase firing twice (usually a reloaded confirmation page) — revenue is overstated.
+- A `(not set)` row holding a large share of transactions means the purchase event is sent without a transaction ID; deduplication and revenue reconciliation are impossible until fixed.
+- Compare `transactions` here with `keyEvents` for `eventName = purchase` in Recipe 2; a gap means purchases counted as events but not recorded as transactions.
+
+## What not to do
+- Do not use `conversions` — it does not exist in the current API.
+- Do not add `keyEvents` to a query with `sessionSource`, `sessionMedium`, `sessionDefaultChannelGroup` or other session dimensions; use `sessionKeyEventRate` with `sessions`.
+- Do not sum daily rows when the payload has `totals`.
+- Do not call a day with a missing key event "zero conversions" before checking `eventCount` for the same day — the tag may simply not have fired.
+
+## Three prompts to ask your AI agent
+
+```text
+1. "List every eventName in this property with eventCount and whether it is a key event, for the last 28 days."
+
+2. "Show daily keyEvents and eventCount for the last 28 days and flag any day where eventCount is normal but keyEvents is zero."
+
+3. "Check purchase transaction IDs for the last 28 days: how many are missing (not set), and which transactionId values appear more than once with the revenue they overstate?"
+```
+
+
+
+# New vs Returning Segmentation in GA4 (skill: new-vs-returning-segmentation)
+URL: https://ga4mcp.com/skills/new-vs-returning-segmentation/
+
+**GA4's `newVsReturning` dimension is convenient but restricted: it is user-scoped, its values are `new` and `returning`, and it refuses most metric and date combinations with a 400.** This skill gives the queries that work, the order-of-magnitude approximations that survive the API's limits, and where `firstUser` dimensions and cohorts are the right tool instead. It works with `google-analytics-mcp` and Google's official `analytics-mcp`.
+
+## When to use
+- "How many of this week's users are new vs returning?"
+- "Are returning users more engaged than new users?"
+- "Is growth coming from new or repeat visits?"
+- "Show new vs returning by weekday"
+
+## The dimension and what it allows
+
+| Field | Values | Notes |
+|---|---|---|
+| `newVsReturning` | `new`, `returning` | User-scoped audience dimension. A user is `new` only on the date of their first visit, `returning` on every later visit. |
+| `newUsers` | count | Users whose first visit was in the window. Compatible with `date` and most dimensions. |
+| `totalUsers` | count | All distinct users in the window. |
+| `activeUsers` | count | Distinct users with an engaged session, first visit or key event. |
+| `firstUserSource`, `firstUserMedium`, `firstUserDefaultChannelGroup`, `firstUserCampaignName` | text | How the user FIRST arrived (acquisition), not how they arrived this session. |
+| `sessionSource`, `sessionMedium` | text | How THIS visit arrived. |
+
+`newVsReturning` works with the basic user/session metrics (`activeUsers`, `sessions`, `engagedSessions`, `engagementRate`). It commonly fails with event-scoped metrics (`eventCount`, `keyEvents`), `newUsers`, and `date` — GA4 answers with "the request's dimensions & metrics are incompatible". When that happens, use one of the recipes below.
+
+## Recipe 1 — Split a period by new vs returning
+
+```json
+{
+  "dimensions": ["newVsReturning"],
+  "metrics": ["activeUsers", "sessions", "engagedSessions", "engagementRate"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+This is the one combination `newVsReturning` reliably accepts. The two rows sum to the period's users and sessions. `engagementRate` tells you whether returning visitors are more or less engaged than new ones.
+
+If this query returns an incompatibility error on your property (some properties restrict the dimension further), fall back to Recipe 2.
+
+## Recipe 2 — The approximation that always works
+
+Do not add `date` to a `newVsReturning` query. Pull daily new and active users instead and derive returning:
+
+```json
+{
+  "dimensions": ["date"],
+  "metrics": ["newUsers", "activeUsers"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+`returning ≈ activeUsers − newUsers` **for the same day**. Read it as a direction, not an exact count: a user who first visited today and came back later the same day is counted once in `activeUsers` and once in `newUsers`, which is correct, but the definition of `activeUsers` differs slightly from `newVsReturning`. Say in the answer that the split is approximate.
+
+For a period total, use `totals` rather than summing daily rows; summing daily `newUsers` double-counts nobody (a user is new on one day only), but summing `activeUsers` does.
+
+## Recipe 3 — Weekday pattern of new vs returning
+
+Combine Recipe 2 with a weekday read-out: pull 8–12 weeks of daily `newUsers` and `activeUsers`, then average by day of week (Monday … Sunday) instead of comparing raw days. Traffic on Mondays differs substantially from Saturdays, so a weekday average is the only fair baseline for "is this week normal?".
+
+## Recipe 4 — Segment by acquisition source (first-touch, not last-touch)
+
+To answer "which channels bring new users", use `firstUser` dimensions — they describe the user's first arrival and pair with user metrics only:
+
+```json
+{
+  "dimensions": ["firstUserDefaultChannelGroup"],
+  "metrics": ["totalUsers", "newUsers"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+Do not pair `firstUserSource` / `firstUserMedium` with `sessions` — that is a 400 (`firstUserSource` with `sessions` is the most common attribution error). If you need sessions per channel this period, use `sessionDefaultChannelGroup` with `sessions` (see `channel-acquisition`).
+
+For "how did this user arrive this visit", use `sessionSource` / `sessionMedium` with `sessions` instead.
+
+## Cohorts and retention
+
+The GA4 Data API does not expose cohort or retention reports (`ga4-limitations`). This MCP cannot pull "users who returned in week 4". What you can do:
+- Approximate retention with daily `newUsers` and `activeUsers` (Recipe 2) across aligned weeks.
+- Use `firstUser*` dimensions to segment the acquisition cohort, then re-pull the same segment in the next period to see whether it is still active.
+- For true cohort tables, export to BigQuery and use the GA4 export schema, or use the GA4 UI's cohort exploration.
+
+## What not to do
+
+- Do not put `newVsReturning` with `date`, `eventName`, `eventCount` or `keyEvents`; it will 400.
+- Do not call `totalUsers − newUsers` "returning users" for a multi-week total without saying it is approximate: in a period total, a visitor who arrived in week 1 and returned in week 3 is one active user and one new user.
+- Do not use `firstUserSource` for the channel that brought this week's traffic — that is the last-touch, session-scoped view.
+
+## Three prompts to ask your AI agent
+
+```text
+1. "For the last 28 days, split active users and sessions into new vs returning, with engagement rate for each."
+
+2. "Show daily newUsers and activeUsers for the last 8 weeks, average them by weekday, and tell me whether this week is above or below the usual weekday pattern."
+
+3. "Which first-touch channel groups bring the most new users this month? Use firstUser dimensions with user metrics."
+```
+
+
+
+# GA4 Realtime and Today's Traffic (skill: realtime-and-today)
+URL: https://ga4mcp.com/skills/realtime-and-today/
+
+**This server queries the GA4 Data API, which has no realtime report. "Today" in the Data API is a partial day: it covers only the hours processed so far, in the property's reporting timezone.** Any number for today is a snapshot that will change — say so instead of comparing it to a full day. It works with `google-analytics-mcp` and Google's official `analytics-mcp`.
+
+## When to use
+- "How many visitors today?"
+- "Yesterday's pageviews"
+- "Daily report: yesterday vs the prior 7-day average"
+- "What is traffic doing right now?"
+
+## What the API can and cannot do
+
+| Ask | Answer |
+|---|---|
+| Yesterday's complete day | Yes — `date_range_end="yesterday"`. |
+| Last 7 / 28 complete days | Yes — `7daysAgo` / `28daysAgo` → `yesterday`. |
+| Today so far | Partially — `date_range_end="today"`, but only processed hours. |
+| Right now / last 30 minutes | No. The Data API has no realtime endpoint. GA4's Realtime report (last 30 minutes) is only in the GA4 UI. |
+| Per-hour intraday | No hour dimension in the Data API. Daily granularity only. |
+
+If the human asks "right now", tell them the API cannot answer it, and offer today-so-far with the caveat, or point them at GA4 → Reports → Realtime.
+
+## Partial-day rules
+
+1. **Never compare `today` to a full `yesterday`.** Today has fewer hours; the drop is an artefact of the clock.
+2. **A same-time-of-day comparison is the only fair one.** Compare today-so-far to yesterday's total only when today is almost over, and state the caveat.
+3. **Data lands late.** Processing lag is typically a few hours and up to ~48 hours for some dimensions, so today's number is a lower bound.
+4. **Timezone is the property's reporting timezone**, not UTC and not your machine's. "Today" and "yesterday" resolve in the property timezone (GA4 Admin → Property settings → Reporting time zone). A property set to `America/Los_Angeles` rolls over to a new day while it is still morning in Asia.
+
+## Recipe 1 — Today's traffic so far
+
+```json
+{
+  "dimensions": [],
+  "metrics": ["sessions", "totalUsers", "screenPageViews", "eventCount"],
+  "date_range_start": "today",
+  "date_range_end": "today"
+}
+```
+
+Label the answer "today so far (through <property timezone>, partial day)". It is not comparable to a full day.
+
+## Recipe 2 — Yesterday's totals
+
+```json
+{
+  "dimensions": [],
+  "metrics": ["sessions", "totalUsers", "newUsers", "screenPageViews"],
+  "date_range_start": "yesterday",
+  "date_range_end": "yesterday"
+}
+```
+
+With no dimensions GA4 returns one aggregate row. For a split by page, add `dimensions: ["pagePath"]` and a `limit`.
+
+## Recipe 3 — Daily report: yesterday vs the prior 7-day average
+
+```json
+{
+  "dimensions": ["date"],
+  "metrics": ["sessions", "totalUsers", "newUsers", "screenPageViews"],
+  "date_range_start": "8daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+The last row is yesterday; average the seven rows before it. Report the percent difference and name yesterday's weekday — weekend traffic is usually lower, so a Monday compared to a seven-day average including weekends will look high.
+
+For "this week so far vs the same weekdays last week", stop at `yesterday` and pull two equal windows (see `traffic-overview-recipes`).
+
+## Recipe 4 — Today's top pages so far
+
+```json
+{
+  "dimensions": ["pagePath"],
+  "metrics": ["screenPageViews", "sessions"],
+  "date_range_start": "today",
+  "date_range_end": "today",
+  "limit": 20
+}
+```
+
+Again a partial day: the ranking is indicative, not final. For a stable "top pages" answer use `yesterday` or `28daysAgo → yesterday`.
+
+## Scope and host filters
+
+`totalUsers`, `sessions`, `screenPageViews` and `eventCount` are safe with `date`, `pagePath`, `hostName`, `deviceCategory`, `country`. Add a `hostName` filter to drop staging and `(not set)` hosts (see `traffic-overview-recipes`). Avoid `sessionSource` + `eventCount` or `eventName` + `sessions` — those 400.
+
+## Check before you answer
+
+- Did you end the window at `yesterday` for a complete day?
+- Did you state the property timezone when the answer says "today" or "yesterday"?
+- Did you label a `today` figure as partial?
+- Did you read `totals` for the period figure rather than summing rows?
+
+## FAQ
+
+### Can this MCP pull realtime data?
+No. The GA4 Data API is the reporting API and has no realtime report. The Realtime report (last 30 minutes) is a separate GA4 UI feature.
+
+### Why is today's number so low?
+Because it is a partial day and processing lags. The number will grow over the day and may still change after midnight in the property timezone.
+
+### Why did "yesterday" change when I pulled it twice?
+The Data API reprocesses recent days; a pull taken just after midnight in the property timezone can still be incomplete. Re-pull later in the day for a stable figure.
+
+
+
 # GA4 Service Account Setup Guide (skill: service-account-setup)
 URL: https://ga4mcp.com/skills/service-account-setup/
+
+Step-by-step playbook to authenticate the GA4 MCP server using a Google Cloud Platform (GCP) Service Account.
+
+This is the standard, enterprise-grade authentication method:
+- **Offline & Headless**: Requires no interactive browser popups or OAuth consent screens.
+- **Persistent**: Service account JSON keys never expire (unlike user OAuth tokens).
+- **Least-Privilege**: Grants read-only Viewer access exclusively to the target GA4 property.
+
+---
+
+## 1. Quick Setup via `gcloud` CLI (Fastest — 60 Seconds)
+
+If you have the `gcloud` CLI installed, run these 4 commands in your terminal:
+
+```bash
+# 1. Set your target GCP Project ID
+export GCP_PROJECT_ID="$(gcloud config get-value project)"
+
+# 2. Enable the Google Analytics Data API v1beta
+gcloud services enable analyticsdata.googleapis.com --project="$GCP_PROJECT_ID"
+
+# 3. Create a dedicated Service Account for the MCP server
+gcloud iam service-accounts create ga4-mcp-reader \
+  --display-name="GA4 MCP Reader" \
+  --description="Read-only service account for GA4 Model Context Protocol" \
+  --project="$GCP_PROJECT_ID"
+
+# 4. Generate and download the JSON key file
+mkdir -p ~/.config/ga4-mcp
+gcloud iam service-accounts keys create ~/.config/ga4-mcp/service-account.json \
+  --iam-account="ga4-mcp-reader@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
+  --project="$GCP_PROJECT_ID"
+```
+
+Your service account email will be:
+`ga4-mcp-reader@<YOUR_PROJECT_ID>.iam.gserviceaccount.com`
+
+---
+
+## 2. Manual Setup via Google Cloud Console (GUI Path)
+
+If you do not have `gcloud` CLI installed:
+
+1. **Open Google Cloud Console**:
+   Go to [console.cloud.google.com](https://console.cloud.google.com) and create or select a project.
+2. **Enable the API**:
+   Navigate to **APIs & Services** > **Library**, search for **Google Analytics Data API**, and click **Enable**.
+3. **Create Service Account**:
+   Navigate to **IAM & Admin** > **Service Accounts**, click **+ Create Service Account**.
+   - Name: `ga4-mcp-reader`
+   - Description: `Read-only GA4 MCP reader`
+   - Role: Skip GCP role assignment (GA4 permissions are managed inside Google Analytics, not GCP). Click **Done**.
+4. **Download JSON Key**:
+   Click on the newly created service account > go to the **Keys** tab > click **Add Key** > **Create new key** > select **JSON** > click **Create**.
+   Save the downloaded file to a permanent path, e.g.:
+   `~/.config/ga4-mcp/service-account.json`
+
+---
+
+## 3. Grant Viewer Access in Google Analytics
+
+> ⚠️ **CRITICAL STEP**: The service account cannot read your analytics until you explicitly add its email as a Viewer in Google Analytics.
+
+1. Open [analytics.google.com](https://analytics.google.com).
+2. Click the gear icon (**Admin**) in the bottom-left corner.
+3. Under the **Property** column, click **Property access management**.
+4. Click the blue **+** button in the top-right corner and select **Add users**.
+5. Enter the service account email (e.g. `ga4-mcp-reader@your-project.iam.gserviceaccount.com` or the `client_email` value inside your JSON key).
+6. Under Standard roles, select **Viewer** (read-only).
+7. Uncheck "Notify SDK users by email" and click **Add**.
+
+---
+
+## 4. Find Your Numeric GA4 Property ID
+
+GA4 requires the numeric **Property ID**, NOT the data stream Measurement ID:
+
+- ❌ **Wrong**: `G-ABC123XYZ` (Measurement ID — for website tracking tags, rejected by API)
+- ✔️ **Correct**: `123456789` (Numeric Property ID — for Data API queries)
+
+**Where to find it**:
+1. In Google Analytics, click **Admin** (gear icon).
+2. Under Property, click **Property details**.
+3. The numeric **Property ID** is displayed in the top right (e.g., `362847407`).
+
+---
+
+## 5. Configure Your MCP Client Harness
+
+Update your client configuration file with the absolute path to your JSON key and your numeric Property ID.
+
+### Claude Desktop
+File: `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows)
+
+```json
+{
+  "mcpServers": {
+    "google-analytics": {
+      "command": "uvx",
+      "args": ["google-analytics-mcp"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "/Users/YOUR_USER/.config/ga4-mcp/service-account.json",
+        "GA4_PROPERTY_ID": "123456789"
+      }
+    }
+  }
+}
+```
+
+### Cursor
+File: `~/.cursor/mcp.json` or `.cursor/mcp.json` in your workspace:
+
+```json
+{
+  "mcpServers": {
+    "google-analytics": {
+      "command": "uvx",
+      "args": ["google-analytics-mcp"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "/Users/YOUR_USER/.config/ga4-mcp/service-account.json",
+        "GA4_PROPERTY_ID": "123456789"
+      }
+    }
+  }
+}
+```
+
+### Claude Code CLI
+Run directly:
+```bash
+claude mcp add google-analytics -- uvx google-analytics-mcp -e GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json -e GA4_PROPERTY_ID=123456789
+```
+
+---
+
+## 6. How to Verify It Works
+
+Run this one-liner in your terminal to verify end-to-end connectivity without restarting your IDE:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account.json" \
+GA4_PROPERTY_ID="123456789" \
+uvx google-analytics-mcp
+```
+
+**Expected output**:
+```
+Starting GA4 MCP server...
+Fetching schema for property '123456789'...
+Schema loaded successfully.
+```
+
+If you see `Schema loaded successfully`, your service account is 100% operational.
+
+
+
+# GCP Service Account Setup for GA4 MCP (skill: setup)
+URL: https://ga4mcp.com/skills/setup/
 
 Step-by-step playbook to authenticate the GA4 MCP server using a Google Cloud Platform (GCP) Service Account.
 
@@ -7358,6 +7990,144 @@ Copy-paste these prompts into Claude, ChatGPT, Cursor, or Gemini CLI:
 2. Click the date selector in the top-right corner.
 3. Turn on **Compare** and select **Preceding period (match day of week)**.
 4. Review the percentage change column for `sessionDefaultChannelGroup` to spot the channel with the largest negative delta.
+
+
+
+# GA4 Traffic Overview Recipes (skill: traffic-overview-recipes)
+URL: https://ga4mcp.com/skills/traffic-overview-recipes/
+
+**The "how is traffic doing" question has one correct recipe: pick the right count (users, new users, sessions, views), scope it to your real hostname, and compare equal-length windows ending `yesterday`.** People, sessions, active users and views are not interchangeable, and GA4 will happily return whichever you name — so this skill fixes the definitions first. It works with `google-analytics-mcp` and Google's official `analytics-mcp`.
+
+## When to use
+- "How much traffic did we get this week / month?"
+- "Show me daily traffic for the last 28 days"
+- "Compare this week to last week"
+- "How many active users do we have?"
+
+## Pick the right metric
+
+| Question | Metric | What it really counts |
+|---|---|---|
+| People who visited | `totalUsers` | Distinct users with any event in the window (includes non-engaged sessions). |
+| People who engaged / triggered | `activeUsers` | Distinct users who had an engaged session, first visit or key event. |
+| First-time visitors | `newUsers` | Users whose first visit was in the window. |
+| Visits | `sessions` | Visits; one user can have several. |
+| Pageviews | `screenPageViews` | Views of app screens and web pages. |
+| Engaged visits | `engagedSessions` | Sessions with ≥10s engagement, a conversion or ≥2 pageviews. |
+| Engagement rate | `engagementRate` | Engaged sessions ÷ sessions. |
+
+Rules of thumb:
+- Report **users or sessions, never both added together**. `totalUsers` and `sessions` answer different questions.
+- `activeUsers` is the GA4 Home-card "active users" figure; the UI also shows 1-day / 7-day / 28-day active users, but the Data API returns the active users **in the requested date window**.
+- "Users" in a weekly report usually means `totalUsers`; "visitors" usually means `activeUsers`. State which one you used.
+
+## Recipe 1 — Daily traffic overview
+
+```json
+{
+  "dimensions": ["date"],
+  "metrics": ["sessions", "totalUsers", "newUsers", "engagedSessions", "screenPageViews", "engagementRate"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+Use the `totals` object in the response for the period figure. Do not sum the daily rows yourself — GA4 computes the period totals server-side, and summing users double-counts.
+
+## Recipe 2 — Scope to the production hostname
+
+A property often collects staging, preview or `(not set)` hosts whose traffic silently inflates the overview. First list what is being collected:
+
+```json
+{
+  "dimensions": ["hostName"],
+  "metrics": ["sessions", "screenPageViews"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+Then add the host filter to every overview query:
+
+```json
+{
+  "dimensions": ["date"],
+  "metrics": ["sessions", "totalUsers", "screenPageViews"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday",
+  "dimension_filter": {"filter": {"fieldName": "hostName", "stringFilter": {"matchType": "EXACT", "value": "www.example.com"}}}
+}
+```
+
+Use `CONTAINS` instead of `EXACT` when both `example.com` and `www.example.com` should count.
+
+## Recipe 3 — Week over week, or any period-over-period
+
+The Data API has no built-in comparison in one call. Run two calls with equal-length, non-overlapping windows that end on the same weekday:
+
+```json
+{
+  "dimensions": [],
+  "metrics": ["sessions", "totalUsers", "newUsers", "screenPageViews"],
+  "date_range_start": "7daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+```json
+{
+  "dimensions": [],
+  "metrics": ["sessions", "totalUsers", "newUsers", "screenPageViews"],
+  "date_range_start": "14daysAgo",
+  "date_range_end": "8daysAgo"
+}
+```
+
+- Change: `((current - prior) / prior) * 100`.
+- `7daysAgo` → `yesterday` is seven complete days; the prior window is `14daysAgo` → `8daysAgo`.
+- Never compare a partial `today` window against a full prior day.
+- Compare like with like: Monday to Monday, full weeks to full weeks. Weekend and weekday traffic differs enough to dominate a small change.
+
+## Recipe 4 — Daily report: yesterday vs the prior 7-day average
+
+```json
+{
+  "dimensions": ["date"],
+  "metrics": ["sessions", "totalUsers", "newUsers", "screenPageViews"],
+  "date_range_start": "8daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+Take the last row as yesterday and average the seven rows before it. Report the percent difference and say whether yesterday was a weekday or weekend day; aggregate `totals` for the whole window only if you need the period figure.
+
+## Recipe 5 — Breakdown by channel, device or country
+
+```json
+{
+  "dimensions": ["sessionDefaultChannelGroup"],
+  "metrics": ["sessions", "engagedSessions", "engagementRate", "totalUsers"],
+  "date_range_start": "28daysAgo",
+  "date_range_end": "yesterday"
+}
+```
+
+Swap `sessionDefaultChannelGroup` for `deviceCategory` or `country`, or add it as a second dimension (`["date", "sessionDefaultChannelGroup"]` for a daily split). For per-page traffic use `pagePath` with `screenPageViews` and `engagementRate` (see `content-performance`).
+
+## Safe combinations
+
+`date`, `hostName`, `deviceCategory`, `country`, `city`, `pagePath` are universally compatible with `sessions`, `totalUsers`, `newUsers`, `activeUsers`, `engagedSessions`, `screenPageViews`, `engagementRate`. Session-scoped dimensions (`sessionDefaultChannelGroup`, `sessionSource`, `sessionMedium`) pair with session metrics (`sessions`, `engagedSessions`, `engagementRate`, `averageSessionDuration`) and `totalUsers` — not with `eventCount`. If GA4 answers with "please add/remove … to make the request compatible", drop the metric it names rather than retrying.
+
+## FAQ
+
+### Why do users and sessions not add up?
+They count different things. One user can have many sessions. A period's `totalUsers` can be lower than the sum of its daily users because the same person visits on several days — which is why the `totals` object is the period figure.
+
+### Why is the total smaller than the sum of my daily rows?
+Because `totalUsers` is de-duplicated across the whole window. Always read `totals`.
+
+### Is this realtime?
+No. The Data API returns processed data with a lag of hours to ~48 hours for some dimensions. For "today so far" and realtime limits see the `realtime-and-today` skill.
 
 
 

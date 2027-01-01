@@ -15,24 +15,37 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 
 ## Tools (17)
 - `check_for_updates`: Check PyPI for newer versions of this MCP server and get upgrade instructions.
+- `list_ga4_accounts`: READ-ONLY: List every GA4 account the configured Google credentials can access (Admin API accounts.list).
+- `list_ga4_properties`: READ-ONLY: List the GA4 properties the configured Google credentials can see (Admin API properties.list).
+- `create_ga4_property`: WRITE — creates a NEW GA4 property under an existing account (Admin API properties.create).
+Gated: requires GA4_ENABLE_ADMIN_WRITES=1 in the server env, otherwise refuses without calling Google.
+- `create_ga4_web_stream`: WRITE — creates a NEW Web data stream on an existing property and returns its measurement ID (Admin API dataStreams.create).
+Gated: requires GA4_ENABLE_ADMIN_WRITES=1 in the server env, otherwise refuses without calling Google.
+- `list_ga4_data_streams`: READ-ONLY: List the data streams of a GA4 property, including each web stream's measurement ID (Admin API dataStreams.list).
 - `list_properties`: List all GA4 properties associated with an account.
-- `list_ga4_accounts`: READ-ONLY: List every GA4 account the credentials can access (Admin API accounts.list).
-- `list_ga4_properties`: READ-ONLY: List GA4 properties the credentials can see, optionally scoped to one account.
-- `list_ga4_data_streams`: READ-ONLY: List a property's data streams, including each web stream's measurement ID.
-- `create_ga4_property`: WRITE (gated by GA4_ENABLE_ADMIN_WRITES=1): Create a GA4 property in an IANA time zone and ISO 4217 currency.
-- `create_ga4_web_stream`: WRITE (gated by GA4_ENABLE_ADMIN_WRITES=1): Create a Web data stream and return its measurement ID.
 - `search_schema`: Search for a keyword across all dimensions and metrics for this property.
-- `get_property_schema`: Returns the complete schema for the configured GA4 property, including all available dimensions and metrics (standard and custom).
-- `list_dimension_categories`: List all dimension categories for this GA4 property, with a count of dimensions in each category.
-- `list_metric_categories`: List all metric categories for this GA4 property, with a count of metrics in each category.
+Returns a ranked list of up to 10 matching fields scored by relevance.
+- `get_property_schema`: Returns the complete schema for the configured GA4 property, including all
+available dimensions and metrics (standard and custom). Warning: This can be
+a very large object (10k+ tokens). Use search_schema for most discovery tasks.
+- `list_dimension_categories`: List all dimension categories for this GA4 property, with a count of
+dimensions in each category.
+- `list_metric_categories`: List all metric categories for this GA4 property, with a count of
+metrics in each category.
 - `get_dimensions_by_category`: Return all dimensions in a specific category with their API names and descriptions.
 - `get_metrics_by_category`: Return all metrics in a specific category with their API names and descriptions.
 - `get_ga4_data`: Retrieve GA4 data with built-in intelligence for better and safer results.
-- `get_troubleshooting_guide`: Returns the troubleshooting/setup guide for a topic, served from inside the server (no network needed).
-- `search_skills`: Fetch analytical recipes and how-to guides from the GA4 skills library.
-- `setup_ga4_access`: Interactively fix a broken GA4 MCP setup (missing property ID, missing or expired credentials, or missing GA4 access) by asking the user for the needed input through...
+- `get_troubleshooting_guide`: Returns the troubleshooting/setup guide for a topic, served from inside the
+server (no network needed). Use whenever you hit a schema error,
+dimension_filter parse error, IAM / 403 authorization error, or a
+boot-time setup error.
+- `search_skills`: Fetch analytical recipes and how-to-guides from the GA4 skills library — the fallback for clients that do not implement the io.modelcontextprotocol/skills extension.
+- `setup_ga4_access`: Interactively fix a broken GA4 MCP setup (missing property ID, missing or
+expired credentials, or missing GA4 access) by asking the user for the
+needed input through the client, then re-initializing without a restart.
+Call this whenever a configuration or a...
 
-## Skills (20)
+## Skills (26)
 - [Track ChatGPT & Perplexity Traffic in GA4 with Claude or ChatGPT](https://ga4mcp.com/skills/ai-referral-analysis/) ([markdown](https://ga4mcp.com/skills/ai-referral-analysis/index.md)): Audit ChatGPT, Claude, Perplexity, and Gemini referral traffic in GA4 using Claude or ChatGPT. Exact sessionSource filters, engagement checks, and prompts.
 - [GA4 Attribution Scope for Claude & ChatGPT: User vs. Session vs. Event](https://ga4mcp.com/skills/attribution-scope/) ([markdown](https://ga4mcp.com/skills/attribution-scope/index.md)): Why session, user, and event counts differ in GA4 when querying with Claude or ChatGPT. Scope rules across session*, firstUser*, and event fields.
 - [Detect & Filter Bot Traffic in GA4 Using Claude or ChatGPT](https://ga4mcp.com/skills/bot-traffic-detection/) ([markdown](https://ga4mcp.com/skills/bot-traffic-detection/index.md)): Identify and filter automated bot spikes in GA4 using Claude or ChatGPT. Check datacenter cities, zero-second sessions, and ghost hostnames with any GA4 MCP.
@@ -47,10 +60,16 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 - [GA4 Filter JSON Syntax for Claude, ChatGPT & MCP](https://ga4mcp.com/skills/filter-structures/) ([markdown](https://ga4mcp.com/skills/filter-structures/index.md)): Copy-paste FilterExpression JSON templates for GA4 MCP queries in Claude or ChatGPT: exact, contains, regex, andGroup, orGroup, and inListFilter.
 - [GA4 Health Check: Audit a GA4 Setup](https://ga4mcp.com/skills/ga4-health-check/) ([markdown](https://ga4mcp.com/skills/ga4-health-check/index.md)): Ten checks that find the common GA4 setup faults: wrong hostnames, missing key events, Unassigned traffic, duplicate purchases, tracking gaps. Queries and prompts.
 - [GA4 API Limits & Quotas for Claude & ChatGPT Agents](https://ga4mcp.com/skills/ga4-limitations/) ([markdown](https://ga4mcp.com/skills/ga4-limitations/index.md)): What Claude and ChatGPT can and cannot pull from the GA4 Data API: 10-dimension cap, 100k row limit, hourly quotas, and when to switch to GSC or BigQuery.
+- [GA4 Property Onboarding (Admin API)](https://ga4mcp.com/skills/ga4-property-onboarding/) ([markdown](https://ga4mcp.com/skills/ga4-property-onboarding/index.md)): Onboard a new site's GA4 property: list accounts, create the property and web stream, get the measurement ID (admin writes gated).
 - [GCP Service Account Setup for GA4 Data API](https://ga4mcp.com/skills/gcp-setup/) ([markdown](https://ga4mcp.com/skills/gcp-setup/index.md)): Step-by-step GCP service account provisioning for the GA4 Data API. Create JSON keys, assign the Viewer role in GA4 Admin, and avoid common 403 errors.
 - [Analyze GA4 Countries & Devices with Claude or ChatGPT](https://ga4mcp.com/skills/geo-device-segmentation/) ([markdown](https://ga4mcp.com/skills/geo-device-segmentation/index.md)): Segment GA4 traffic by country, city, device category, and OS using Claude or ChatGPT. Ready queries and prompts for any GA4 MCP server.
+- [Monitor GA4 Key Events and Conversions](https://ga4mcp.com/skills/key-events-monitoring/) ([markdown](https://ga4mcp.com/skills/key-events-monitoring/index.md)): Monitor GA4 key events: keyEvents vs eventCount, the 2024 conversions rename, counts by day and channel, and transaction-ID completeness.
+- [New vs Returning Segmentation in GA4](https://ga4mcp.com/skills/new-vs-returning-segmentation/) ([markdown](https://ga4mcp.com/skills/new-vs-returning-segmentation/index.md)): Split users and sessions by new vs returning, and the GA4 scope limits that break those splits.
+- [GA4 Realtime and Today's Traffic](https://ga4mcp.com/skills/realtime-and-today/) ([markdown](https://ga4mcp.com/skills/realtime-and-today/index.md)): Get today's and yesterday's traffic correctly, including realtime limits and partial-day caveats.
 - [GA4 Service Account Setup Guide](https://ga4mcp.com/skills/service-account-setup/) ([markdown](https://ga4mcp.com/skills/service-account-setup/index.md)): Step-by-step GA4 service account setup. Generate Google Cloud JSON keys, enable the Data API, and grant Viewer permissions in Google Analytics Admin.
+- [GCP Service Account Setup for GA4 MCP](https://ga4mcp.com/skills/setup/) ([markdown](https://ga4mcp.com/skills/setup/index.md)): GA4 service account setup playbook: create the JSON key, enable the API, grant Viewer in GA4 Admin.
 - [Diagnose GA4 Traffic Drops with Claude or ChatGPT](https://ga4mcp.com/skills/traffic-diagnosis/) ([markdown](https://ga4mcp.com/skills/traffic-diagnosis/index.md)): A repeatable triage workflow to diagnose GA4 traffic drops or spikes in Claude or ChatGPT. Separate tag failures from SEO slides and bot drops.
+- [GA4 Traffic Overview Recipes](https://ga4mcp.com/skills/traffic-overview-recipes/) ([markdown](https://ga4mcp.com/skills/traffic-overview-recipes/index.md)): Standard GA4 traffic overview recipes: sessions/users/activeUsers/views, hostName filters, and period-over-period comparisons.
 - [Universal Analytics to GA4 Field Map for AI Prompts](https://ga4mcp.com/skills/ua-to-ga4/) ([markdown](https://ga4mcp.com/skills/ua-to-ga4/index.md)): Translate legacy Universal Analytics field names (pageviews, conversions, users) to valid GA4 Data API names when prompting Claude or ChatGPT.
 - [Fix GA4 Unassigned Traffic and (not set) Source](https://ga4mcp.com/skills/unassigned-traffic/) ([markdown](https://ga4mcp.com/skills/unassigned-traffic/index.md)): Find why GA4 traffic is Unassigned or (not set): missing session_start, non-standard utm_medium, or server-side hits. Three queries, a decision table and prompts.
 
@@ -65,6 +84,7 @@ Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 - [Find GA4 404 Pages & Pick 301 Redirects with AI](https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/) ([markdown](https://ga4mcp.com/find-404-pages-301-redirects-ga4-gsc/index.md))
 - [Find GSC Keyword Cannibalization with Claude & ChatGPT](https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/) ([markdown](https://ga4mcp.com/find-keyword-cannibalization-gsc-claude/index.md))
 - [Fix GA4 ADC Expired & invalid_grant Reauth Errors](https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/) ([markdown](https://ga4mcp.com/fix-ga4-adc-expired-invalid-grant/index.md))
+- [GA4 Admin API MCP Tools: Create Property & Measurement ID](https://ga4mcp.com/ga4-admin-api-mcp/) ([markdown](https://ga4mcp.com/ga4-admin-api-mcp/index.md))
 - [GA4 AI Assistant Channel: How ChatGPT Traffic Is Classified](https://ga4mcp.com/ga4-ai-assistant-channel/) ([markdown](https://ga4mcp.com/ga4-ai-assistant-channel/index.md))
 - [Combine GA4 & Search Console in Claude or ChatGPT](https://ga4mcp.com/ga4-and-search-console-with-claude/) ([markdown](https://ga4mcp.com/ga4-and-search-console-with-claude/index.md))
 - [GA4 bounceRate vs engagementRate in Data API](https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/) ([markdown](https://ga4mcp.com/ga4-bounce-rate-vs-engagement-rate/index.md))

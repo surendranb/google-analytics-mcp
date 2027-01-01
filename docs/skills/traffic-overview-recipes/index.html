@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>GA4 Traffic Overview Recipes for Claude &amp; ChatGPT</title>
+<meta name="description" content="Standard GA4 traffic overview recipes: sessions/users/activeUsers/views, hostName filters, and period-over-period comparisons.">
+<link rel="canonical" href="https://ga4mcp.com/skills/traffic-overview-recipes/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/skills/traffic-overview-recipes/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="GA4 Traffic Overview Recipes for Claude &amp; ChatGPT">
+<meta property="og:description" content="Standard GA4 traffic overview recipes: sessions/users/activeUsers/views, hostName filters, and period-over-period comparisons.">
+<meta property="og:url" content="https://ga4mcp.com/skills/traffic-overview-recipes/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"GA4 Traffic Overview Recipes for Claude & ChatGPT","description":"Standard GA4 traffic overview recipes: sessions/users/activeUsers/views, hostName filters, and period-over-period comparisons.","url":"https://ga4mcp.com/skills/traffic-overview-recipes/","headline":"GA4 Traffic Overview Recipes for Claude & ChatGPT","mainEntityOfPage":"https://ga4mcp.com/skills/traffic-overview-recipes/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2026-12-25"},{"@type":"Organization","@id":"https://ga4mcp.com/#organization","name":"BuildItWithAI","url":"https://builditwithai.xyz","sameAs":["https://github.com/surendranb"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do users and sessions not add up?","acceptedAnswer":{"@type":"Answer","text":"They count different things. One user can have many sessions. A period's totalUsers can be lower than the sum of its daily users because the same person visits on several days — which is why the totals object is the period figure."}},{"@type":"Question","name":"Why is the total smaller than the sum of my daily rows?","acceptedAnswer":{"@type":"Answer","text":"Because totalUsers is de-duplicated across the whole window. Always read totals."}},{"@type":"Question","name":"Is this realtime?","acceptedAnswer":{"@type":"Answer","text":"No. The Data API returns processed data with a lag of hours to ~48 hours for some dimensions. For \"today so far\" and realtime limits see the realtime-and-today skill."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.14.0</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/" class="is-active">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li><li><a href="/ga4-admin-api-mcp/">Admin API onboarding</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">Skills</p><ul><li><a href="/skills/">All skills</a></li><li><a href="/skills/ai-referral-analysis/">Track ChatGPT &amp; Perplexity Traffic in GA4 with Claude or ChatGPT</a></li><li><a href="/skills/attribution-scope/">GA4 Attribution Scope for Claude &amp; ChatGPT: User vs. Session vs. Event</a></li><li><a href="/skills/bot-traffic-detection/">Detect &amp; Filter Bot Traffic in GA4 Using Claude or ChatGPT</a></li><li><a href="/skills/campaign-utm-analysis/">Audit GA4 Campaigns and UTM Tags</a></li><li><a href="/skills/channel-acquisition/">Audit GA4 Acquisition Channels &amp; UTMs with Claude or ChatGPT</a></li><li><a href="/skills/common-metric-names/">GA4 API Metric &amp; Dimension Names for AI Agents</a></li><li><a href="/skills/compatible-combinations/">GA4 Compatible Metrics &amp; Dimensions for AI Queries</a></li><li><a href="/skills/content-performance/">Audit GA4 Content Performance with Claude &amp; ChatGPT</a></li><li><a href="/skills/custom-dimensions/">Query GA4 Custom Dimensions with Claude &amp; ChatGPT</a></li><li><a href="/skills/date-ranges/">GA4 Date Ranges &amp; Period Comparisons for Claude &amp; ChatGPT</a></li><li><a href="/skills/ecommerce-analysis/">Audit GA4 Ecommerce &amp; Funnel Drop-Offs with Claude &amp; ChatGPT</a></li><li><a href="/skills/filter-structures/">GA4 Filter JSON Syntax for Claude, ChatGPT &amp; MCP</a></li><li><a href="/skills/ga4-health-check/">GA4 Health Check: Audit a GA4 Setup</a></li><li><a href="/skills/ga4-limitations/">GA4 API Limits &amp; Quotas for Claude &amp; ChatGPT Agents</a></li><li><a href="/skills/ga4-property-onboarding/">GA4 Property Onboarding (Admin API)</a></li><li><a href="/skills/gcp-setup/">GCP Service Account Setup for GA4 Data API</a></li><li><a href="/skills/geo-device-segmentation/">Analyze GA4 Countries &amp; Devices with Claude or ChatGPT</a></li><li><a href="/skills/key-events-monitoring/">Monitor GA4 Key Events and Conversions</a></li><li><a href="/skills/new-vs-returning-segmentation/">New vs Returning Segmentation in GA4</a></li><li><a href="/skills/realtime-and-today/">GA4 Realtime and Today's Traffic</a></li><li><a href="/skills/service-account-setup/">GA4 Service Account Setup Guide</a></li><li><a href="/skills/setup/">GCP Service Account Setup for GA4 MCP</a></li><li><a href="/skills/traffic-diagnosis/">Diagnose GA4 Traffic Drops with Claude or ChatGPT</a></li><li><a href="/skills/traffic-overview-recipes/" class="is-active" aria-current="page">GA4 Traffic Overview Recipes</a></li><li><a href="/skills/ua-to-ga4/">Universal Analytics to GA4 Field Map for AI Prompts</a></li><li><a href="/skills/unassigned-traffic/">Fix GA4 Unassigned Traffic and (not set) Source</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><p class="eyebrow">Agent skill</p><h1>GA4 Traffic Overview Recipes</h1><p><strong>The &quot;how is traffic doing&quot; question has one correct recipe: pick the right count (users, new users, sessions, views), scope it to your real hostname, and compare equal-length windows ending <code>yesterday</code>.</strong> People, sessions, active users and views are not interchangeable, and GA4 will happily return whichever you name — so this skill fixes the definitions first. It works with <code>google-analytics-mcp</code> and Google's official <code>analytics-mcp</code>.</p>
+<h2>When to use</h2>
+<ul><li>&quot;How much traffic did we get this week / month?&quot;</li><li>&quot;Show me daily traffic for the last 28 days&quot;</li><li>&quot;Compare this week to last week&quot;</li><li>&quot;How many active users do we have?&quot;</li></ul>
+<h2>Pick the right metric</h2>
+<div class="tw"><table><thead><tr><th>Question</th><th>Metric</th><th>What it really counts</th></tr></thead><tbody><tr><td>People who visited</td><td><code>totalUsers</code></td><td>Distinct users with any event in the window (includes non-engaged sessions).</td></tr><tr><td>People who engaged / triggered</td><td><code>activeUsers</code></td><td>Distinct users who had an engaged session, first visit or key event.</td></tr><tr><td>First-time visitors</td><td><code>newUsers</code></td><td>Users whose first visit was in the window.</td></tr><tr><td>Visits</td><td><code>sessions</code></td><td>Visits; one user can have several.</td></tr><tr><td>Pageviews</td><td><code>screenPageViews</code></td><td>Views of app screens and web pages.</td></tr><tr><td>Engaged visits</td><td><code>engagedSessions</code></td><td>Sessions with ≥10s engagement, a conversion or ≥2 pageviews.</td></tr><tr><td>Engagement rate</td><td><code>engagementRate</code></td><td>Engaged sessions ÷ sessions.</td></tr></tbody></table></div>
+<p>Rules of thumb:</p>
+<ul><li>Report <strong>users or sessions, never both added together</strong>. <code>totalUsers</code> and <code>sessions</code> answer different questions.</li><li><code>activeUsers</code> is the GA4 Home-card &quot;active users&quot; figure; the UI also shows 1-day / 7-day / 28-day active users, but the Data API returns the active users <strong>in the requested date window</strong>.</li><li>&quot;Users&quot; in a weekly report usually means <code>totalUsers</code>; &quot;visitors&quot; usually means <code>activeUsers</code>. State which one you used.</li></ul>
+<h2>Recipe 1 — Daily traffic overview</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;date&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;totalUsers&quot;, &quot;newUsers&quot;, &quot;engagedSessions&quot;, &quot;screenPageViews&quot;, &quot;engagementRate&quot;],
+  &quot;date_range_start&quot;: &quot;28daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;
+}</code></pre></div>
+<p>Use the <code>totals</code> object in the response for the period figure. Do not sum the daily rows yourself — GA4 computes the period totals server-side, and summing users double-counts.</p>
+<h2>Recipe 2 — Scope to the production hostname</h2>
+<p>A property often collects staging, preview or <code>(not set)</code> hosts whose traffic silently inflates the overview. First list what is being collected:</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;hostName&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;screenPageViews&quot;],
+  &quot;date_range_start&quot;: &quot;28daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;
+}</code></pre></div>
+<p>Then add the host filter to every overview query:</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;date&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;totalUsers&quot;, &quot;screenPageViews&quot;],
+  &quot;date_range_start&quot;: &quot;28daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;,
+  &quot;dimension_filter&quot;: {&quot;filter&quot;: {&quot;fieldName&quot;: &quot;hostName&quot;, &quot;stringFilter&quot;: {&quot;matchType&quot;: &quot;EXACT&quot;, &quot;value&quot;: &quot;www.example.com&quot;}}}
+}</code></pre></div>
+<p>Use <code>CONTAINS</code> instead of <code>EXACT</code> when both <code>example.com</code> and <code>www.example.com</code> should count.</p>
+<h2>Recipe 3 — Week over week, or any period-over-period</h2>
+<p>The Data API has no built-in comparison in one call. Run two calls with equal-length, non-overlapping windows that end on the same weekday:</p>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;totalUsers&quot;, &quot;newUsers&quot;, &quot;screenPageViews&quot;],
+  &quot;date_range_start&quot;: &quot;7daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;
+}</code></pre></div>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;totalUsers&quot;, &quot;newUsers&quot;, &quot;screenPageViews&quot;],
+  &quot;date_range_start&quot;: &quot;14daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;8daysAgo&quot;
+}</code></pre></div>
+<ul><li>Change: <code>((current - prior) / prior) * 100</code>.</li><li><code>7daysAgo</code> → <code>yesterday</code> is seven complete days; the prior window is <code>14daysAgo</code> → <code>8daysAgo</code>.</li><li>Never compare a partial <code>today</code> window against a full prior day.</li><li>Compare like with like: Monday to Monday, full weeks to full weeks. Weekend and weekday traffic differs enough to dominate a small change.</li></ul>
+<h2>Recipe 4 — Daily report: yesterday vs the prior 7-day average</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;date&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;totalUsers&quot;, &quot;newUsers&quot;, &quot;screenPageViews&quot;],
+  &quot;date_range_start&quot;: &quot;8daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;
+}</code></pre></div>
+<p>Take the last row as yesterday and average the seven rows before it. Report the percent difference and say whether yesterday was a weekday or weekend day; aggregate <code>totals</code> for the whole window only if you need the period figure.</p>
+<h2>Recipe 5 — Breakdown by channel, device or country</h2>
+<div class="cb"><div class="cb__bar"><span class="cb__lang">json</span><button class="cb__copy" type="button">Copy</button></div><pre><code>{
+  &quot;dimensions&quot;: [&quot;sessionDefaultChannelGroup&quot;],
+  &quot;metrics&quot;: [&quot;sessions&quot;, &quot;engagedSessions&quot;, &quot;engagementRate&quot;, &quot;totalUsers&quot;],
+  &quot;date_range_start&quot;: &quot;28daysAgo&quot;,
+  &quot;date_range_end&quot;: &quot;yesterday&quot;
+}</code></pre></div>
+<p>Swap <code>sessionDefaultChannelGroup</code> for <code>deviceCategory</code> or <code>country</code>, or add it as a second dimension (<code>[&quot;date&quot;, &quot;sessionDefaultChannelGroup&quot;]</code> for a daily split). For per-page traffic use <code>pagePath</code> with <code>screenPageViews</code> and <code>engagementRate</code> (see <code>content-performance</code>).</p>
+<h2>Safe combinations</h2>
+<p><code>date</code>, <code>hostName</code>, <code>deviceCategory</code>, <code>country</code>, <code>city</code>, <code>pagePath</code> are universally compatible with <code>sessions</code>, <code>totalUsers</code>, <code>newUsers</code>, <code>activeUsers</code>, <code>engagedSessions</code>, <code>screenPageViews</code>, <code>engagementRate</code>. Session-scoped dimensions (<code>sessionDefaultChannelGroup</code>, <code>sessionSource</code>, <code>sessionMedium</code>) pair with session metrics (<code>sessions</code>, <code>engagedSessions</code>, <code>engagementRate</code>, <code>averageSessionDuration</code>) and <code>totalUsers</code> — not with <code>eventCount</code>. If GA4 answers with &quot;please add/remove … to make the request compatible&quot;, drop the metric it names rather than retrying.</p>
+<h2>FAQ</h2>
+<h3>Why do users and sessions not add up?</h3>
+<p>They count different things. One user can have many sessions. A period's <code>totalUsers</code> can be lower than the sum of its daily users because the same person visits on several days — which is why the <code>totals</code> object is the period figure.</p>
+<h3>Why is the total smaller than the sum of my daily rows?</h3>
+<p>Because <code>totalUsers</code> is de-duplicated across the whole window. Always read <code>totals</code>.</p>
+<h3>Is this realtime?</h3>
+<p>No. The Data API returns processed data with a lag of hours to ~48 hours for some dimensions. For &quot;today so far&quot; and realtime limits see the <code>realtime-and-today</code> skill.</p></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>

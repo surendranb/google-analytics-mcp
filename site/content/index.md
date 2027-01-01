@@ -1,7 +1,7 @@
 ---
 slug: /
 title: "Google Analytics MCP — GA4 MCP Server for Claude & AI"
-description: "GA4 MCP server that validates every field before the query runs. Twelve tools, twenty analytical skills. MIT, local, read-only."
+description: "GA4 MCP server that validates every field before the query runs. Seventeen tools, twenty-six analytical skills. MIT, local, read-only by default."
 full: true
 hero: true
 group: start
@@ -12,13 +12,13 @@ order: 1
 <section class="hero">
 <div class="hero__grid">
 <div>
-<p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only</p>
+<p class="eyebrow">v{{VERSION}} · MIT · local stdio · read-only by default</p>
 <h1>Ask GA4 a question. Get the answer an analyst would give.</h1>
-<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Twelve tools, twenty analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
+<p class="lede">One MCP server for Claude, Cursor, Codex, Gemini CLI and thirteen more clients. Seventeen tools, twenty-six analytical skills, and a schema check that validates every field name against your property before the query runs.</p>
 <div class="hero__cta">
 <a class="btn btn--primary" href="/setup/">Install in one line</a>
 <a class="btn btn--ghost" href="/google-analytics-ai-prompts/">35 AI Prompts</a>
-<a class="btn btn--ghost" href="/skills/">16 Skills</a>
+<a class="btn btn--ghost" href="/skills/">26 Skills</a>
 </div>
 </div>
 <div class="card">
@@ -30,10 +30,10 @@ order: 1
 </section>
 
 <div class="stats">
-<div class="stat"><div class="stat__n">12</div><div class="stat__l">tools</div></div>
-<div class="stat"><div class="stat__n">16</div><div class="stat__l">analytical skills</div></div>
+<div class="stat"><div class="stat__n">17</div><div class="stat__l">tools</div></div>
+<div class="stat"><div class="stat__n">26</div><div class="stat__l">analytical skills</div></div>
 <div class="stat"><div class="stat__n">17</div><div class="stat__l">client guides</div></div>
-<div class="stat"><div class="stat__n">0</div><div class="stat__l">writes to your property</div></div>
+<div class="stat"><div class="stat__n">0</div><div class="stat__l">writes unless GA4_ENABLE_ADMIN_WRITES=1</div></div>
 </div>
 
 <section class="section">
@@ -51,7 +51,7 @@ order: 1
 <p class="section__sub">Three mechanisms, all of them inside the tool call. Nothing here depends on the model behaving well.</p>
 <div class="grid3">
 <div class="feat"><h3>Schema check before the query</h3><p><code>get_ga4_data</code> validates every dimension and metric name against your live property. A wrong name comes back with the reason and the correct spelling, not a 400 and a retry loop.</p></div>
-<div class="feat"><h3>Skills loaded on demand</h3><p>Sixteen recipes ship in the package — traffic diagnosis, ecommerce, attribution scope, AI referral split. The agent loads one before it analyzes, so the method is fixed instead of improvised.</p></div>
+<div class="feat"><h3>Skills loaded on demand</h3><p>Twenty-six recipes ship in the package — traffic diagnosis, ecommerce, attribution scope, AI referral split. The agent loads one before it analyzes, so the method is fixed instead of improvised.</p></div>
 <div class="feat"><h3>Totals computed by GA4</h3><p>Every multi-row pull returns a <code>totals</code> block that GA4 computed server-side. The model reads the period figure instead of adding up rows and drifting.</p></div>
 </div>
 </section>
@@ -82,7 +82,7 @@ order: 1
 <div>
 <h4>This server</h4>
 <ul>
-<li>Reporting and metadata, with the analysis layer attached: 20 skills, schema validation, GA4-computed totals, row guard.</li>
+<li>Reporting and metadata, with the analysis layer attached: 26 skills, schema validation, GA4-computed totals, row guard.</li>
 <li>Local stdio over your own credentials. Nothing leaves your machine except GA4 API calls.</li>
 <li>MIT, one maintainer, and a fix path for the three errors that actually stop people.</li>
 <li>Best choice when the agent has to reason about the numbers, not just fetch them.</li>
@@ -119,7 +119,7 @@ order: 1
 </section>
 
 <section class="section">
-<h2 class="section__h">Twenty skills, loaded only when needed</h2>
+<h2 class="section__h">Twenty-six skills, loaded only when needed</h2>
 <p class="section__sub">Each one is a short playbook with the exact dimensions, metrics and interpretation rules for one job. The agent calls <code>search_skills</code>, gets one back, and follows it.</p>
 <div class="tw"><table><thead><tr><th>Skill</th><th>What it settles</th></tr></thead><tbody>
 <tr><td><a href="/skills/traffic-diagnosis/">Traffic diagnosis</a></td><td>Whether a change is real, and which channel moved first</td></tr>
@@ -128,7 +128,7 @@ order: 1
 <tr><td><a href="/skills/ai-referral-analysis/">AI referrals</a></td><td>Splitting ChatGPT, Claude, Perplexity and Gemini traffic from organic</td></tr>
 <tr><td><a href="/skills/attribution-scope/">Attribution scope</a></td><td>Why session, event and user numbers never match</td></tr>
 <tr><td><a href="/skills/common-metric-names/">Metric names</a></td><td>The GA4 name for the UA name the model guessed</td></tr>
-<tr><td><a href="/skills/">All twenty</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
+<tr><td><a href="/skills/">All twenty-six</a></td><td>Including filters, date ranges, custom dimensions, bot traffic</td></tr>
 </tbody></table></div>
 </section>
 

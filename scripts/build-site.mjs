@@ -353,13 +353,13 @@ function homeMarkdownTwin() {
   const docPages = pages.filter((p) => p.slug !== "/");
   return `# GA4 MCP Server
 
-> GA4 MCP server that validates every field before the query runs. Twelve tools, twenty analytical skills. MIT, local, read-only.
+> GA4 MCP server that validates every field before the query runs. ${tools.count} tools, ${skills.length} analytical skills. MIT, local, read-only by default.
 
 Canonical URL: ${SITE}/
 Version: v${VERSION}
 Repository: https://github.com/surendranb/google-analytics-mcp
 
-Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 13 more clients. Twelve tools, twenty analytical skills, and a schema check that validates every field name against your property before the query runs.
+Ask GA4 a question. Get the answer an analyst would give. One Model Context Protocol (MCP) server for Claude, Cursor, Codex, Gemini CLI and 13 more clients. ${tools.count} tools, ${skills.length} analytical skills, and a schema check that validates every field name against your property before the query runs.
 
 ## 1-Line Universal Install
 
@@ -382,7 +382,7 @@ npx -y @surendranb/google-analytics-mcp
 
 - **Schema Check Before Query**: Validates every dimension and metric against your live property schema. Replaces 400 errors with correct field suggestions.
 - **Server-Side Computed Totals**: Returns pre-calculated metric totals so LLMs don't improperly sum non-additive rates or active users.
-- **16 Embedded Analytical Skills**: Playbooks for traffic drops, e-commerce funnels, bot detection, and AI referral attribution.
+- **${skills.length} Embedded Analytical Skills**: Playbooks for traffic drops, e-commerce funnels, bot detection, and AI referral attribution.
 - **Zero Third-Party Relays**: Local stdio process running on your machine. All queries go directly from your machine to Google Analytics APIs.
 
 ## Supported Clients (${clientPages.length})

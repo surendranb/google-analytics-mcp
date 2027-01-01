@@ -76,6 +76,20 @@ Then omit `GOOGLE_APPLICATION_CREDENTIALS`. The server picks up application defa
 
 > **Tip:** the property ID is numeric and has no prefix. If yours starts with `G-`, you have the measurement ID, and every query will fail with a permissions error that has nothing to do with permissions.
 
+## Optional: enable GA4 Admin API writes
+
+The server ships read-only. If you want an agent to onboard new sites — create a GA4 property and a Web data stream and hand back the measurement ID — add `GA4_ENABLE_ADMIN_WRITES=1` to the same server `env` block:
+
+```json
+"env": {
+  "GA4_PROPERTY_ID": "123456789",
+  "GOOGLE_APPLICATION_CREDENTIALS": "/absolute/path/to/service-account.json",
+  "GA4_ENABLE_ADMIN_WRITES": "1"
+}
+```
+
+Read tools (`list_ga4_accounts`, `list_ga4_properties`, `list_ga4_data_streams`) work without the flag and without `GA4_PROPERTY_ID`; only the two create tools are gated. Creating resources needs the **Editor** role on the GA4 account, not Viewer. See [GA4 Admin API tools](/ga4-admin-api-mcp/).
+
 ## When credentials are rejected
 
 A `401 invalid authentication` is not a missing file. The file was read, sent to Google, and refused. Three causes, in order of frequency:

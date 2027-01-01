@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-25",
-  "version": "2.12.6",
-  "count": 20,
+  "generated": "2027-01-01",
+  "version": "2.14.0",
+  "count": 26,
   "skills": [
     {
       "slug": "ai-referral-analysis",
@@ -88,6 +88,12 @@
       "url": "https://ga4mcp.com/skills/ga4-limitations/"
     },
     {
+      "slug": "ga4-property-onboarding",
+      "title": "GA4 Property Onboarding (Admin API)",
+      "description": "Onboard a new site's GA4 property: list accounts, create the property and web stream, get the measurement ID (admin writes gated).",
+      "url": "https://ga4mcp.com/skills/ga4-property-onboarding/"
+    },
+    {
       "slug": "gcp-setup",
       "title": "GCP Service Account Setup for GA4 Data API",
       "description": "Step-by-step GCP service account provisioning for the GA4 Data API. Create JSON keys, assign the Viewer role in GA4 Admin, and avoid common 403 errors.",
@@ -100,16 +106,46 @@
       "url": "https://ga4mcp.com/skills/geo-device-segmentation/"
     },
     {
+      "slug": "key-events-monitoring",
+      "title": "Monitor GA4 Key Events and Conversions",
+      "description": "Monitor GA4 key events: keyEvents vs eventCount, the 2024 conversions rename, counts by day and channel, and transaction-ID completeness.",
+      "url": "https://ga4mcp.com/skills/key-events-monitoring/"
+    },
+    {
+      "slug": "new-vs-returning-segmentation",
+      "title": "New vs Returning Segmentation in GA4",
+      "description": "Split users and sessions by new vs returning, and the GA4 scope limits that break those splits.",
+      "url": "https://ga4mcp.com/skills/new-vs-returning-segmentation/"
+    },
+    {
+      "slug": "realtime-and-today",
+      "title": "GA4 Realtime and Today's Traffic",
+      "description": "Get today's and yesterday's traffic correctly, including realtime limits and partial-day caveats.",
+      "url": "https://ga4mcp.com/skills/realtime-and-today/"
+    },
+    {
       "slug": "service-account-setup",
       "title": "GA4 Service Account Setup Guide",
       "description": "Step-by-step GA4 service account setup. Generate Google Cloud JSON keys, enable the Data API, and grant Viewer permissions in Google Analytics Admin.",
       "url": "https://ga4mcp.com/skills/service-account-setup/"
     },
     {
+      "slug": "setup",
+      "title": "GCP Service Account Setup for GA4 MCP",
+      "description": "GA4 service account setup playbook: create the JSON key, enable the API, grant Viewer in GA4 Admin.",
+      "url": "https://ga4mcp.com/skills/setup/"
+    },
+    {
       "slug": "traffic-diagnosis",
       "title": "Diagnose GA4 Traffic Drops with Claude or ChatGPT",
       "description": "A repeatable triage workflow to diagnose GA4 traffic drops or spikes in Claude or ChatGPT. Separate tag failures from SEO slides and bot drops.",
       "url": "https://ga4mcp.com/skills/traffic-diagnosis/"
+    },
+    {
+      "slug": "traffic-overview-recipes",
+      "title": "GA4 Traffic Overview Recipes",
+      "description": "Standard GA4 traffic overview recipes: sessions/users/activeUsers/views, hostName filters, and period-over-period comparisons.",
+      "url": "https://ga4mcp.com/skills/traffic-overview-recipes/"
     },
     {
       "slug": "ua-to-ga4",

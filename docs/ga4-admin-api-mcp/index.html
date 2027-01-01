@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<title>GA4 Admin API MCP Tools: Create Property &amp; Measurement ID</title>
+<meta name="description" content="List GA4 accounts, properties and data streams, and onboard a new site: create a property in the right time zone/currency and a web stream, returning the…">
+<link rel="canonical" href="https://ga4mcp.com/ga4-admin-api-mcp/">
+<link rel="alternate" type="text/markdown" href="https://ga4mcp.com/ga4-admin-api-mcp/index.md">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://ga4mcp.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GA4 MCP">
+<meta property="og:title" content="GA4 Admin API MCP Tools: Create Property &amp; Measurement ID">
+<meta property="og:description" content="List GA4 accounts, properties and data streams, and onboard a new site: create a property in the right time zone/currency and a web stream, returning the…">
+<meta property="og:url" content="https://ga4mcp.com/ga4-admin-api-mcp/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fef6e4">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RX65PWDDEQ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-RX65PWDDEQ');
+</script>
+<script defer data-domain="ga4mcp.com" src="https://plausible.io/js/script.js"></script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yz7dkr0x9s");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GA4 Admin API MCP Tools: Create Property & Measurement ID","description":"List GA4 accounts, properties and data streams, and onboard a new site: create a property in the right time zone/currency and a web stream, returning the…","url":"https://ga4mcp.com/ga4-admin-api-mcp/","headline":"GA4 Admin API MCP Tools: Create Property & Measurement ID","mainEntityOfPage":"https://ga4mcp.com/ga4-admin-api-mcp/","inLanguage":"en","author":{"@type":"Person","name":"Surendran Balachandran","url":"https://builditwithai.xyz"},"publisher":{"@id":"https://ga4mcp.com/#organization"},"isPartOf":{"@type":"WebSite","name":"GA4 MCP","url":"https://ga4mcp.com"},"dateModified":"2027-01-01"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/"><span class="brand__mark">GA</span>GA4 MCP<span class="brand__ver">v2.14.0</span></a>
+    <nav class="top__nav" aria-label="Primary">
+      <a href="/setup/">Install</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-mcp-for-every-harness/">Clients</a>
+      <a href="/ga4-plugins/">Plugins</a>
+      <a href="https://github.com/surendranb/google-analytics-mcp" class="gh" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="frame">
+    <aside class="side"><div class="side__group"><p class="side__h">Start</p><ul><li><a href="/">Overview</a></li><li><a href="/what-is-google-analytics-mcp/">What is a GA4 MCP server?</a></li><li><a href="/setup/">Install</a></li><li><a href="/natural-language-google-analytics/">Natural Language</a></li><li><a href="/google-analytics-ai-prompts/">AI Prompts</a></li><li><a href="/schema/">Query shapes</a></li><li><a href="/troubleshooting/">Troubleshooting</a></li><li><a href="/iam/">Permissions</a></li><li><a href="/ga4-admin-api-mcp/" class="is-active" aria-current="page">Admin API onboarding</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 &amp; GSC Playbooks</p><ul><li><a href="/ga4-and-search-console-with-claude/">GA4 + Search Console</a></li><li><a href="/find-keyword-cannibalization-gsc-claude/">Keyword Cannibalization</a></li><li><a href="/audit-content-decay-ga4-gsc-ai/">Content Decay Audit</a></li><li><a href="/compare-chatgpt-vs-google-search-ga4/">ChatGPT vs Google in GA4</a></li><li><a href="/ga4-cohort-retention-with-claude/">Retention &amp; Stickiness</a></li><li><a href="/ga4-paid-campaign-roi-with-claude/">Paid Campaigns &amp; UTMs</a></li><li><a href="/gsc-ai-search-ctr-audit-claude/">GSC CTR &amp; Rank Diagnosis</a></li><li><a href="/verify-ga4-property-hostnames-claude/">Verify Site &amp; Hostnames</a></li><li><a href="/audit-ga4-events-and-funnels-claude/">Events &amp; Lead Funnels</a></li><li><a href="/ga4-daily-brief-anomaly-check-ai/">Daily Brief &amp; Anomalies</a></li><li><a href="/reconcile-ga4-vs-meta-google-ads-ai/">GA4 vs Meta &amp; Google Ads</a></li><li><a href="/measure-release-title-change-ga4-gsc-ai/">Before/After Releases</a></li><li><a href="/find-404-pages-301-redirects-ga4-gsc/">404s &amp; 301 Redirects</a></li><li><a href="/track-scroll-site-search-clicks-ga4-ai/">Scroll &amp; Site Search</a></li><li><a href="/ga4-weekday-hourly-app-version-ai/">Weekday, Hourly &amp; App</a></li><li><a href="/gsc-brand-vs-nonbrand-faq-keywords-claude/">Brand vs Non-Brand GSC</a></li><li><a href="/compare-multiple-ga4-gsc-sites-ai/">Multi-Site Portfolio</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 Knowledge</p><ul><li><a href="/ga4-ai-assistant-channel/">AI Assistant channel</a></li><li><a href="/filter-bot-traffic-ga4/">Filter bot traffic</a></li><li><a href="/ai-crawlers-not-in-ga4/">AI crawlers vs GA4</a></li><li><a href="/ga4-scopes-user-session-event-item/">The four scopes</a></li><li><a href="/ga4-vs-search-console-clicks-sessions/">GA4 vs Search Console</a></li><li><a href="/ga4-limits-and-quotas/">Limits and quotas</a></li><li><a href="/ga4-not-set-unassigned-other/">(not set) and Unassigned</a></li></ul></div>
+<div class="side__group"><p class="side__h">GA4 API Fields</p><ul><li><a href="/ga4-conversions-vs-keyevents/">conversions vs keyEvents</a></li><li><a href="/ga4-users-vs-activeusers-totalusers/">users vs activeUsers</a></li><li><a href="/ga4-pageviews-vs-screenpageviews/">pageviews vs screenPageViews</a></li><li><a href="/ga4-bounce-rate-vs-engagement-rate/">bounceRate vs engagementRate</a></li><li><a href="/ga4-incompatible-dimensions-metrics/">Incompatible Fields</a></li><li><a href="/ga4-dimension-filter-json-examples/">dimension_filter JSON</a></li><li><a href="/ga4-search-console-fields-error/">organicGoogleSearch 400</a></li><li><a href="/ga4-session-manual-campaign-fields/">Manual campaign (UTM) fields</a></li><li><a href="/ga4-ecommerce-metrics-definitions/">Ecommerce rate metrics</a></li><li><a href="/ga4-entrances-landing-page/">Entrances and landing page</a></li></ul></div>
+<div class="side__group"><p class="side__h">Errors &amp; Auth</p><ul><li><a href="/fix-ga4-adc-expired-invalid-grant/">ADC Expired / invalid_grant</a></li><li><a href="/ga4-property-id-vs-measurement-id/">Property ID vs G- ID</a></li></ul></div>
+<div class="side__group"><p class="side__h">Clients</p><ul><li><a href="/ga4-mcp-for-every-harness/">All clients</a></li><li><a href="/ga4-mcp-for-claude/">Claude</a></li><li><a href="/ga4-mcp-for-cursor/">Cursor</a></li><li><a href="/ga4-mcp-for-vscode/">VS Code</a></li><li><a href="/ga4-mcp-for-codex/">Codex</a></li><li><a href="/ga4-mcp-for-gemini/">Gemini CLI</a></li><li><a href="/ga4-mcp-for-antigravity/">Antigravity</a></li><li><a href="/ga4-mcp-for-zed/">Zed</a></li><li><a href="/ga4-mcp-for-goose/">Goose</a></li><li><a href="/ga4-mcp-for-kiro/">Kiro</a></li><li><a href="/ga4-mcp-for-devin-desktop/">Devin Desktop</a></li><li><a href="/ga4-mcp-for-opencode/">OpenCode</a></li><li><a href="/ga4-mcp-for-deepseek/">DeepSeek Harness</a></li><li><a href="/ga4-mcp-for-pi/">Pi</a></li><li><a href="/ga4-mcp-for-openclaw/">OpenClaw</a></li><li><a href="/ga4-mcp-for-hermes/">Hermes</a></li><li><a href="/ga4-mcp-for-zcode/">ZCode</a></li><li><a href="/ga4-mcp-for-antigravity-ide/">Antigravity IDE</a></li></ul></div>
+<div class="side__group"><p class="side__h">Plugins</p><ul><li><a href="/ga4-plugins/">All plugins</a></li><li><a href="/ga4-plugin-for-claude-code/">Claude Code bundle</a></li><li><a href="/ga4-plugin-for-gemini/">Gemini extension</a></li></ul></div>
+<div class="side__group"><p class="side__h">Legal</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></aside>
+    <main id="main">
+<div class="prose"><h1>GA4 Admin API Tools: Onboard a New Site from an Agent</h1>
+<p>The server exposes the GA4 Admin API (v1beta) as MCP tools. An agent can list what the service account can see, then create a property and a Web data stream and return the <code>G-</code> measurement ID — no manual clicks in the GA4 Admin UI.</p>
+<h2>The tools</h2>
+<div class="tw"><table><thead><tr><th>Tool</th><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>list_ga4_accounts</code></td><td>read</td><td>Every GA4 account the credentials can access (<code>accounts.list</code>).</td></tr><tr><td><code>list_ga4_properties</code></td><td>read</td><td>Properties for one account or across all visible accounts (<code>properties.list</code>).</td></tr><tr><td><code>list_ga4_data_streams</code></td><td>read</td><td>A property's data streams, including each web stream's measurement ID (<code>dataStreams.list</code>).</td></tr><tr><td><code>create_ga4_property</code></td><td><strong>write</strong></td><td>Creates a property under an account in an IANA time zone and ISO 4217 currency (<code>properties.create</code>).</td></tr><tr><td><code>create_ga4_web_stream</code></td><td><strong>write</strong></td><td>Creates a Web data stream and returns the <code>G-...</code> measurement ID (<code>dataStreams.create</code>).</td></tr></tbody></table></div>
+<p>Read tools need Google credentials only — not <code>GA4_PROPERTY_ID</code>. Write tools refuse until the server env sets <code>GA4_ENABLE_ADMIN_WRITES=1</code>, so read-only installs stay read-only.</p>
+<h2>Onboarding workflow</h2>
+<ol><li><code>list_ga4_accounts</code> → pick the account that owns the site (e.g. <code>186357973</code>).</li><li><code>list_ga4_properties(account_id=&quot;186357973&quot;)</code> → confirm the property does not exist yet.</li><li><code>create_ga4_property(account_id=&quot;186357973&quot;, display_name=&quot;example.com - Web&quot;, time_zone=&quot;Asia/Kolkata&quot;, currency_code=&quot;INR&quot;)</code> → returns the numeric <code>property_id</code>.</li><li><code>create_ga4_web_stream(property_id=&quot;...&quot;, display_name=&quot;example.com - Web&quot;, default_uri=&quot;https://example.com&quot;)</code> → returns <code>measurement_id</code> (<code>G-XXXXXXXXXX</code>).</li><li><code>list_ga4_data_streams(property_id=&quot;...&quot;)</code> → verify the stream.</li><li>Put the <code>G-</code> measurement ID in the site's gtag snippet, and set <code>GA4_PROPERTY_ID</code> to the numeric property ID for reporting.</li></ol>
+<h2>Permissions</h2>
+<p>Listing accounts and properties requires access to them (Viewer is enough to read). <strong>Creating</strong> a property or stream requires the <strong>Editor</strong> role on the GA4 account. A 403 from the tool names the service-account email and where to grant the role:</p>
+<blockquote><p>analytics.google.com → Admin → Account Access Management → add the service account as Editor.</p></blockquote>
+<p>The same agent — before enabling writes — can inventory accounts, properties and measurement IDs read-only. The full playbook is in the <code>ga4-property-onboarding</code> skill (<code>search_skills(&quot;ga4-property-onboarding&quot;)</code>).</p>
+<h2>Property ID vs measurement ID</h2>
+<p><code>create_ga4_property</code> returns a numeric <strong>property ID</strong> (<code>123456789</code>) — that is what <code>GA4_PROPERTY_ID</code> and the Data API use. <code>create_ga4_web_stream</code> returns a <strong>measurement ID</strong> (<code>G-XXXXXXXXXX</code>) — that is the tag ID for the site's gtag snippet, never a property ID.</p></div>
+    </main>
+  </div>
+</div>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>MIT licensed. Built by <a href="https://builditwithai.xyz" rel="noopener">Surendran B</a>. Not affiliated with Google.</div>
+    <div class="foot__links">
+      <a href="https://github.com/surendranb/google-analytics-mcp" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/google-analytics-mcp/" rel="noopener">PyPI</a>
+      <a href="https://www.npmjs.com/package/@surendranb/google-analytics-mcp" rel="noopener">npm</a>
+      <a href="/google-analytics-ai-prompts/">Prompts</a>
+      <a href="/skills/">Skills</a>
+      <a href="/ga4-and-search-console-with-claude/">GA4 + GSC</a>
+      <a href="/troubleshooting/">Troubleshooting</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.cb__copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=b.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(c).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200)})
+  })
+})
+</script>
+</body>
+</html>
