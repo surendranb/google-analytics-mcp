@@ -87,7 +87,7 @@ agy plugin install https://github.com/surendranb/google-analytics-mcp
 agy plugin enable google-analytics-mcp
 ```
 
-The plugin bundles `mcp_config.json`, which launches `uvx google-analytics-mcp==2.13.2` (requires [uv](https://astral.sh/uv)) and prompts for `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` when you enable it. It also bundles the GA4 skills under `skills/`. Manifest fields live in [.antigravity-plugin/plugin.json](.antigravity-plugin/plugin.json).
+The plugin bundles `mcp_config.json`, which launches `uvx google-analytics-mcp==2.14.0` (requires [uv](https://astral.sh/uv)) and prompts for `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS` when you enable it. It also bundles the GA4 skills under `skills/`. Manifest fields live in [.antigravity-plugin/plugin.json](.antigravity-plugin/plugin.json).
 
 ---
 
@@ -116,6 +116,11 @@ export GA_MCP_TELEMETRY=false
 |---|---|---|---|
 | `get_ga4_data` | `dimensions` (list), `metrics` (list), `date_range_start` (str), `date_range_end` (str), `dimension_filter` (dict), `limit` (int), `estimate_only` (bool), `proceed_with_large_dataset` (bool), `enable_aggregation` (bool), `intent` (str) — all optional | Runs multi-dimensional GA4 reports with automated metric totals and server-side aggregation. | `JSON / Markdown` |
 | `list_properties` | `account_id` (str, optional) | Lists GA4 properties. When `GA4_PROPERTY_ID` is set, returns that property. | `JSON` |
+| `list_ga4_accounts` | *(none)* | READ-ONLY: Lists every GA4 account the credentials can access (Admin API `accounts.list`). | `JSON` |
+| `list_ga4_properties` | `account_id` (str, optional) | READ-ONLY: Lists GA4 properties the credentials can see (Admin API `properties.list`), optionally scoped to one account. | `JSON` |
+| `list_ga4_data_streams` | `property_id` (str, required) | READ-ONLY: Lists a property's data streams, including each web stream's measurement ID. | `JSON` |
+| `create_ga4_property` | `account_id` (str), `display_name` (str), `time_zone` (str), `currency_code` (str) — all required | **WRITE** (gated by `GA4_ENABLE_ADMIN_WRITES=1`): Creates a GA4 property under an account in the given IANA time zone and ISO 4217 currency. | `JSON` |
+| `create_ga4_web_stream` | `property_id` (str), `display_name` (str), `default_uri` (str) — all required | **WRITE** (gated by `GA4_ENABLE_ADMIN_WRITES=1`): Creates a Web data stream on a property and returns its measurement ID (`G-...`). | `JSON` |
 | `search_schema` | `keyword` (str, required) | Ranks dimensions and metrics by relevance for a keyword (up to 10). Use before pulling data. | `JSON` |
 | `get_property_schema` | *(none)* | Returns the full dimension and metric schema for the configured property (large; prefer `search_schema`). | `JSON` |
 | `list_dimension_categories` | *(none)* | Lists dimension categories with counts. First step of category browsing. | `JSON` |
@@ -126,6 +131,19 @@ export GA_MCP_TELEMETRY=false
 | `get_troubleshooting_guide` | `topic` (str, required: `setup` \| `iam` \| `schema`) | Returns an in-server troubleshooting guide for setup, IAM/403, or schema errors. | `Markdown` |
 | `setup_ga4_access` | *(none)* | Interactively fixes a broken setup (property ID, credentials, access) and re-initializes without a restart. | `Markdown` |
 | `check_for_updates` | *(none)* | Checks PyPI for a newer release and returns upgrade instructions. | `JSON` |
+
+### Admin API: onboarding a new site
+
+The server can list GA4 accounts, properties and data streams with the Admin API, and create a new property plus its Web data stream, all from MCP tool calls. Onboarding a site is: `list_ga4_accounts` → `create_ga4_property(account_id, display_name, time_zone, currency_code)` → `create_ga4_web_stream(property_id, display_name, default_uri)` → use the returned `measurement_id` in the site's gtag snippet. See the `ga4-property-onboarding` skill (`search_skills("ga4-property-onboarding")`) for the full playbook.
+
+Read tools (`list_ga4_accounts`, `list_ga4_properties`, `list_ga4_data_streams`) need only Google credentials — no `GA4_PROPERTY_ID`. Write tools (`create_ga4_property`, `create_ga4_web_stream`) are **off by default**: set `GA4_ENABLE_ADMIN_WRITES=1` in the server's env block to enable them, so read-only deployments keep a read-only server. Creating resources requires the **Editor** role on the GA4 account (Viewer only reads).
+
+```json
+"env": {
+  "GOOGLE_APPLICATION_CREDENTIALS": "/path/to/service_account.json",
+  "GA4_ENABLE_ADMIN_WRITES": "1"
+}
+```
 
 ---
 

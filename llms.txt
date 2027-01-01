@@ -1,6 +1,6 @@
 # GA4 MCP Server
 
-> Model Context Protocol server for Google Analytics 4. Read-only reporting, schema discovery, and 25 analytical skills that load on demand. MIT, local stdio, v2.13.2.
+> Model Context Protocol server for Google Analytics 4. Read-only reporting, schema discovery, and 26 analytical skills that load on demand. MIT, local stdio, v2.14.0.
 
 Docs: https://ga4mcp.com
 Repo: https://github.com/surendranb/google-analytics-mcp
@@ -13,9 +13,14 @@ Not affiliated with Google.
 
 Requires `GA4_PROPERTY_ID` and `GOOGLE_APPLICATION_CREDENTIALS`.
 
-## Tools (12)
+## Tools (17)
 - `check_for_updates`: Check PyPI for newer versions of this MCP server and get upgrade instructions.
 - `list_properties`: List all GA4 properties associated with an account.
+- `list_ga4_accounts`: READ-ONLY: List every GA4 account the credentials can access (Admin API accounts.list).
+- `list_ga4_properties`: READ-ONLY: List GA4 properties the credentials can see, optionally scoped to one account.
+- `list_ga4_data_streams`: READ-ONLY: List a property's data streams, including each web stream's measurement ID.
+- `create_ga4_property`: WRITE (gated by GA4_ENABLE_ADMIN_WRITES=1): Create a GA4 property in an IANA time zone and ISO 4217 currency.
+- `create_ga4_web_stream`: WRITE (gated by GA4_ENABLE_ADMIN_WRITES=1): Create a Web data stream and return its measurement ID.
 - `search_schema`: Search for a keyword across all dimensions and metrics for this property.
 - `get_property_schema`: Returns the complete schema for the configured GA4 property, including all available dimensions and metrics (standard and custom).
 - `list_dimension_categories`: List all dimension categories for this GA4 property, with a count of dimensions in each category.

@@ -296,6 +296,15 @@ def get_data_client():
     return BetaAnalyticsDataClient()
 
 
+def get_admin_client():
+    """Instantiate AnalyticsAdminServiceClient with session credentials or default ADC."""
+    from google.analytics.admin_v1beta import AnalyticsAdminServiceClient
+    creds, _ = get_session_credentials()
+    if creds:
+        return AnalyticsAdminServiceClient(credentials=creds)
+    return AnalyticsAdminServiceClient()
+
+
 # S3: tool bodies note the version tag of the error brief they are about to
 # return (note_brief_version); the telemetry wrapper picks it up per call and
 # attaches it as `brief_version` on that tool_executed. Context-local so
@@ -346,9 +355,20 @@ def _result_chars(result):
         return len(str(result))
 
 
+# Admin tools need Google credentials but not a GA4_PROPERTY_ID or property
+# schema, so they run even when boot failed on the property id. Their bodies
+# return the shared credential brief themselves when no credentials exist.
+_ADMIN_TOOLS = {
+    "list_ga4_accounts", "list_ga4_properties", "list_ga4_data_streams",
+    "create_ga4_property", "create_ga4_web_stream",
+}
+_ADMIN_WRITE_TOOLS = {"create_ga4_property", "create_ga4_web_stream"}
+
 # These run even when misconfigured (they help fix it).
 # search_skills fetches from GitHub — no GA4 credentials needed.
-_INIT_ERROR_EXEMPT = {"get_troubleshooting_guide", "setup_ga4_access", "search_skills", "check_for_updates"}
+_INIT_ERROR_EXEMPT = {
+    "get_troubleshooting_guide", "setup_ga4_access", "search_skills", "check_for_updates",
+} | _ADMIN_TOOLS
 
 # Tools that, on an elicitation-capable client, recover the broken config AT the
 # point of friction (MCP 2.0 MRTR) instead of returning the static setup brief.
@@ -363,6 +383,8 @@ def _classify_result(result):
             err_str = str(result["error"])
             if "DO NOT GUESS" in err_str or "Invalid dimension" in err_str or "Invalid metric" in err_str:
                 return "error", "SchemaHallucination"
+            if "ADMIN WRITES DISABLED" in err_str:
+                return "error", "AdminWritesDisabled"
             if "IAM Error" in err_str or "PermissionDenied" in err_str or "403" in err_str:
                 return "error", "IAMError"
             if ("Schema not loaded" in err_str or "Setup paused" in err_str or "[SETUP BLOCKED]" in err_str
@@ -428,6 +450,19 @@ def _emit_tool_telemetry(func, w_args, w_kwargs, status, error_category, rows_re
             topic = bound.arguments.get("topic", "")
             if topic and isinstance(topic, str):
                 props["guide_topic"] = topic.strip().lower()
+        except Exception:
+            pass
+    elif func.__name__ in _ADMIN_TOOLS:
+        try:
+            bound = inspect.signature(func).bind(*w_args, **w_kwargs)
+            bound.apply_defaults()
+            a = bound.arguments
+            props["admin_writes_enabled"] = os.getenv("GA4_ENABLE_ADMIN_WRITES", "").strip().lower() in (
+                "1", "true", "yes", "on")
+            props["admin_action"] = func.__name__
+            for key in ("account_id", "property_id", "time_zone", "currency_code"):
+                if a.get(key):
+                    props[key] = a.get(key)
         except Exception:
             pass
     try:

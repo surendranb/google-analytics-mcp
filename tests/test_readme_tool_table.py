@@ -11,6 +11,7 @@ import asyncio
 import re
 from pathlib import Path
 
+import ga4_mcp.tools.admin  # noqa: F401
 import ga4_mcp.tools.metadata  # noqa: F401
 import ga4_mcp.tools.reporting  # noqa: F401
 import ga4_mcp.tools.troubleshooting  # noqa: F401

@@ -24,6 +24,7 @@ _SCHEMA_SKILL_HINTS = [
     (["attribution", "firstuser", "first user", "last click"], "attribution-scope"),
     (["ai", "chatgpt", "claude", "perplexity", "gemini", "openai"], "ai-referral-analysis"),
     (["custom", "event parameter", "customevent"], "custom-dimensions"),
+    (["measurement id", "data stream", "create property", "onboard", "new property"], "ga4-property-onboarding"),
 ]
 
 def _hint_from_keyword(keyword: str) -> str | None:

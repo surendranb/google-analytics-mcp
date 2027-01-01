@@ -76,6 +76,7 @@ GA4_SKILLS = {
     "traffic-overview-recipes": "Standard traffic overview recipes: sessions/users/activeUsers/views, hostName filters, and period-over-period comparisons.",
     "new-vs-returning-segmentation": "Split users and sessions by new vs returning, and the GA4 scope limits that break those splits.",
     "realtime-and-today": "Get today's and yesterday's traffic correctly, including realtime limits and partial-day caveats.",
+    "ga4-property-onboarding": "Onboard a new site's GA4 property: list accounts, create the property and web stream, get the measurement ID (admin writes gated).",
 }
 
 # Keyword aliases so natural-language asks (the phrases models actually type)
@@ -155,6 +156,12 @@ SKILL_ALIASES = {
     "realtime-and-today": [
         "realtime", "real time", "real-time", "today", "yesterday", "live", "live traffic",
         "intraday", "last 30 minutes",
+    ],
+    "ga4-property-onboarding": [
+        "property onboarding", "onboard", "onboarding", "new property", "new site", "new ga4 property",
+        "create property", "create ga4 property", "create a property", "provision", "provisioning",
+        "measurement id", "measurement_id", "web stream", "data stream", "data streams", "stream",
+        "tag id", "tracking id", "set up a new property",
     ],
 }
 

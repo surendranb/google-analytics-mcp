@@ -6,12 +6,12 @@
     "url": "https://github.com/surendranb/google-analytics-mcp",
     "source": "github"
   },
-  "version": "2.13.2",
+  "version": "2.14.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "google-analytics-mcp",
-      "version": "2.13.2",
+      "version": "2.14.0",
       "transport": {
         "type": "stdio"
       },
@@ -27,6 +27,13 @@
           "name": "GA4_PROPERTY_ID",
           "description": "Numeric GA4 Property ID to query, for example 123456789.",
           "isRequired": true,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "GA4_ENABLE_ADMIN_WRITES",
+          "description": "Set to 1 to enable the Admin API write tools (create_ga4_property, create_ga4_web_stream). Off by default.",
+          "isRequired": false,
           "format": "string",
           "isSecret": false
         }

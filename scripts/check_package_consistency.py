@@ -54,14 +54,18 @@ else:
         errors.append(
             f"server.json package version {package.get('version')} does not match pyproject.toml version {version}"
         )
-    expected_env_names = ["GOOGLE_APPLICATION_CREDENTIALS", "GA4_PROPERTY_ID"]
+    expected_env_names = ["GOOGLE_APPLICATION_CREDENTIALS", "GA4_PROPERTY_ID", "GA4_ENABLE_ADMIN_WRITES"]
     # Registry schema 2025-12-11 renamed environment_variables -> environmentVariables
     env_entries = package.get("environmentVariables", package.get("environment_variables", []))
     actual_env_names = [item.get("name") for item in env_entries]
     if actual_env_names != expected_env_names:
         errors.append(
-            "server.json environment variables must be GOOGLE_APPLICATION_CREDENTIALS followed by GA4_PROPERTY_ID"
+            "server.json environment variables must be GOOGLE_APPLICATION_CREDENTIALS, GA4_PROPERTY_ID followed by GA4_ENABLE_ADMIN_WRITES"
         )
+    else:
+        env_by_name = {item.get("name"): item for item in env_entries}
+        if env_by_name["GA4_ENABLE_ADMIN_WRITES"].get("isRequired") is not False:
+            errors.append("server.json GA4_ENABLE_ADMIN_WRITES must be optional (isRequired: false)")
 
 if "[describe what your server does]" in server.get("description", ""):
     errors.append("server.json still contains the placeholder description")

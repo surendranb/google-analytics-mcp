@@ -16,6 +16,7 @@ import ga4_mcp.telemetry as t
 
 t.TELEMETRY_DISABLED = True
 
+import ga4_mcp.tools.admin  # noqa: F401,E402
 import ga4_mcp.tools.metadata  # noqa: F401,E402
 import ga4_mcp.tools.reporting  # noqa: F401,E402
 import ga4_mcp.tools.troubleshooting  # noqa: F401,E402

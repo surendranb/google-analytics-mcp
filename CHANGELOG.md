@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.0] - 2027-01-01
+
+### Added
+- **GA4 Admin API tools for site onboarding.** Five new tools backed by `google-analytics-admin` (Admin API v1beta), registered through the same telemetry wrapper as every other tool:
+  - `list_ga4_accounts` (read-only) — `accounts.list`: every GA4 account the credentials can see.
+  - `list_ga4_properties` (read-only) — `properties.list` for one account or across all visible accounts.
+  - `list_ga4_data_streams` (read-only) — `dataStreams.list`, including each web stream's measurement ID.
+  - `create_ga4_property` (**write**) — `properties.create` under an account, with the IANA time zone and ISO 4217 currency validated before the call.
+  - `create_ga4_web_stream` (**write**) — `dataStreams.create` with a Web stream, returning the measurement ID (`G-...`) for the site's gtag snippet.
+- **Write gate `GA4_ENABLE_ADMIN_WRITES`.** The two write tools refuse with an actionable brief unless the server env sets `GA4_ENABLE_ADMIN_WRITES=1`; read-only deployments keep a read-only server. The env var is documented in README and `server.json` as optional.
+- **Admin tools work without `GA4_PROPERTY_ID`.** Read tools are exempt from the boot-time property-id brief and need only Google credentials; missing credentials return the shared setup brief.
+- **`ga4-property-onboarding` skill** (26th skill) covering the list → create property → create web stream → measurement ID workflow, the Editor role requirement, and the property-ID vs measurement-ID distinction.
+- **Telemetry**: admin calls add `admin_action` and `admin_writes_enabled` (plus `account_id`, `property_id`, `time_zone`, `currency_code` when supplied) to `tool_executed`; a refused write classifies as `AdminWritesDisabled`. Schema version stays 2.
+- **Tests**: `tests/test_admin_tools.py` mocks the Admin client to pin the write gate, input validation, request shapes, returned IDs, 403 Editor brief and credential handling.
+
 ## [2.13.2] - 2026-12-27
 
 ### Fixed
